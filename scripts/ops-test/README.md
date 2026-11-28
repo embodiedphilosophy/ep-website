@@ -18,6 +18,7 @@ before merging.
 | `wisdom-hub.cjs` | The hub page in a browser (`/school/wisdom-school`) for each plan, every tab, desktop and phone width, the upgrade pop-up and the phone layout. Needs `circle-mock.mjs` as Circle, the app on :3200 with `DATABASE_URL` unset and an admin `ep_school` cookie in `out/ws-cookie.txt` (docs/wisdom-hub.md). |
 | `meditation-hub.mjs` / `.cjs` | The Meditation Pass hub (`docs/meditation-hub.md`): `.mjs` is the rules with no network; `.cjs` is the page in a browser for each plan at desktop and phone width (needs `circle-mock.mjs` and the sheet mock, app on :3200, see the doc). |
 | `ws-pathways.cjs` | Settings → "Wisdom School hub: pathways": Create it (fills the seven 2026 pathways), add a pathway. Writes go to the mock. |
+| `retreat.mjs` | No network: the retreat booking rules (`lib/retreat/rules.js`): places counted from deposits and running holds, lapsed holds, the same-moment race for the last place, early/standard rates, Kit purchase payloads. `node scripts/ops-test/retreat.mjs`. The full flow (holds, Kit webhook, Ops → Retreats) runs against the mock: start the app with `MEMBERS_WEBHOOK_SECRET` set and POST Kit purchase payloads to `/api/members/kit-purchase?key=…`. |
 | `site-check.sh` | The merge gate. Builds origin/main and this checkout with the **real** environment (live sheet, read only) and runs `scripts/compare-site.py` on every public page. The bar: `15 pages compared, 0 differ`. |
 | `out/` | Logs, cookie, screenshots (git-ignored). |
 

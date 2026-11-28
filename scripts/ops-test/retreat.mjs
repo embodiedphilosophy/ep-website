@@ -1,0 +1,64 @@
+// No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
+// node scripts/ops-test/retreat.mjs
+import assert from 'node:assert/strict';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail } from '../../lib/retreat/rules.js';
+import places from '../../data/retreat-places.json' with { type: 'json' };
+import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
+
+const R = 'way-of-the-waves', now = Date.parse('2027-01-10T15:00:00Z'), today = '2027-01-10';
+const soon = new Date(now + 10 * 60e3).toISOString(), past = new Date(now - 60e3).toISOString();
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
+const co = checkout.map((c, i) => ({ ...c, kit_product_id: String(1000 + i), checkout_url: `https://kit.example/p/${i}` }));
+const pl = places.map(p => ({ ...p })); // triple 3, double 10, private 2
+
+t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
+  const a = availability(R, pl, [], { now, today, checkout: co });
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2550, 1275, true], ['double', 10, 2750, 1375, true], ['private', 2, 3650, 1825, true]]);
+  assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
+});
+
+t('deposits and running holds take places; lapsed holds and cancellations do not', () => {
+  const b = [
+    { retreat: R, room_type: 'private', status: 'deposit paid' },
+    { retreat: R, room_type: 'private', status: 'held', hold_until: soon },
+    { retreat: R, room_type: 'double', status: 'held', hold_until: past },
+    { retreat: R, room_type: 'double', status: 'cancelled' },
+    { retreat: R, room_type: 'double', status: 'paid in full' },
+    { retreat: 'other-retreat', room_type: 'double', status: 'deposit paid' },
+  ];
+  const a = Object.fromEntries(availability(R, pl, b, { now, today, checkout: co }).map(x => [x.room_type, x]));
+  assert.equal(a.private.left, 0); assert.equal(a.private.paid, 1); assert.equal(a.private.held, 1);
+  assert.equal(a.double.left, 9);
+  assert.equal(holdLapsed(b[2], now), true); assert.equal(takesPlace(b[2], now), false);
+});
+
+t('two holds for the last place at once: the earlier row keeps it', () => {
+  const b = [
+    { _row: 2, retreat: R, room_type: 'private', status: 'deposit paid' },
+    { _row: 3, retreat: R, room_type: 'private', status: 'held', hold_until: soon },
+    { _row: 4, retreat: R, room_type: 'private', status: 'held', hold_until: soon },
+  ];
+  assert.equal(fitsInOrder(3, 'private', R, 2, b, now), true);
+  assert.equal(fitsInOrder(4, 'private', R, 2, b, now), false);
+});
+
+t('early rate up to and including early_until, standard after; blank = early', () => {
+  assert.equal(tierOn({ early_until: '2027-01-10' }, '2027-01-10'), 'early');
+  assert.equal(tierOn({ early_until: '2027-01-10' }, '2027-01-11'), 'standard');
+  assert.equal(tierOn({ early_until: '' }, '2027-03-01'), 'early');
+  const a = availability(R, pl.map(p => ({ ...p, early_until: '2027-01-01' })), [], { now, today, checkout: co });
+  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2750, 1375], ['standard', 2950, 1475], ['standard', 3850, 1925]]);
+});
+
+t('Kit purchase payloads: single purchase and batched events; unpaid ignored', () => {
+  const one = purchasesIn({ purchase: { id: 77, email_address: 'Ana@Example.com ', first_name: 'Ana', status: 'paid', products: [{ pid: 1002, name: 'Deposit' }] } });
+  assert.deepEqual(one.map(p => [p.id, p.email, p.name, p.products.length]), [['77', 'ana@example.com', 'Ana', 1]]);
+  const many = purchasesIn({ events: [{ data: { purchase: { id: 1, email_address: 'a@x.com', products: [] } } }, { data: { purchase: { id: 2, email_address: 'b@x.com', status: 'refunded', products: [] } } }] });
+  assert.deepEqual(many.map(p => p.email), ['a@x.com']);
+  assert.equal(productFor(co, { pid: 1002 })?.room_type, 'triple');
+  assert.equal(productFor(co, { pid: 999 }), null);
+  assert.equal(findProduct(co, R, 'double', 'balance', 'standard')?.amount, '1475');
+});
+
+t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });
+console.log(`\n${n} checks passed`);

@@ -1,0 +1,22 @@
+import { NextResponse } from 'next/server';
+import { placeHold, BookingError } from '@/lib/retreat/bookings';
+import { refreshSite } from '@/lib/ops/refresh';
+
+// The Reserve button on a retreat page: hold one place for a few minutes and return the Kit deposit checkout.
+// POST { retreat, room_type, name, email, website }   (website is a honeypot field people never see)
+export const dynamic = 'force-dynamic';
+
+export async function POST(req) {
+  const b = await req.json().catch(() => ({}));
+  if (String(b.website || '').trim()) return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
+  if (!/^[a-z0-9-]{2,60}$/.test(String(b.retreat || ''))) return NextResponse.json({ error: 'Unknown retreat' }, { status: 400 });
+  try {
+    const r = await placeHold({ retreat: b.retreat, room_type: String(b.room_type || ''), name: b.name, email: b.email });
+    refreshSite();
+    return NextResponse.json(r);
+  } catch (e) {
+    if (e instanceof BookingError) return NextResponse.json({ error: e.message }, { status: e.status });
+    console.error('retreat hold', e.message);
+    return NextResponse.json({ error: 'We couldn’t reserve that just now. Please try again in a minute.' }, { status: 502 });
+  }
+}

@@ -474,3 +474,23 @@
 .ops-shell .ops-o2o-row .full { background: var(--tag); border-radius: 8px; padding: 12px 14px; margin: 0 0 12px; white-space: pre-wrap; font-size: 14px; max-width: 70ch }
 .ops-shell .ops-pill { font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--mute) } .ops-shell .ops-pill.in { color: #3D6A4B } .ops-shell .ops-pill.soon { color: var(--soon-text) } .ops-shell .ops-pill.risk { color: #A5432A }
 @media (max-width: 860px) { .ops-shell .ops-o2o-row summary { grid-template-columns: minmax(0, 1fr) auto; } .ops-shell .ops-o2o-row summary .pv { grid-column: 1 / -1; white-space: normal } }
+
+/* Ops → Retreats (app/ops/retreat) */
+.ops-shell .ops-filters button { padding: 10px 0; border: 0; background: none; color: var(--soft); font-size: 14px; cursor: pointer; min-height: 44px }
+.ops-shell .ops-filters button[aria-current=page] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--pine) }
+.ops-shell .rt-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 20px; margin-top: 6px }
+.ops-shell .rt-room { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; border-top: 1px solid var(--hair); font-size: 14px; min-width: 0 }
+.ops-shell .rt-room small { color: var(--mute); font-size: 12.5px }
+.ops-shell .rt-bar { display: flex; height: 8px; border-radius: 4px; background: var(--hair); overflow: hidden }
+.ops-shell .rt-bar i { display: block; height: 100% } .ops-shell .rt-bar .paid { background: var(--pine) } .ops-shell .rt-bar .held { background: var(--soon) }
+.ops-shell .rt-status { font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; color: var(--soft); white-space: nowrap }
+.ops-shell .rt-status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--none) }
+.ops-shell .rt-status.green { color: var(--ok-text) } .ops-shell .rt-status.green::before { background: var(--ok); box-shadow: none }
+.ops-shell .rt-status.amber { color: var(--soon-text) } .ops-shell .rt-status.amber::before { background: var(--soon); box-shadow: none }
+.ops-shell .rt-row .full { white-space: normal; max-width: 640px }
+.ops-shell .rt-dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; margin: 0 0 12px; font-size: 13.5px }
+.ops-shell .rt-dl dt { color: var(--mute) } .ops-shell .rt-dl dd { margin: 0; overflow-wrap: anywhere }
+.ops-shell .rt-f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--soft); margin-bottom: 10px }
+.ops-shell .rt-f input, .ops-shell .rt-f textarea { font: 400 14px var(--font-sans), sans-serif; color: var(--ink); padding: 9px 10px; border: 1px solid var(--edge); border-radius: var(--r-ctl); background: var(--paper); min-height: 40px }
+.ops-shell .rt-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.ops-shell .rt-danger { color: var(--risk) }

@@ -8,13 +8,16 @@ import { refreshSite } from '@/lib/ops/refresh';
 // Kit purchase → seasonal sādhana credit. For pay-what-you-can sādhanas sold through Kit (Navarātri and the rest):
 // what someone paid goes into the offer's Kit custom field (lib/member/credits.js), which the Circle Today strip
 // turns into a Fall-season / full-year credit for 14 days afterwards.
-// Kit webhook (event purchase.purchase_create) → https://<site>/api/members/kit-purchase?key=MEMBERS_WEBHOOK_SECRET
+// Kit webhook (event purchase.purchase_create) → https://<site>/api/members/kit-purchase?key=MEMBERS_WEBHOOK_SECRET (or KIT_WEBHOOK_SECRET)
 // Retreat deposits and balances (lib/retreat/bookings.js) are recorded on the Retreat Bookings tab first.
 // Purchases of anything else are ignored. Refunds in Kit: clear the field by hand on that subscriber.
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
-  if (!authorized(req)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  // Either key: MEMBERS_WEBHOOK_SECRET, or KIT_WEBHOOK_SECRET (the key Kit's other webhook to this site already carries)
+  const key = new URL(req.url).searchParams.get('key');
+  const kitKey = process.env.KIT_WEBHOOK_SECRET;
+  if (!authorized(req) && !(kitKey && key === kitKey)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   let retreat = [];
   try {

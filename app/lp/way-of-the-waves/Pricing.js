@@ -103,7 +103,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, website: e.target.website.value, ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) { window.location.href = j.url; return; }
@@ -132,7 +132,7 @@ function ReserveForm({ room, onClose, onFull }) {
           <input id={`${id}-friend${i}`} type="email" value={friends[i]} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
         </div>
       ))}
-      <input className="ww-hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input className="ww-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
       <p className="ww-small">We’ll hold {group ? 'all three places' : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
       {group && <p className="ww-small">Once your deposit is in, we’ll email your friends a link to pay their own {usd(room.deposit)} deposits. Their places are held for 7 days; after that, any unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}

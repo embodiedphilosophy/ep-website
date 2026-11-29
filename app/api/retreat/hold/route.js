@@ -3,12 +3,13 @@ import { placeHold, BookingError } from '@/lib/retreat/bookings';
 import { refreshSite } from '@/lib/ops/refresh';
 
 // The Reserve button on a retreat page: hold one place for a few minutes and return the Kit deposit checkout.
-// POST { retreat, room_type, name, email, friends?, website }   (friends: two emails, to hold a whole triple)   (website is a honeypot field people never see)
+// POST { retreat, room_type, name, email, friends?, website }   (friends: two emails, to hold a whole triple)   (hp_trap is a hidden checkbox people never see)
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
   const b = await req.json().catch(() => ({}));
-  if (String(b.website || '').trim()) return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
+  // Spam trap: a hidden checkbox only bots tick. (It used to be a hidden text field, which browser autofill filled in.)
+  if (b.hp_trap === true) return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
   if (!/^[a-z0-9-]{2,60}$/.test(String(b.retreat || ''))) return NextResponse.json({ error: 'Unknown retreat' }, { status: 400 });
   try {
     const r = await placeHold({ retreat: b.retreat, room_type: String(b.room_type || ''), name: b.name, email: b.email, friends: Array.isArray(b.friends) ? b.friends.slice(0, 5) : undefined });

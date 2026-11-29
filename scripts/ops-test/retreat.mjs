@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -134,6 +134,12 @@ t('Being With the Heart: shared rooms book whole by two, dorm and private rooms 
   const b = { retreat: H, room_type: 'shared', tier: 'early' };
   assert.deepEqual(balanceOptions(co, b, { today: '2027-01-10', due: '2027-06-01' }).map(o => [o.n, o.amount]), [[1, 1597], [2, 1597], [3, 1597]]);
   assert.match(signOff(H), /Nataraj/); assert.match(signOff(R), /Patricia/);
+});
+
+t('plan choices before checkout: in full, then every plan that finishes by the due date', () => {
+  assert.deepEqual(planChoices(2000, '2026-11-29', '2027-02-15').map(o => [o.n, o.each, o.dates.at(-1) || '']), [[1, 2000, ''], [2, 1000, '2026-12-29'], [3, 666.67, '2027-01-29']]);
+  assert.deepEqual(planChoices(2000, '2027-01-20', '2027-02-15').map(o => o.n), [1]);
+  assert.deepEqual(planChoices(2000, '2026-11-29', '').map(o => o.n), [1], 'no due date: in full only');
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

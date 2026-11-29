@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { planChoices, todayInNewYork } from '@/lib/retreat/rules';
 
 // The live "Choose your room" section: places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -10,7 +11,8 @@ const COPY = {
   double: { tag: 'Most popular', text: 'Two guests sharing a room with two separate beds and its own bathroom. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
   private: { tag: 'Limited', text: 'A room and bathroom to yourself. There’s only one.', cta: 'Reserve a private room' },
 };
-const usd = n => `$${Number(n || 0).toLocaleString('en-US')}`;
+const usd = n => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 })}`;
+const shortDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
 const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; };
 
 function placesLine(r) {
@@ -93,6 +95,9 @@ function ReserveForm({ room, onClose, onFull }) {
   const [email, setEmail] = useState('');
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
+  const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
+  const plans = planChoices(balance, todayInNewYork(), room.balanceDue);
+  const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const first = useRef(null);
@@ -108,10 +113,14 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.ok && j.url) { window.location.href = j.url; return; }
+      if (res.ok && j.url) {
+        // The page after the deposit checkout (/lp/way-of-the-waves/booked) finds the booking from here
+        try { localStorage.setItem('ww-booking', JSON.stringify({ booking: j.booking, at: Date.now() })); } catch {}
+        window.location.href = j.url; return;
+      }
       if (res.status === 409 && /filled/i.test(j.error || '')) onFull();
       setError(j.error || 'Something went wrong. Please try again.');
     } catch { setError('Something went wrong. Please try again.'); }
@@ -137,8 +146,18 @@ function ReserveForm({ room, onClose, onFull }) {
           <input id={`${id}-friend${i}`} type="email" value={v} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
         </div>
       ))}
+      {balance > 0 && (
+        <fieldset className="ww-choice">
+          <legend>How would you like to pay the rest?</legend>
+          {plans.map(o => (
+            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{o.n === 1
+              ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
+              : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>}</span></label>
+          ))}
+        </fieldset>
+      )}
       <input className="ww-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
-      <p className="ww-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      <p className="ww-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} non-refundable deposit on the next page. Please use the same email there.{balance > 0 && (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' We’ll email you a link to pay the rest.')}</p>
       {group && <p className="ww-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}
       <div className="ww-form-actions">

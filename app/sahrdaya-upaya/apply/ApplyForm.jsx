@@ -152,8 +152,8 @@ export default function ApplyForm() {
 
   return (
     <form className="su-form" onSubmit={submit} ref={top}>
-      <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
-        value={form.website || ''} onChange={e => set('website', e.target.value)} />
+      <input className="hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true"
+        checked={!!form.hp_trap} onChange={e => set('hp_trap', e.target.checked)} />
       <p className="su-form-note"><span className="req">*</span> Required. Your answers are saved in this browser as you go.</p>
 
       {/* ELIGIBILITY */}

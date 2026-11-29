@@ -55,7 +55,8 @@ const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
 export async function POST(req) {
   const data = await req.json().catch(() => null);
   if (!data) return NextResponse.json({ error: 'We could not read your application. Please try again.' }, { status: 400 });
-  if (data.website) return NextResponse.json({ ok: true }); // honeypot: bots fill the hidden field
+  // Spam trap: a hidden checkbox only bots tick (a hidden text field was being filled by browser autofill)
+  if (data.hp_trap === true) { console.log('Sahrdaya application: spam trap ticked, not saved'); return NextResponse.json({ ok: true }); }
 
   const missing = Object.entries(FIELDS)
     .filter(([key, f]) => f.req && (f.multi ? !(data[key] || []).length && !data.prereqsOther : !String(data[key] || '').trim()))

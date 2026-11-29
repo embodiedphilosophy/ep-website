@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, balanceOptions, addMonths, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, addMonths, takesPlace as tp } from '../../lib/retreat/rules.js';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -9,11 +9,11 @@ const R = 'way-of-the-waves', now = Date.parse('2027-01-10T15:00:00Z'), today = 
 const soon = new Date(now + 10 * 60e3).toISOString(), past = new Date(now - 60e3).toISOString();
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
 const co = checkout.map((c, i) => ({ ...c, kit_product_id: String(1000 + i), checkout_url: `https://kit.example/p/${i}` }));
-const pl = places.map(p => ({ ...p })); // triple 3, double 16, private 1
+const pl = places.map(p => ({ ...p })); // triple 9, double 12, private 1
 
 t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
   const a = availability(R, pl, [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2550, 750, true], ['double', 16, 2750, 750, true], ['private', 1, 3650, 750, true]]);
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 9, 2550, 750, true], ['double', 12, 2750, 750, true], ['private', 1, 3650, 750, true]]);
   assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
 });
 
@@ -28,7 +28,7 @@ t('deposits and running holds take places; lapsed holds and cancellations do not
   ];
   const a = Object.fromEntries(availability(R, pl, b, { now, today, checkout: co }).map(x => [x.room_type, x]));
   assert.equal(a.private.left, 0); assert.equal(a.private.paid, 1); assert.equal(a.private.held, 1);
-  assert.equal(a.double.left, 15);
+  assert.equal(a.double.left, 11);
   assert.equal(holdLapsed(b[2], now), true); assert.equal(takesPlace(b[2], now), false);
 });
 
@@ -77,7 +77,34 @@ t('a group holds three triple places; its friend rows are found by the lead book
     { booking: 'B-X', retreat: R, room_type: 'triple', status: 'deposit paid', roommate: 'B-LEAD1' }];
   assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
   const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
-  assert.equal(a.left, 0);
+  assert.deepEqual([a.groupRooms, a.soloLeft], [2, 3], 'one group: two rooms for friends, the three-bed room still open to solo guests');
+});
+
+t('triples: solo guests only in the three-bed room; groups fill the king/queen + single rooms', () => {
+  const solo = n => Array.from({ length: n }, (_, i) => ({ booking: `B-S${i}`, room_type: 'triple', status: 'deposit paid' }));
+  const grp = id => [{ booking: id, roommate: 'x@y.z, w@y.z', status: 'deposit paid' }, { booking: id + 'a', roommate: id, status: 'held' }, { booking: id + 'b', roommate: id, status: 'held' }];
+  const r = (c) => { const x = sharedRooms(c, 9, 'triple'); return [x.groupRooms, x.soloLeft, x.ok]; };
+  assert.deepEqual(r([]), [3, 3, true]);
+  assert.deepEqual(r(solo(1)), [2, 2, true], 'a solo guest takes the three-bed room for solos');
+  assert.deepEqual(r(solo(3)), [2, 0, true]);
+  assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2')]), [1, 3, true]);
+  assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2'), ...solo(1)]), [0, 2, true]);
+  assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2'), ...grp('B-G3')]), [0, 0, true], 'three groups fill all rooms');
+  assert.equal(sharedRooms([...grp('B-G1'), ...grp('B-G2'), ...grp('B-G3'), ...solo(1)], 9, 'triple').ok, false, 'no room left for a solo guest');
+  assert.equal(sharedRooms(solo(4), 9, 'triple').ok, false, 'only three solo places');
+});
+
+t('doubles: pairs take whole rooms, solo guests pair up in the rest', () => {
+  const solo = n => Array.from({ length: n }, (_, i) => ({ booking: `B-S${i}`, status: 'deposit paid' }));
+  const pair = id => [{ booking: id, roommate: 'p@y.z', status: 'deposit paid' }, { booking: id + 'a', roommate: id, status: 'held' }];
+  const r = c => { const x = sharedRooms(c, 12, 'double'); return [x.groupRooms, x.soloLeft, x.ok]; };
+  assert.deepEqual(r([]), [6, 12, true]);
+  assert.deepEqual(r(solo(1)), [5, 11, true], 'one solo guest leaves the other bed in their room for a solo guest');
+  assert.deepEqual(r([...pair('B-P1'), ...solo(3)]), [3, 7, true]);
+  assert.deepEqual(r([...pair('B-P1'), ...pair('B-P2'), ...pair('B-P3'), ...pair('B-P4'), ...pair('B-P5'), ...solo(1)]), [0, 1, true]);
+  assert.equal(sharedRooms([...pair('B-P1'), ...pair('B-P2'), ...pair('B-P3'), ...pair('B-P4'), ...pair('B-P5'), ...solo(3)], 12, 'double').ok, false);
+  assert.deepEqual(groupFriends(['p@x.com'], 'me@x.com', 2).friends, ['p@x.com']);
+  assert.ok(groupFriends(['p@x.com', 'q@x.com'], 'me@x.com', 2).error);
 });
 
 t('payment plans: offered only when the last monthly payment lands by the due date', () => {

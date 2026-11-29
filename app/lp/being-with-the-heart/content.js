@@ -158,10 +158,11 @@ export const TOP = `
     <p class="bh-lede" style="margin-top: 18px">Our home for the week is Hollyhock, a retreat and learning centre founded in 1982 on Cortes Island, a remote island off Canada’s west coast. Its campus sits on 48 acres between seashore and forest, looking out over Desolation Sound, with gardens, trails and quiet corners connected by forest paths.</p>
     <div class="bh-gal" aria-label="Photos of Hollyhock">
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2026/11/Garden-Abundance.png" alt="Hollyhock’s shoreline and forest from the air" loading="lazy"></div>
-      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2025/09/Hollyhock-Raven.jpg" alt="Raven, Hollyhock’s round cedar session hall" loading="lazy"></div>
-      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2024/11/Sauna-hot-tub.png" alt="The hot tub at Hollyhock" loading="lazy"></div>
-      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2024/11/Lodge-Deck.png" alt="The deck of the Lodge, where meals are served" loading="lazy"></div>
-      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2025/10/Beach-Oceanview.jpg" alt="An ocean-view room in Beach House" loading="lazy"></div>
+      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2022/09/30312535357_f60bdd74ae_k.jpg" alt="A group practicing in Raven, Hollyhock’s round cedar session hall" loading="lazy"></div>
+      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2023/08/ocean-shoreline-cortes.jpg" alt="The shoreline of Cortes Island with the Coast Mountains beyond" loading="lazy"></div>
+      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2022/12/36609766354_c665fdeb2e_o-scaled.jpg" alt="Hollyhock’s garden in bloom, with a bench among the flowers" loading="lazy"></div>
+      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2023/01/36631752314_0430dad464_k-1.jpg" alt="A swimmer in the sea at sunset off Hollyhock’s beach" loading="lazy"></div>
+    </div>
     </div>
     <p class="bh-lede" style="margin-top: 14px">Meals come from Hollyhock’s renowned kitchen: three organic, seasonal buffets a day, with vegetables, fruit, herbs and flowers from its one-acre garden. Gluten-free and vegan needs can be accommodated. <a href="https://hollyhock.ca/accommodations/" target="_blank" rel="noopener" style="color: var(--sea)">See Hollyhock’s rooms and campus</a>.</p>
     <ul class="bh-amen">

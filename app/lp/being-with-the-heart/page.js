@@ -8,7 +8,7 @@ import './being-with-the-heart.css';
 export const revalidate = 60;
 export const metadata = {
   title: 'Being With the Heart: The Sādhana School Summer Retreat at Hollyhock — Embodied Philosophy',
-  description: 'Seven days of Sahṛdaya Meditation, haṃsa practice and study with Jacob Kyle at Hollyhock on Cortes Island, BC, or online. July 10–16, 2027.',
+  description: 'Seven days of Sahṛdaya Meditation, haṃsa practice and study with Jacob Kyle and Nataraj Chaitanya at Hollyhock on Cortes Island, BC, or online. July 10–16, 2027.',
   openGraph: { images: ['/yogi-shiva.webp'] },
 };
 

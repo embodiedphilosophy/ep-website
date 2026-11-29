@@ -34,5 +34,53 @@
   "balance_due": "",
   "order": "3",
   "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "dorm",
+  "label": "Dormitory bunk",
+  "places": "6",
+  "price_early": "1597",
+  "price_standard": "1597",
+  "early_until": "",
+  "balance_due": "",
+  "order": "1",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "shared",
+  "label": "Shared room",
+  "places": "10",
+  "price_early": "2097",
+  "price_standard": "2097",
+  "early_until": "",
+  "balance_due": "",
+  "order": "2",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "private",
+  "label": "Private room, shared bath",
+  "places": "6",
+  "price_early": "2597",
+  "price_standard": "2597",
+  "early_until": "",
+  "balance_due": "",
+  "order": "3",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "ensuite",
+  "label": "Private ensuite",
+  "places": "4",
+  "price_early": "3097",
+  "price_standard": "3097",
+  "early_until": "",
+  "balance_due": "",
+  "order": "4",
+  "publish": "TRUE"
  }
 ]

@@ -5,7 +5,7 @@ mkdir -p "$K/out"
 [ -s "$K/out/ops_secret" ] || (umask 077; openssl rand -hex 32 > "$K/out/ops_secret")   # throwaway, local only
 export M=http://localhost:4555
 export GOOGLE_TOKEN_URL=$M/token SHEETS_BASE=$M CALENDAR_API_BASE=$M MOTION_BASE=$M/motion
-export RESEND_BASE=$M/resend KIT_BASE=$M/kit/v4 KIT_API_KEY=mock ZOOM_API_BASE=$M/zoom ZOOM_OAUTH_BASE=$M/zoomauth
+export STRIPE_API_BASE=$M/stripe RESEND_BASE=$M/resend KIT_BASE=$M/kit/v4 KIT_API_KEY=mock ZOOM_API_BASE=$M/zoom ZOOM_OAUTH_BASE=$M/zoomauth
 export SOCIAL_IMAGES_HOOK=$M/make-hook
 export CALENDLY_API_BASE=$M/calendly CALENDLY_TOKEN=mock
 # Tasks and the time clock live in Neon when DATABASE_URL is set: unset it so tests never touch the real database

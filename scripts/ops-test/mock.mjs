@@ -170,6 +170,7 @@ const ms = schedule.slice(1).map((r, i) => ({ ...Object.fromEntries(H.map((h, j)
 }
 tabs['Schedule'] = [['Schedule'], ['How to use'], ['Next ID'], SCHED_H, ...ms.map(o => [o.ID, o.Date, '', o.Track, o.Event, o.Teachers, o.Time, o.Status, o['Promo Starts'], o.Notes, o['Teacher / Owner'], o.Audience])];
 tabs['Event Details'] = [['Event Details'], ['How to use'], [], DET_H, ...ms.filter((_, i) => i !== 3).map(o => [o.ID, '', '', '', o.Series, o['Teacher/Host Emails'], o['Public Title'], o['Host Label'], o.Website, o['Registration URL'], o.Summary, '', o['Public Note'], o.Zoom, o['Zoom Link'], o.Duration, o['Video ID'], o['Course Host'], o['Enrolled Tag']])];
+let stripeN = 0; const stripeSessions = {};
 const objs = (t, hr) => { const h = tabs[t][hr - 1]; return tabs[t].slice(hr).filter(r => r[0]).map(r => Object.fromEntries(h.map((k, j) => [k, r[j] ?? '']))); };
 function computed(tab) {
   if (tab === 'Event Details') { // Date/Track/Event come from Schedule by ID
@@ -246,6 +247,25 @@ http.createServer(async (req, res) => {
       }
       if (b.action === 'put') { const id = 'MOCKDRIVE' + Date.now() + 'xxxxxxxxxx'; log('MAKE PUT', b.name, String(b.data || '').length, 'chars →', id); return send(res, 200, { id }); }
       return send(res, 200, 'Accepted');
+    }
+    // Stripe (lib/retreat/stripe.js): checkout sessions are kept here; fetching one reports it as paid (the guest
+    // "paid" the moment it was made), so the booked page's backup and the webhook flow can be tested
+    if (p.startsWith('/stripe/')) {
+      const raw = req.method === 'GET' ? '' : await new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => r(d)); });
+      const f = new URLSearchParams(raw), meta = {};
+      for (const [k2, v] of f) { const m = k2.match(/^metadata\[(\w+)\]$/); if (m) meta[m[1]] = v; }
+      if (req.method === 'POST' && p === '/stripe/v1/checkout/sessions') {
+        const id = `cs_test_${++stripeN}`, mode = f.get('mode');
+        const amounts = [...f].filter(([k2]) => /line_items\[\d+\]\[price_data\]\[unit_amount\]$/.test(k2) && !f.get(k2.replace('[unit_amount]', '[recurring][interval]'))).map(([, v]) => Number(v));
+        stripeSessions[id] = { id, object: 'checkout.session', mode, metadata: meta, customer_email: f.get('customer_email'), amount_total: amounts.reduce((a, b) => a + b, 0), url: `https://stripe.mock/${id}`, subscription: mode === 'subscription' ? `sub_${stripeN}` : null, trial_end: f.get('subscription_data[trial_end]') };
+        log('STRIPE SESSION', id, mode, JSON.stringify(meta), 'today', stripeSessions[id].amount_total / 100, 'trial_end', stripeSessions[id].trial_end || '-', '|', f.get('custom_text[submit][message]'));
+        return send(res, 200, stripeSessions[id]);
+      }
+      const gs = p.match(/^\/stripe\/v1\/checkout\/sessions\/(\w+)$/);
+      if (req.method === 'GET' && gs) return stripeSessions[gs[1]] ? send(res, 200, { ...stripeSessions[gs[1]], status: 'complete', payment_status: 'paid', customer_details: { name: 'Mock Guest' } }) : send(res, 404, { error: { message: 'No such session' } });
+      const su = p.match(/^\/stripe\/v1\/subscriptions\/(\w+)$/);
+      if (req.method === 'POST' && su) { log('STRIPE SUB UPDATE', su[1], raw); return send(res, 200, { id: su[1] }); }
+      log('STRIPE unhandled', req.method, p); return send(res, 404, { error: { message: 'mock: not handled' } });
     }
     if (p.startsWith('/resend/')) { const b = await body(req).catch(() => ({})); log('EMAIL', JSON.stringify(b.to), b.subject); return send(res, 200, { id: 'mock-email' }); }
     if (p.startsWith('/kit/')) {

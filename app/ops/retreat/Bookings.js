@@ -78,7 +78,7 @@ export default function Bookings() {
         {shown.length === 0 ? <p className="ops-empty">{filter === 'balance' ? 'Nobody has a balance to pay.' : 'No bookings here yet.'}</p> : (
           <div>{shown.map(b => <Row key={b.row} b={b} busy={busy} post={post} />)}</div>
         )}
-        <p className="ops-more">Places are counted from deposits and from holds still running (a hold lasts 20 minutes while a guest pays). Cancelling a booking frees its place on the website straight away; refunds are done in Kit.</p>
+        <p className="ops-more">Places are counted from deposits and from holds still running (a hold lasts 30 minutes while a guest pays). Cancelling a booking frees its place on the website straight away; refunds are done in Kit or Stripe, wherever the guest paid.</p>
       </section>
     </div>
   );

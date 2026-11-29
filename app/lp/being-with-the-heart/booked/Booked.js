@@ -9,13 +9,15 @@ export default function Booked() {
   const [state, setState] = useState('loading'); // loading | waiting | ready | missing | error
 
   useEffect(() => {
-    let id = new URLSearchParams(window.location.search).get('b') || '';
+    const q = new URLSearchParams(window.location.search);
+    let id = q.get('b') || '';
+    const session = q.get('session_id') || ''; // back from a Stripe checkout
     if (!id) try { id = JSON.parse(localStorage.getItem('bh-booking') || 'null')?.booking || ''; } catch {}
     if (!id) { setState('missing'); return; }
     let live = true, tries = 0;
     const load = async () => {
       tries++;
-      const r = await fetch(`/api/retreat/booking?b=${encodeURIComponent(id)}`, { cache: 'no-store' }).catch(() => null);
+      const r = await fetch(`/api/retreat/booking?b=${encodeURIComponent(id)}${session ? `&session_id=${encodeURIComponent(session)}` : ''}`, { cache: 'no-store' }).catch(() => null);
       if (!live) return;
       if (!r || !r.ok) { setState(r && r.status === 404 ? 'missing' : 'error'); return; }
       const j = await r.json();
@@ -64,7 +66,10 @@ export default function Booked() {
             )}
           </>
         ) : (
-          <><h2>You’re all <em>set</em>{b.firstName ? `, ${b.firstName}` : ''}</h2><p className="bh-lede">Your place is booked{b.status === 'on payment plan' ? ' and your payment plan is running' : b.status === 'paid in full' ? ' and paid in full' : ''}. We’ll be in touch before the retreat with everything you need.</p></>
+          <><h2>You’re all <em>set</em>{b.firstName ? `, ${b.firstName}` : ''}</h2>
+            <p className="bh-lede">Your place in a {b.room.toLowerCase()} is booked{b.status === 'paid in full' ? ' and paid in full' : b.status === 'on payment plan' && !b.plan ? ' and your payment plan is running' : ''}.</p>
+            {b.plan && b.status === 'on payment plan' && <div className="bh-step"><p className="bh-step-n">Your payments</p><p>Your {usd(b.deposit)} deposit is paid. The rest is taken automatically from the same card: {b.plan.n === 1 ? `${usd(b.plan.each)} on ${longDate(b.plan.dates[0])}` : `${b.plan.n} payments of ${usd(b.plan.each)}, on ${b.plan.dates.map(longDate).join(', ')}`}.</p><p className="bh-small">Stripe emails you a receipt for each payment.</p></div>}
+            <p className="bh-lede" style={{ marginTop: 18 }}>We’ve emailed you a confirmation, and we’ll be in touch before the retreat with everything you need.</p></>
         ))}
         <p style={{ marginTop: 32 }}><a className="bh-link" href="/lp/being-with-the-heart">Back to the retreat</a></p>
       </div>

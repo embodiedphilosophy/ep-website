@@ -4,7 +4,7 @@
   "room_type": "triple",
   "kind": "deposit",
   "tier": "early",
-  "amount": "1275",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -14,7 +14,7 @@
   "room_type": "triple",
   "kind": "deposit",
   "tier": "standard",
-  "amount": "1375",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -24,7 +24,7 @@
   "room_type": "triple",
   "kind": "balance",
   "tier": "early",
-  "amount": "1275",
+  "amount": "1800",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -34,7 +34,7 @@
   "room_type": "triple",
   "kind": "balance",
   "tier": "standard",
-  "amount": "1375",
+  "amount": "2000",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -44,7 +44,7 @@
   "room_type": "double",
   "kind": "deposit",
   "tier": "early",
-  "amount": "1375",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -54,7 +54,7 @@
   "room_type": "double",
   "kind": "deposit",
   "tier": "standard",
-  "amount": "1475",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -64,7 +64,7 @@
   "room_type": "double",
   "kind": "balance",
   "tier": "early",
-  "amount": "1375",
+  "amount": "2000",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -74,7 +74,7 @@
   "room_type": "double",
   "kind": "balance",
   "tier": "standard",
-  "amount": "1475",
+  "amount": "2200",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -84,7 +84,7 @@
   "room_type": "private",
   "kind": "deposit",
   "tier": "early",
-  "amount": "1825",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -94,7 +94,7 @@
   "room_type": "private",
   "kind": "deposit",
   "tier": "standard",
-  "amount": "1925",
+  "amount": "750",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -104,7 +104,7 @@
   "room_type": "private",
   "kind": "balance",
   "tier": "early",
-  "amount": "1825",
+  "amount": "2900",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
@@ -114,7 +114,7 @@
   "room_type": "private",
   "kind": "balance",
   "tier": "standard",
-  "amount": "1925",
+  "amount": "3100",
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"

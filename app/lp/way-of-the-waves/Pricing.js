@@ -74,7 +74,7 @@ export default function Pricing({ initial }) {
           })}
         </div>
         <div className="ww-terms">
-          <div><b>Deposit</b>A 50% non-refundable deposit holds your place.</div>
+          <div><b>Deposit</b>A $750 non-refundable deposit books your place.</div>
           <div><b>Balance</b>{due ? `The balance is paid in full by ${due}. We’ll email you a link to pay it.` : 'We’ll email you a link to pay the balance before the retreat.'}</div>
           <div><b>Cancellation</b>Deposits are non-refundable. We strongly recommend travel insurance.</div>
         </div>

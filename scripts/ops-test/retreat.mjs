@@ -15,7 +15,7 @@ const pl = places.map(p => ({ ...p })); // triple 9, double 12, private 1
 
 t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
   const a = availability(R, pl, [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 9, 2550, 750, true], ['double', 12, 2750, 750, true], ['private', 1, 3650, 750, true]]);
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 9, 2650, 750, true], ['double', 10, 2950, 750, true], ['private', 2, 3495, 750, true]]);
   assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
 });
 
@@ -30,7 +30,7 @@ t('deposits and running holds take places; lapsed holds and cancellations do not
   ];
   const a = Object.fromEntries(availability(R, pl, b, { now, today, checkout: co }).map(x => [x.room_type, x]));
   assert.equal(a.private.left, 0); assert.equal(a.private.paid, 1); assert.equal(a.private.held, 1);
-  assert.equal(a.double.left, 11);
+  assert.equal(a.double.left, 9);
   assert.equal(holdLapsed(b[2], now), true); assert.equal(takesPlace(b[2], now), false);
 });
 
@@ -49,7 +49,7 @@ t('early rate up to and including early_until, standard after; blank = early', (
   assert.equal(tierOn({ early_until: '2027-01-10' }, '2027-01-11'), 'standard');
   assert.equal(tierOn({ early_until: '' }, '2027-03-01'), 'early');
   const a = availability(R, pl.map(p => ({ ...p, early_until: '2027-01-01' })), [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2750, 750], ['standard', 2950, 750], ['standard', 3850, 750]]);
+  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2850, 750], ['standard', 3150, 750], ['standard', 3695, 750]]);
 });
 
 t('Kit purchase payloads: single purchase and batched events; unpaid ignored', () => {
@@ -79,21 +79,21 @@ t('a group holds three triple places; its friend rows are found by the lead book
     { booking: 'B-X', retreat: R, room_type: 'triple', status: 'deposit paid', roommate: 'B-LEAD1' }];
   assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
   const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
-  assert.deepEqual([a.groupRooms, a.soloLeft], [2, 3], 'one group: two rooms for friends, the three-bed room still open to solo guests');
+  assert.deepEqual([a.groupRooms, a.soloLeft], [2, 6], 'one group: two rooms left for friends or solo guests');
 });
 
-t('triples: solo guests only in the three-bed room; groups fill the king/queen + single rooms', () => {
+t('triples: every triple has three beds; solo guests fill rooms together, groups take whole rooms', () => {
   const solo = n => Array.from({ length: n }, (_, i) => ({ booking: `B-S${i}`, room_type: 'triple', status: 'deposit paid' }));
   const grp = id => [{ booking: id, roommate: 'x@y.z, w@y.z', status: 'deposit paid' }, { booking: id + 'a', roommate: id, status: 'held' }, { booking: id + 'b', roommate: id, status: 'held' }];
   const r = (c) => { const x = sharedRooms(c, 9, 'triple'); return [x.groupRooms, x.soloLeft, x.ok]; };
-  assert.deepEqual(r([]), [3, 3, true]);
-  assert.deepEqual(r(solo(1)), [2, 2, true], 'a solo guest takes the three-bed room for solos');
-  assert.deepEqual(r(solo(3)), [2, 0, true]);
+  assert.deepEqual(r([]), [3, 9, true]);
+  assert.deepEqual(r(solo(1)), [2, 8, true], 'a solo guest starts a room for solos');
+  assert.deepEqual(r(solo(3)), [2, 6, true]);
   assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2')]), [1, 3, true]);
   assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2'), ...solo(1)]), [0, 2, true]);
   assert.deepEqual(r([...grp('B-G1'), ...grp('B-G2'), ...grp('B-G3')]), [0, 0, true], 'three groups fill all rooms');
   assert.equal(sharedRooms([...grp('B-G1'), ...grp('B-G2'), ...grp('B-G3'), ...solo(1)], 9, 'triple').ok, false, 'no room left for a solo guest');
-  assert.equal(sharedRooms(solo(4), 9, 'triple').ok, false, 'only three solo places');
+  assert.equal(sharedRooms(solo(10), 9, 'triple').ok, false, 'no more than nine places');
 });
 
 t('doubles: pairs take whole rooms, solo guests pair up in the rest', () => {

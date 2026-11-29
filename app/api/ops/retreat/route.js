@@ -4,7 +4,7 @@ import { canEditEvents } from '@/lib/ops/nav';
 import { refreshSite } from '@/lib/ops/refresh';
 import { updatePlain, createTab, addPlain, ConflictError } from '@/lib/ops/store';
 import { sendEmail, layout, button, esc } from '@/lib/ops/email';
-import { readAll, availability, balanceProduct, holdLapsed, BOOKINGS_TAB, BOOKING_COLUMNS, PLACES_TAB, PLACES_COLUMNS, CHECKOUT_TAB, CHECKOUT_COLUMNS, STATUS } from '@/lib/retreat/bookings';
+import { readAll, availability, balanceProduct, sendBalanceChoices, holdLapsed, BOOKINGS_TAB, BOOKING_COLUMNS, PLACES_TAB, PLACES_COLUMNS, CHECKOUT_TAB, CHECKOUT_COLUMNS, STATUS } from '@/lib/retreat/bookings';
 import placeSeed from '@/data/retreat-places.json';
 import checkoutSeed from '@/data/retreat-checkout.json';
 
@@ -66,18 +66,10 @@ export async function POST(req) {
     if (!b) return NextResponse.json({ error: 'That booking isn’t on the sheet any more. Reload the page.' }, { status: 404 });
 
     if (body.send === 'balance') {
-      const p = balanceProduct(d.checkout, b);
       if (String(b.status).toLowerCase() !== STATUS.deposit) return NextResponse.json({ error: 'Only guests who have paid a deposit get a balance link' }, { status: 400 });
-      if (!p?.checkout_url) return NextResponse.json({ error: 'There’s no balance checkout for this room type yet (Settings → Retreat checkout)' }, { status: 400 });
-      const place = d.places.find(x => String(x.retreat).toLowerCase() === String(b.retreat).toLowerCase() && String(x.room_type).toLowerCase() === String(b.room_type).toLowerCase());
-      const due = place?.balance_due ? longDate(place.balance_due) : '';
-      const first = String(b.name || '').split(' ')[0] || 'there';
-      await sendEmail({
-        to: b.email,
-        subject: `${titleOf(b.retreat)}: your balance`,
-        html: layout(`Your balance for ${titleOf(b.retreat)}`, `<p>Hi ${esc(first)},</p><p>Thank you for your deposit. Your balance of <b>${esc(usd(p.amount))}</b> for your place in a ${esc(String(place?.label || b.room_type).toLowerCase())} is ${due ? `due by <b>${esc(due)}</b>` : 'due before the retreat'}. You can pay it here:</p>${button(p.checkout_url, `Pay ${usd(p.amount)}`)}<p>Please use the same email address (${esc(b.email)}) at checkout so we can match it to your booking.</p><p>With love,<br>Patricia &amp; Jacob</p>`),
-      });
-      const note = `Balance link emailed ${new Date().toISOString().slice(0, 10)}.`;
+      const sent = await sendBalanceChoices(b, d.checkout, d.places);
+      if (!sent) return NextResponse.json({ error: 'There’s no balance checkout for this room type yet (Settings → Retreat checkout)' }, { status: 400 });
+      const note = `Balance options emailed ${new Date().toISOString().slice(0, 10)}.`;
       await updatePlain(BOOKINGS_TAB, row, { notes: [String(b.notes || '').trim(), note].filter(Boolean).join(' ') }, { who });
       return NextResponse.json(await state());
     }

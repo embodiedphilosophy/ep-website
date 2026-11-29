@@ -7,7 +7,7 @@
   "price_early": "2550",
   "price_standard": "2750",
   "early_until": "",
-  "balance_due": "",
+  "balance_due": "2027-02-15",
   "order": "1",
   "publish": "TRUE"
  },
@@ -19,7 +19,7 @@
   "price_early": "2750",
   "price_standard": "2950",
   "early_until": "",
-  "balance_due": "",
+  "balance_due": "2027-02-15",
   "order": "2",
   "publish": "TRUE"
  },
@@ -31,7 +31,7 @@
   "price_early": "3650",
   "price_standard": "3850",
   "early_until": "",
-  "balance_due": "",
+  "balance_due": "2027-02-15",
   "order": "3",
   "publish": "TRUE"
  },

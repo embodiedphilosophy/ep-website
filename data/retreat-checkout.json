@@ -32,7 +32,47 @@
  {
   "retreat": "way-of-the-waves",
   "room_type": "triple",
+  "kind": "balance-2",
+  "tier": "early",
+  "amount": "1800",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "triple",
+  "kind": "balance-3",
+  "tier": "early",
+  "amount": "1800",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "triple",
   "kind": "balance",
+  "tier": "standard",
+  "amount": "2000",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "triple",
+  "kind": "balance-2",
+  "tier": "standard",
+  "amount": "2000",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "triple",
+  "kind": "balance-3",
   "tier": "standard",
   "amount": "2000",
   "kit_product_id": "",
@@ -72,7 +112,47 @@
  {
   "retreat": "way-of-the-waves",
   "room_type": "double",
+  "kind": "balance-2",
+  "tier": "early",
+  "amount": "2000",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "double",
+  "kind": "balance-3",
+  "tier": "early",
+  "amount": "2000",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "double",
   "kind": "balance",
+  "tier": "standard",
+  "amount": "2200",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "double",
+  "kind": "balance-2",
+  "tier": "standard",
+  "amount": "2200",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "double",
+  "kind": "balance-3",
   "tier": "standard",
   "amount": "2200",
   "kit_product_id": "",
@@ -112,7 +192,47 @@
  {
   "retreat": "way-of-the-waves",
   "room_type": "private",
+  "kind": "balance-2",
+  "tier": "early",
+  "amount": "2900",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "private",
+  "kind": "balance-3",
+  "tier": "early",
+  "amount": "2900",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "private",
   "kind": "balance",
+  "tier": "standard",
+  "amount": "3100",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "private",
+  "kind": "balance-2",
+  "tier": "standard",
+  "amount": "3100",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "private",
+  "kind": "balance-3",
   "tier": "standard",
   "amount": "3100",
   "kit_product_id": "",

@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, balanceOptions, addMonths, takesPlace as tp } from '../../lib/retreat/rules.js';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -78,6 +78,22 @@ t('a group holds three triple places; its friend rows are found by the lead book
   assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
   const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
   assert.equal(a.left, 0);
+});
+
+t('payment plans: offered only when the last monthly payment lands by the due date', () => {
+  assert.equal(addMonths('2027-01-31', 1), '2027-02-28');
+  assert.equal(addMonths('2026-11-29', 2), '2027-01-29');
+  const b = { retreat: R, room_type: 'double', tier: 'early' }, due = '2027-02-15';
+  const ns = today => balanceOptions(co, b, { today, due }).map(o => o.n);
+  assert.deepEqual(ns('2026-11-29'), [1, 2, 3]);
+  assert.deepEqual(ns('2026-12-15'), [1, 2, 3], 'Dec 15, Jan 15, Feb 15');
+  assert.deepEqual(ns('2026-12-16'), [1, 2]);
+  assert.deepEqual(ns('2027-01-15'), [1, 2]);
+  assert.deepEqual(ns('2027-01-16'), [1]);
+  assert.deepEqual(ns('2027-03-01'), [1], 'late bookings pay in full');
+  const three = balanceOptions(co, b, { today: '2026-11-29', due }).find(o => o.n === 3);
+  assert.equal(three.amount, 2000); assert.equal(three.each, 666.67); assert.equal(three.last, '2027-01-29');
+  assert.equal(tp({ status: 'on payment plan' }), true, 'a plan keeps the place');
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

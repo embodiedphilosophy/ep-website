@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
 // the Kit deposit checkout. See lib/retreat/bookings.js.
 const RETREAT = 'being-with-the-heart';
+// Room types: dorm and the private rooms are one guest per place; the shared room can be booked whole by two
+// (lib/retreat/rules.js GROUP_SIZES).
 const COPY = {
   dorm: { tag: 'Simplest', text: 'A bunk in a shared dormitory of 4–6 twin beds with its own bathroom (women’s, men’s or all-gender).', cta: 'Reserve a dorm bed' },
-  shared: { tag: 'Most popular', text: 'A two-bed room shared with one other retreatant. Bring a friend, or we’ll pair you with a roommate.', cta: 'Reserve a shared room', feature: true },
+  shared: { tag: 'Most popular', text: 'A room with two separate beds. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
   private: { tag: '', text: 'A room to yourself, with a bathroom shared with one neighbouring room or a short walk away.', cta: 'Reserve a private room' },
   ensuite: { tag: 'Limited', text: 'A private room with its own bathroom. Only a few are available.', cta: 'Reserve a private ensuite' },
 };
@@ -17,8 +19,10 @@ const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isF
 function placesLine(r) {
   if (!r.places) return '';
   if (r.left <= 0) return 'Full';
-  if (r.left === 1) return 'Last place';
-  return `${r.left} of ${r.places} places left`;
+  if (r.room_type === 'dorm') return `${r.left} of ${r.places} ${r.places === 1 ? 'bed' : 'beds'} left`; // dorm beds, not rooms
+  const rooms = n => `${n} ${n === 1 ? 'room' : 'rooms'}`;
+  if (!r.groupSize) return r.places === r.rooms ? `${r.left} of ${rooms(r.places)} left` : `${r.left} of ${r.places} places left`;
+  return `${r.left} of ${r.places} places left · ${rooms(r.rooms)}`;
 }
 
 export default function Pricing({ initial, online }) {
@@ -85,7 +89,7 @@ export default function Pricing({ initial, online }) {
         </div>
         <div className="bh-terms">
           <div><b>Deposit</b>A {usd(any?.deposit || 500)} non-refundable deposit holds your place in person.</div>
-          <div><b>Balance</b>{due ? `The balance is paid in full by ${due}. We’ll email you a link to pay it.` : 'We’ll email you a link to pay the balance before the retreat.'}</div>
+          <div><b>Balance</b>{due ? `Pay the balance in full, or in up to 3 monthly payments, by ${due}. We’ll email you the options after your deposit.` : 'We’ll email you the options for paying the balance, in full or in monthly payments, after your deposit.'}</div>
           <div><b>Travel</b>Travel to Cortes Island isn’t included. We recommend travel insurance.</div>
         </div>
       </div>
@@ -94,13 +98,22 @@ export default function Pricing({ initial, online }) {
 }
 
 function ReserveForm({ room, onClose, onFull }) {
+  const size = room.groupSize || 0; // people per room when it can be booked whole (the shared room: 2)
+  const shared = size > 1;
+  const canGroup = shared && room.groupRooms > 0;
+  const canSolo = !shared || room.soloLeft > 0;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
+  const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const first = useRef(null);
   useEffect(() => { first.current?.focus(); }, []);
   const id = `bh-${room.room_type}`;
+  const group = canGroup && mode === 'group';
+  const pair = size === 2;
+  const others = pair ? 'a friend or partner' : 'two friends';
 
   async function submit(e) {
     e.preventDefault();
@@ -108,7 +121,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) { window.location.href = j.url; return; }
@@ -120,15 +133,29 @@ function ReserveForm({ room, onClose, onFull }) {
 
   return (
     <form className="bh-reserve" onSubmit={submit}>
+      {shared && (
+        <fieldset className="bh-choice">
+          <legend>Who is coming?</legend>
+          <label className={canSolo ? '' : 'bh-off'}><input type="radio" name={`${id}-mode`} checked={!group} disabled={!canSolo} onChange={() => setMode('solo')} /><span>{pair ? 'Just me. Match me with a fellow retreatant (two separate beds).' : 'Just me. Place me with fellow retreatants.'}{!canSolo && <small>The places for guests on their own are taken.</small>}</span></label>
+          <label className={canGroup ? '' : 'bh-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>{pair ? 'Me and a friend or partner. Hold a whole room for us.' : 'Me and two friends. Hold a whole room for us.'}{!canGroup && <small>No whole room is left.</small>}</span></label>
+        </fieldset>
+      )}
       <label htmlFor={`${id}-name`}>Your name</label>
       <input ref={first} id={`${id}-name`} value={name} onChange={e => setName(e.target.value)} autoComplete="name" required />
-      <label htmlFor={`${id}-email`}>Email</label>
+      <label htmlFor={`${id}-email`}>Your email</label>
       <input id={`${id}-email`} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required />
+      {group && friends.map((v, i) => (
+        <div key={i} className="bh-friend">
+          <label htmlFor={`${id}-friend${i}`}>{pair ? 'Your friend or partner’s email' : `Friend ${i + 1}’s email`}</label>
+          <input id={`${id}-friend${i}`} type="email" value={v} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
+        </div>
+      ))}
       <input className="bh-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
-      <p className="bh-small">We’ll hold your place for 20 minutes while you pay the {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      <p className="bh-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      {group && <p className="bh-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="bh-error" role="alert">{error}</p>}
       <div className="bh-form-actions">
-        <button className="bh-btn" type="submit" disabled={busy}>{busy ? 'Holding your place…' : `Continue to pay ${usd(room.deposit)}`}</button>
+        <button className="bh-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
         <button className="bh-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

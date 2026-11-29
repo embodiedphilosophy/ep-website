@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, addMonths, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -121,6 +121,19 @@ t('payment plans: offered only when the last monthly payment lands by the due da
   const three = balanceOptions(co, b, { today: '2026-11-29', due }).find(o => o.n === 3);
   assert.equal(three.amount, 2000); assert.equal(three.each, 666.67); assert.equal(three.last, '2027-01-29');
   assert.equal(tp({ status: 'on payment plan' }), true, 'a plan keeps the place');
+});
+
+t('Being With the Heart: shared rooms book whole by two, dorm and private rooms one per place, untiered checkout', () => {
+  const H = 'being-with-the-heart';
+  const rooms = availability(H, pl, [], { now, today, checkout: co });
+  assert.deepEqual(rooms.map(r => r.room_type), ['dorm', 'shared', 'private', 'ensuite']);
+  const shared = rooms.find(r => r.room_type === 'shared');
+  assert.equal(shared.groupSize, 2); assert.equal(shared.rooms, 5); assert.equal(shared.groupRooms, 5); assert.equal(shared.soloLeft, 10);
+  assert.equal(rooms.find(r => r.room_type === 'dorm').groupSize, undefined, 'dorm beds are solo only');
+  assert.equal(shared.deposit, 500); assert.equal(shared.open, true, 'an untiered deposit row opens the room type');
+  const b = { retreat: H, room_type: 'shared', tier: 'early' };
+  assert.deepEqual(balanceOptions(co, b, { today: '2027-01-10', due: '2027-06-01' }).map(o => [o.n, o.amount]), [[1, 1597], [2, 1597], [3, 1597]]);
+  assert.match(signOff(H), /Nataraj/); assert.match(signOff(R), /Patricia/);
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

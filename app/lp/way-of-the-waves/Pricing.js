@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 // the Kit deposit checkout. See lib/retreat/bookings.js.
 const RETREAT = 'way-of-the-waves';
 const COPY = {
-  triple: { tag: 'Bring friends', text: 'Three guests sharing a room with its own bathroom. Sign up together with two friends.', cta: 'Reserve a triple' },
+  triple: { tag: 'Best value', text: 'Three guests sharing a room with its own bathroom. Come on your own and we’ll place you with two fellow retreatants, or book the whole room for you and two friends.', cta: 'Reserve a triple' },
   double: { tag: 'Most popular', text: 'Two guests sharing a room with king or queen beds and its own bathroom. Bring a friend or partner, or we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
-  private: { tag: 'Limited', text: 'A room and bathroom to yourself. Only a few are available.', cta: 'Reserve a private room' },
+  private: { tag: 'Limited', text: 'A room and bathroom to yourself. There’s only one.', cta: 'Reserve a private room' },
 };
 const usd = n => `$${Number(n || 0).toLocaleString('en-US')}`;
 const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; };
@@ -86,11 +86,16 @@ export default function Pricing({ initial }) {
 function ReserveForm({ room, onClose, onFull }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [mode, setMode] = useState('solo'); // triple only: 'solo' (placed with others) or 'group' (me + two friends)
+  const [friends, setFriends] = useState(['', '']);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const first = useRef(null);
   useEffect(() => { first.current?.focus(); }, []);
   const id = `ww-${room.room_type}`;
+  const triple = room.room_type === 'triple';
+  const canGroup = triple && room.left >= 3;
+  const group = canGroup && mode === 'group';
 
   async function submit(e) {
     e.preventDefault();
@@ -98,7 +103,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, website: e.target.website.value }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, website: e.target.website.value, ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) { window.location.href = j.url; return; }
@@ -110,15 +115,29 @@ function ReserveForm({ room, onClose, onFull }) {
 
   return (
     <form className="ww-reserve" onSubmit={submit}>
+      {triple && (
+        <fieldset className="ww-choice">
+          <legend>Who is coming?</legend>
+          <label><input type="radio" name={`${id}-mode`} checked={!group} onChange={() => setMode('solo')} /><span>Just me. Place me with two fellow retreatants.</span></label>
+          <label className={canGroup ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>Me and two friends. Hold the whole room for us.{!canGroup && <small>Not enough places are left for a group of three.</small>}</span></label>
+        </fieldset>
+      )}
       <label htmlFor={`${id}-name`}>Your name</label>
       <input ref={first} id={`${id}-name`} value={name} onChange={e => setName(e.target.value)} autoComplete="name" required />
-      <label htmlFor={`${id}-email`}>Email</label>
+      <label htmlFor={`${id}-email`}>Your email</label>
       <input id={`${id}-email`} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required />
+      {group && [0, 1].map(i => (
+        <div key={i} className="ww-friend">
+          <label htmlFor={`${id}-friend${i}`}>Friend {i + 1}’s email</label>
+          <input id={`${id}-friend${i}`} type="email" value={friends[i]} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
+        </div>
+      ))}
       <input className="ww-hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <p className="ww-small">We’ll hold your place for 20 minutes while you pay the {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      <p className="ww-small">We’ll hold {group ? 'all three places' : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      {group && <p className="ww-small">Once your deposit is in, we’ll email your friends a link to pay their own {usd(room.deposit)} deposits. Their places are held for 7 days; after that, any unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}
       <div className="ww-form-actions">
-        <button className="ww-btn" type="submit" disabled={busy}>{busy ? 'Holding your place…' : `Continue to pay ${usd(room.deposit)}`}</button>
+        <button className="ww-btn" type="submit" disabled={busy}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
         <button className="ww-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

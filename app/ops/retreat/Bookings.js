@@ -103,7 +103,7 @@ function Row({ b, busy, post }) {
         <dl className="rt-dl">
           <dt>Email</dt><dd><a href={`mailto:${b.email}`}>{b.email}</a></dd>
           <dt>Room type</dt><dd>{b.room_type} ({b.tier || 'early'} rate)</dd>
-          <dt>Deposit</dt><dd>{b.deposit_paid ? `${usd(b.deposit)} paid ${day(b.deposit_paid)}` : st === 'held' ? (b.lapsed ? 'Not paid; the hold has lapsed' : `Not paid yet; held until ${new Date(b.hold_until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET`) : 'Not paid'}</dd>
+          <dt>Deposit</dt><dd>{b.deposit_paid ? `${usd(b.deposit)} paid ${day(b.deposit_paid)}` : st === 'held' ? (b.lapsed ? 'Not paid; the hold has lapsed' : `Not paid yet; held until ${Date.parse(b.hold_until) - Date.now() > 864e5 ? new Date(b.hold_until).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : new Date(b.hold_until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'}${b.roommate && /^B-/.test(b.roommate) ? ` (a friend’s place in ${b.roommate}’s room)` : ''}`) : 'Not paid'}</dd>
           <dt>Balance</dt><dd>{b.balance_paid ? `${b.balance ? usd(b.balance) + ' ' : ''}paid ${day(b.balance_paid)}` : st === 'deposit paid' ? `${usd(b.balanceAmount)} due` : '—'}</dd>
           <dt>Booked</dt><dd>{day(b.created)}</dd>
         </dl>

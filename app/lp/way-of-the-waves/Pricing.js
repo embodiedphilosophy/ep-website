@@ -15,16 +15,10 @@ const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isF
 
 function placesLine(r) {
   if (!r.places) return '';
-  if (r.rooms != null) {
-    if (!r.groupRooms && !r.soloLeft) return 'Full';
-    const parts = [];
-    if (r.groupRooms) parts.push(`${r.groupRooms} whole ${r.groupRooms === 1 ? 'room' : 'rooms'} left`);
-    if (r.soloLeft) parts.push(`${r.soloLeft} ${r.soloLeft === 1 ? 'place' : 'places'} for solo guests`);
-    return parts.join(' · ');
-  }
   if (r.left <= 0) return 'Full';
-  if (r.left === 1) return 'Last place';
-  return `${r.left} of ${r.places} places left`;
+  const rooms = n => `${n} ${n === 1 ? 'room' : 'rooms'}`;
+  if (!r.groupSize) return r.places === r.rooms ? `${r.left} of ${rooms(r.places)} left` : `${r.left} of ${r.places} places left`;
+  return `${r.left} of ${r.places} places left · ${rooms(r.rooms)}`;
 }
 
 export default function Pricing({ initial }) {

@@ -96,6 +96,22 @@ export const TOP = `
   </div>
 </section>
 
+<section id="last-summer">
+  <div class="bh-wrap">
+    <p class="bh-eyebrow">Last summer in Taos</p>
+    <h2>The year gathers <em>in person</em></h2>
+    <p class="bh-lede" style="margin-top: 18px">Each summer the Sādhana School year comes together for its retreat. A few moments from our week in the high desert of northern New Mexico, at <i>Heart of the Yoginīs</i> in 2026.</p>
+    <div class="bh-then" aria-label="Photos from the 2026 summer retreat in Taos">
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-01.jpg" alt="The 2026 Sādhana School sangha gathered before the altar in Taos"></div>
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-03.jpg" alt="Kīrtan with harmonium and drum in the practice hall"></div>
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-10.jpg" alt="Seated practice facing the altar"></div>
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-13.jpg" alt="An afternoon study session in the living room"></div>
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-08.jpg" alt="The altar, with a bronze dancing Śiva at its center"></div>
+      <div class="bh-ph"><img decoding="async" loading="lazy" src="/img/retreat-taos-2026/taos-12.jpg" alt="Laughing in the grass after practice"></div>
+    </div>
+  </div>
+</section>
+
 <section id="held" style="background: var(--glass)">
   <div class="bh-wrap bh-split">
     <div>
@@ -163,8 +179,7 @@ export const TOP = `
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2022/12/36609766354_c665fdeb2e_o-scaled.jpg" alt="Hollyhock’s garden in bloom, with a bench among the flowers" loading="lazy"></div>
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2023/01/36631752314_0430dad464_k-1.jpg" alt="A swimmer in the sea at sunset off Hollyhock’s beach" loading="lazy"></div>
     </div>
-    </div>
-    <p class="bh-lede" style="margin-top: 14px">Meals come from Hollyhock’s renowned kitchen: three organic, seasonal buffets a day, with vegetables, fruit, herbs and flowers from its one-acre garden. Gluten-free and vegan needs can be accommodated. <a href="https://hollyhock.ca/accommodations/" target="_blank" rel="noopener" style="color: var(--sea)">See Hollyhock’s rooms and campus</a>.</p>
+    <p class="bh-lede" style="margin-top: 24px">Meals come from Hollyhock’s renowned kitchen: three organic, seasonal buffets a day, with vegetables, fruit, herbs and flowers from its one-acre garden. Gluten-free and vegan needs can be accommodated. <a href="https://hollyhock.ca/accommodations/" target="_blank" rel="noopener" style="color: var(--sea)">See Hollyhock’s rooms and campus</a>.</p>
     <ul class="bh-amen">
       <li>Round cedar session hall</li><li>Ocean-view hot tubs and sauna</li><li>Three organic meals a day</li>
       <li>One-acre heritage garden</li><li>Forest trails and shoreline</li><li>Bodywork studio</li>

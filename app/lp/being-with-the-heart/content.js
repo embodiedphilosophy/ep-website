@@ -157,7 +157,7 @@ export const TOP = `
     <h2>Hollyhock, between <em>forest and sea</em></h2>
     <p class="bh-lede" style="margin-top: 18px">Our home for the week is Hollyhock, a retreat and learning centre founded in 1982 on Cortes Island, a remote island off Canada’s west coast. Its campus sits on 48 acres between seashore and forest, looking out over Desolation Sound, with gardens, trails and quiet corners connected by forest paths.</p>
     <div class="bh-gal" aria-label="Photos of Hollyhock">
-      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2025/11/Hollyhock-Top-Banner-Desktop.jpg" alt="Hollyhock from the air: forest, beach and Desolation Sound" loading="lazy"></div>
+      <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2025/11/Hollyhock-Top-Banner-Desktop.jpg" alt="Hollyhock from the air: forest, beach and Desolation Sound" loading="lazy" style="object-position: 88% 50%"></div>
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2025/09/Hollyhock-Raven.jpg" alt="Raven, Hollyhock’s round cedar session hall" loading="lazy"></div>
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2024/11/Sauna-hot-tub.png" alt="The hot tub at Hollyhock" loading="lazy"></div>
       <div class="bh-ph"><img decoding="async" src="https://hollyhock.ca/wp-content/uploads/2024/11/Lodge-Deck.png" alt="The deck of the Lodge, where meals are served" loading="lazy"></div>

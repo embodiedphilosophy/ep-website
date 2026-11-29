@@ -30,7 +30,7 @@ export const TOP = `
   <div class="bh-wrap">
     <div class="bh-re-grid">
       <div class="bh-re-photo">
-        <img decoding="async" class="bh-art" src="/mirror.webp" alt="Kalighat painting of a woman at her mirror">
+        <img decoding="async" class="bh-art" src="/yogi-padmasana.webp" alt="Kalighat painting of a yogi seated in meditation in lotus posture">
       </div>
       <div class="bh-re-copy">
         <p class="bh-eyebrow">The sahṛdaya</p>

@@ -118,5 +118,85 @@
   "kit_product_id": "",
   "checkout_url": "",
   "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "dorm",
+  "kind": "deposit",
+  "tier": "",
+  "amount": "500",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "dorm",
+  "kind": "balance",
+  "tier": "",
+  "amount": "1097",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "shared",
+  "kind": "deposit",
+  "tier": "",
+  "amount": "500",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "shared",
+  "kind": "balance",
+  "tier": "",
+  "amount": "1597",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "private",
+  "kind": "deposit",
+  "tier": "",
+  "amount": "500",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "private",
+  "kind": "balance",
+  "tier": "",
+  "amount": "2097",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "ensuite",
+  "kind": "deposit",
+  "tier": "",
+  "amount": "500",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "ensuite",
+  "kind": "balance",
+  "tier": "",
+  "amount": "2597",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
  }
 ]

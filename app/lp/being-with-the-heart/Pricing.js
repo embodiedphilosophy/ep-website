@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { planChoices, todayInNewYork } from '@/lib/retreat/rules';
+import { planChoices, stripePlans, todayInNewYork } from '@/lib/retreat/rules';
 
 // The live "Join the retreat" section (in-person room types plus the online card): places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -91,7 +91,7 @@ export default function Pricing({ initial, online }) {
         </div>
         <div className="bh-terms">
           <div><b>Deposit</b>A {usd(any?.deposit || 500)} non-refundable deposit holds your place in person.</div>
-          <div><b>Balance</b>{due ? `Pay the balance in full by ${due}, in 2 or 3 monthly payments that finish by then, or in 6 monthly payments that finish by July 15. You choose when you reserve and start straight after your deposit.` : 'You choose how to pay the balance, in full or in monthly payments, when you reserve.'}</div>
+          <div><b>Balance</b>{due ? `Pay the rest in up to 3 monthly payments finishing by ${due}, or in 6 finishing by July 15, set up in the same checkout as your deposit and taken automatically from your card. Or pay in full when you book.` : 'Pay the rest in monthly payments set up in the same checkout as your deposit, or in full when you book.'}</div>
           <div><b>Travel</b>Travel to Cortes Island isn’t included. We recommend travel insurance.</div>
         </div>
       </div>
@@ -109,7 +109,9 @@ function ReserveForm({ room, onClose, onFull }) {
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
   const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
-  const plans = planChoices(balance, todayInNewYork(), room.balanceDue, RETREAT);
+  // Stripe (room.stripe): one checkout, the deposit now + monthly payments (n ≥ 1) or the whole price now (n = 0).
+  // Kit (Stripe off): the deposit now, then the rest in full (n = 1) or in monthly payments started straight after.
+  const plans = room.stripe ? stripePlans(room.price || 0, room.deposit || 0, todayInNewYork(), room.balanceDue, RETREAT) : planChoices(balance, todayInNewYork(), room.balanceDue, RETREAT);
   const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -161,20 +163,26 @@ function ReserveForm({ room, onClose, onFull }) {
       ))}
       {balance > 0 && (
         <fieldset className="bh-choice">
-          <legend>How would you like to pay the rest?</legend>
+          <legend>{room.stripe ? 'How would you like to pay?' : 'How would you like to pay the rest?'}</legend>
           {plans.map(o => (
-            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{o.n === 1
-              ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
-              : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>}</span></label>
+            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{room.stripe
+              ? (o.n === 0
+                ? <>Pay in full now: {usd(room.price)}</>
+                : <>{usd(room.deposit)} today, then {o.n === 1 ? `${usd(o.each)} on ${shortDate(o.dates[0])}` : `${o.n} monthly payments of ${usd(o.each)}`}{o.n > 1 && <small>{o.dates.map(shortDate).join(', ')}</small>}</>)
+              : (o.n === 1
+                ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
+                : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>)}</span></label>
           ))}
         </fieldset>
       )}
       <input className="bh-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
-      <p className="bh-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 30 minutes while you pay your {usd(room.deposit)} non-refundable deposit on the next page. Please use the same email there.{balance > 0 && (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' Straight after, you can pay the rest, or use the link we email you.')}</p>
+      <p className="bh-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 30 minutes while you pay on the next page{room.stripe
+        ? (payments === 0 ? '.' : `: your ${usd(room.deposit)} non-refundable deposit today, and the later payments are set up in the same checkout and taken automatically from your card.`)
+        : `: your ${usd(room.deposit)} non-refundable deposit. Please use the same email there.${balance > 0 ? (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' Straight after, you can pay the rest, or use the link we email you.') : ''}`}</p>
       {group && <p className="bh-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="bh-error" role="alert">{error}</p>}
       <div className="bh-form-actions">
-        <button className="bh-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
+        <button className="bh-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.stripe && payments === 0 ? room.price : room.deposit)}`}</button>
         <button className="bh-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

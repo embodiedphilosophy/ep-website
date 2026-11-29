@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, STRIPE_RETREATS, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import { verifySignature } from '../../lib/retreat/stripe.js';
 import crypto from 'node:crypto';
 import places from '../../data/retreat-places.json' with { type: 'json' };
@@ -173,6 +173,15 @@ t('Being With the Heart: a 6-month plan that finishes by July 15, alongside 2 an
   assert.deepEqual(balanceOptions(checkout, b, { today: '2027-01-15', due: '2027-06-01' }).map(o => [o.n, o.amount, o.each]), [[1, 1597, 1597], [2, 1597, 798.5], [3, 1597, 532.33], [6, 1596.96, 266.16]]);
   assert.equal(balanceOptions(checkout, b, { today: '2027-03-01', due: '2027-06-01' }).some(o => o.n === 6), false);
   assert.equal(LONG_PLANS[H].until, '2027-07-15');
+});
+
+t('Being With the Heart on Stripe: deposit now, then 1–3 payments ending June 1 or 6 ending July 15, in one checkout', () => {
+  const H = 'being-with-the-heart';
+  const plans = stripePlans(2097, 500, '2026-11-29', '2027-06-01', H);
+  assert.deepEqual(plans.map(o => [o.n, o.each, o.dates[0] || '', o.dates.at(-1) || '']), [[0, 0, '', ''], [1, 1597, '2027-06-01', '2027-06-01'], [2, 798.5, '2027-05-01', '2027-06-01'], [3, 532.33, '2027-04-01', '2027-06-01'], [6, 266.16, '2027-02-15', '2027-07-15']]);
+  assert.deepEqual(stripePlans(2097, 500, '2027-02-14', '2027-06-01', H).map(o => o.n), [0, 1, 2, 3], 'Feb 14: the first of 6 (Feb 15) is too soon');
+  assert.deepEqual(stripePlans(2097, 500, '2026-11-29', '2027-02-15').map(o => o.n), [0, 1, 2, 3], 'Way of the Waves unchanged');
+  assert.ok(STRIPE_RETREATS.includes(H));
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

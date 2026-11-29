@@ -108,7 +108,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, website: e.target.website.value }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) { window.location.href = j.url; return; }
@@ -124,7 +124,7 @@ function ReserveForm({ room, onClose, onFull }) {
       <input ref={first} id={`${id}-name`} value={name} onChange={e => setName(e.target.value)} autoComplete="name" required />
       <label htmlFor={`${id}-email`}>Email</label>
       <input id={`${id}-email`} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required />
-      <input className="bh-hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input className="bh-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
       <p className="bh-small">We’ll hold your place for 20 minutes while you pay the {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
       {error && <p className="bh-error" role="alert">{error}</p>}
       <div className="bh-form-actions">

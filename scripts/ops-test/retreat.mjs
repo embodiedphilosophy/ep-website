@@ -1,7 +1,9 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { verifySignature } from '../../lib/retreat/stripe.js';
+import crypto from 'node:crypto';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -140,6 +142,24 @@ t('plan choices before checkout: in full, then every plan that finishes by the d
   assert.deepEqual(planChoices(2000, '2026-11-29', '2027-02-15').map(o => [o.n, o.each, o.dates.at(-1) || '']), [[1, 2000, ''], [2, 1000, '2026-12-29'], [3, 666.67, '2027-01-29']]);
   assert.deepEqual(planChoices(2000, '2027-01-20', '2027-02-15').map(o => o.n), [1]);
   assert.deepEqual(planChoices(2000, '2026-11-29', '').map(o => o.n), [1], 'no due date: in full only');
+});
+
+t('Stripe plans: deposit today, then 1–3 monthly payments ending on the due date', () => {
+  const ps = (today, due = '2027-02-15') => stripePlans(2750, 750, today, due).map(o => [o.n, o.each, o.dates.join(' ')]);
+  assert.deepEqual(ps('2026-11-29'), [[0, 0, ''], [1, 2000, '2027-02-15'], [2, 1000, '2027-01-15 2027-02-15'], [3, 666.66, '2026-12-15 2027-01-15 2027-02-15']], 'rounded down: never more than the price');
+  assert.deepEqual(ps('2026-12-13').map(o => o[0]), [0, 1, 2], 'Dec 15 is too soon after a Dec 13 booking');
+  assert.deepEqual(ps('2027-02-10').map(o => o[0]), [0, 1]);
+  assert.deepEqual(ps('2027-02-14').map(o => o[0]), [0], 'too late for a plan: pay in full');
+  assert.equal(stripePayments('stripe:2'), 2); assert.equal(stripePayments('2'), null); assert.equal(stripePayments('stripe:0'), 0);
+});
+
+t('Stripe webhook signature', () => {
+  const secret = 'whsec_test', body = '{"a":1}', ts = Math.floor(Date.now() / 1000);
+  const sig = crypto.createHmac('sha256', secret).update(`${ts}.${body}`).digest('hex');
+  assert.equal(verifySignature(body, `t=${ts},v1=${sig}`, secret), true);
+  assert.equal(verifySignature(body + ' ', `t=${ts},v1=${sig}`, secret), false, 'body changed');
+  assert.equal(verifySignature(body, `t=${ts - 3600},v1=${crypto.createHmac('sha256', secret).update(`${ts - 3600}.${body}`).digest('hex')}`, secret), false, 'too old');
+  assert.equal(verifySignature(body, '', secret), false);
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

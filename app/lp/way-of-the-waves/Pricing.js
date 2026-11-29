@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { planChoices, todayInNewYork } from '@/lib/retreat/rules';
+import { planChoices, stripePlans, todayInNewYork } from '@/lib/retreat/rules';
 
 // The live "Choose your room" section: places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -96,7 +96,9 @@ function ReserveForm({ room, onClose, onFull }) {
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
   const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
-  const plans = planChoices(balance, todayInNewYork(), room.balanceDue);
+  // Stripe (room.stripe): one checkout, deposit now + monthly payments (n ≥ 1) or the whole price now (n = 0).
+  // Kit: the deposit now, then the rest in full (n = 1) or 2–3 monthly payments set up straight after.
+  const plans = room.stripe ? stripePlans(room.price || 0, room.deposit || 0, todayInNewYork(), room.balanceDue) : planChoices(balance, todayInNewYork(), room.balanceDue);
   const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -148,20 +150,26 @@ function ReserveForm({ room, onClose, onFull }) {
       ))}
       {balance > 0 && (
         <fieldset className="ww-choice">
-          <legend>How would you like to pay the rest?</legend>
+          <legend>{room.stripe ? "How would you like to pay?" : "How would you like to pay the rest?"}</legend>
           {plans.map(o => (
-            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{o.n === 1
-              ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
-              : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>}</span></label>
+            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{room.stripe
+              ? (o.n === 0
+                ? <>Pay in full now: {usd(room.price)}</>
+                : <>{usd(room.deposit)} today, then {o.n === 1 ? `${usd(o.each)} on ${shortDate(o.dates[0])}` : `${o.n} monthly payments of ${usd(o.each)}`}{o.n > 1 && <small>{o.dates.map(shortDate).join(', ')}</small>}</>)
+              : (o.n === 1
+                ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
+                : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>)}</span></label>
           ))}
         </fieldset>
       )}
       <input className="ww-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
-      <p className="ww-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 20 minutes while you pay your {usd(room.deposit)} non-refundable deposit on the next page. Please use the same email there.{balance > 0 && (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' We’ll email you a link to pay the rest.')}</p>
+      <p className="ww-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 30 minutes while you pay on the next page{room.stripe
+        ? (payments === 0 ? '.' : `: your ${usd(room.deposit)} non-refundable deposit today, and the later payments are set up in the same checkout and taken automatically from your card.`)
+        : `: your ${usd(room.deposit)} non-refundable deposit. Please use the same email there.${balance > 0 ? (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' We’ll email you a link to pay the rest.') : ''}`}</p>
       {group && <p className="ww-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}
       <div className="ww-form-actions">
-        <button className="ww-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
+        <button className="ww-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.stripe && payments === 0 ? room.price : room.deposit)}`}</button>
         <button className="ww-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

@@ -6,10 +6,10 @@ import { bookingForGuest } from '@/lib/retreat/bookings';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
-  const id = new URL(req.url).searchParams.get('b') || '';
+  const q = new URL(req.url).searchParams, id = q.get('b') || '', session = q.get('session_id') || '';
   if (!/^B-[A-Z0-9]{5}$/.test(id)) return NextResponse.json({ error: 'Unknown booking' }, { status: 400 });
   try {
-    const b = await bookingForGuest(id);
+    const b = await bookingForGuest(id, session);
     if (!b) return NextResponse.json({ error: 'Unknown booking' }, { status: 404 });
     return NextResponse.json(b, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {

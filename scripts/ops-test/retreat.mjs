@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, balanceOptions, addMonths, takesPlace as tp } from '../../lib/retreat/rules.js';
 import places from '../../data/retreat-places.json' with { type: 'json' };
 import checkout from '../../data/retreat-checkout.json' with { type: 'json' };
 
@@ -9,11 +9,11 @@ const R = 'way-of-the-waves', now = Date.parse('2027-01-10T15:00:00Z'), today = 
 const soon = new Date(now + 10 * 60e3).toISOString(), past = new Date(now - 60e3).toISOString();
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
 const co = checkout.map((c, i) => ({ ...c, kit_product_id: String(1000 + i), checkout_url: `https://kit.example/p/${i}` }));
-const pl = places.map(p => ({ ...p })); // triple 3, double 10, private 2
+const pl = places.map(p => ({ ...p })); // triple 3, double 16, private 1
 
 t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
   const a = availability(R, pl, [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2550, 1275, true], ['double', 10, 2750, 1375, true], ['private', 2, 3650, 1825, true]]);
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2550, 750, true], ['double', 16, 2750, 750, true], ['private', 1, 3650, 750, true]]);
   assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
 });
 
@@ -28,7 +28,7 @@ t('deposits and running holds take places; lapsed holds and cancellations do not
   ];
   const a = Object.fromEntries(availability(R, pl, b, { now, today, checkout: co }).map(x => [x.room_type, x]));
   assert.equal(a.private.left, 0); assert.equal(a.private.paid, 1); assert.equal(a.private.held, 1);
-  assert.equal(a.double.left, 9);
+  assert.equal(a.double.left, 15);
   assert.equal(holdLapsed(b[2], now), true); assert.equal(takesPlace(b[2], now), false);
 });
 
@@ -47,7 +47,7 @@ t('early rate up to and including early_until, standard after; blank = early', (
   assert.equal(tierOn({ early_until: '2027-01-10' }, '2027-01-11'), 'standard');
   assert.equal(tierOn({ early_until: '' }, '2027-03-01'), 'early');
   const a = availability(R, pl.map(p => ({ ...p, early_until: '2027-01-01' })), [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2750, 1375], ['standard', 2950, 1475], ['standard', 3850, 1925]]);
+  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2750, 750], ['standard', 2950, 750], ['standard', 3850, 750]]);
 });
 
 t('Kit purchase payloads: single purchase and batched events; unpaid ignored', () => {
@@ -57,7 +57,43 @@ t('Kit purchase payloads: single purchase and batched events; unpaid ignored', (
   assert.deepEqual(many.map(p => p.email), ['a@x.com']);
   assert.equal(productFor(co, { pid: 1002 })?.room_type, 'triple');
   assert.equal(productFor(co, { pid: 999 }), null);
-  assert.equal(findProduct(co, R, 'double', 'balance', 'standard')?.amount, '1475');
+  assert.equal(findProduct(co, R, 'double', 'balance', 'standard')?.amount, '2200');
+});
+
+t('group of three: two friend emails, valid, all different', () => {
+  assert.deepEqual(groupFriends([' A@x.com', 'b@x.com'], 'me@x.com').friends, ['a@x.com', 'b@x.com']);
+  assert.ok(groupFriends(['a@x.com'], 'me@x.com').error, 'needs two');
+  assert.ok(groupFriends(['a@x.com', 'nope'], 'me@x.com').error, 'valid');
+  assert.ok(groupFriends(['a@x.com', 'A@x.com'], 'me@x.com').error, 'different from each other');
+  assert.ok(groupFriends(['me@x.com', 'b@x.com'], 'Me@x.com').error, 'different from mine');
+  assert.ok(groupFriends(null, 'me@x.com').error);
+});
+
+t('a group holds three triple places; its friend rows are found by the lead booking', () => {
+  const lead = { booking: 'B-LEAD1', retreat: R, room_type: 'triple', status: 'held', hold_until: soon };
+  const b = [lead,
+    { booking: 'B-F1', retreat: R, room_type: 'triple', status: 'held', hold_until: soon, roommate: 'B-LEAD1' },
+    { booking: 'B-F2', retreat: R, room_type: 'triple', status: 'held', hold_until: soon, roommate: 'B-LEAD1' },
+    { booking: 'B-X', retreat: R, room_type: 'triple', status: 'deposit paid', roommate: 'B-LEAD1' }];
+  assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
+  const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
+  assert.equal(a.left, 0);
+});
+
+t('payment plans: offered only when the last monthly payment lands by the due date', () => {
+  assert.equal(addMonths('2027-01-31', 1), '2027-02-28');
+  assert.equal(addMonths('2026-11-29', 2), '2027-01-29');
+  const b = { retreat: R, room_type: 'double', tier: 'early' }, due = '2027-02-15';
+  const ns = today => balanceOptions(co, b, { today, due }).map(o => o.n);
+  assert.deepEqual(ns('2026-11-29'), [1, 2, 3]);
+  assert.deepEqual(ns('2026-12-15'), [1, 2, 3], 'Dec 15, Jan 15, Feb 15');
+  assert.deepEqual(ns('2026-12-16'), [1, 2]);
+  assert.deepEqual(ns('2027-01-15'), [1, 2]);
+  assert.deepEqual(ns('2027-01-16'), [1]);
+  assert.deepEqual(ns('2027-03-01'), [1], 'late bookings pay in full');
+  const three = balanceOptions(co, b, { today: '2026-11-29', due }).find(o => o.n === 3);
+  assert.equal(three.amount, 2000); assert.equal(three.each, 666.67); assert.equal(three.last, '2027-01-29');
+  assert.equal(tp({ status: 'on payment plan' }), true, 'a plan keeps the place');
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

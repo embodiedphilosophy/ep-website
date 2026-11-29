@@ -158,6 +158,16 @@ const meetings = [
 const SCHED_H = ['ID', 'Date', 'Day', 'Track', 'Event', 'Teachers & Hosts', 'Time', 'Status', 'Promo Starts', 'Notes', 'Owner (plan)', 'Audience'];
 const DET_H = ['ID', 'Date', 'Track', 'Event', 'Series', 'Teacher/Host Emails', 'Public Title', 'Host Label', 'Website', 'Registration URL', 'Summary', 'Price Label', 'Public Note', 'Zoom Type', 'Zoom Link', 'Live Duration', 'Vimeo Video ID', 'Course Host', 'Enrolled Tag'];
 const ms = schedule.slice(1).map((r, i) => ({ ...Object.fromEntries(H.map((h, j) => [h, r[j]])), ID: 'E' + String(i + 1).padStart(3, '0') }));
+// Retreat bookings (lib/retreat/bookings.js): places and Kit checkouts from the seed files, with mock product IDs
+{
+  const pl = JSON.parse(fs.readFileSync(new URL('../../data/retreat-places.json', import.meta.url)));
+  const co = JSON.parse(fs.readFileSync(new URL('../../data/retreat-checkout.json', import.meta.url))).map((c, i) => ({ ...c, kit_product_id: String(5000 + i), checkout_url: `https://kit.mock/p/${5000 + i}` }));
+  const PH = ['retreat', 'room_type', 'label', 'places', 'price_early', 'price_standard', 'early_until', 'balance_due', 'order', 'publish'];
+  const CH = ['retreat', 'room_type', 'kind', 'tier', 'amount', 'kit_product_id', 'checkout_url', 'publish'];
+  tabs['Retreat Places'] = [PH, ...pl.map(r => PH.map(h => r[h] ?? ''))];
+  tabs['Retreat Checkout'] = [CH, ...co.map(r => CH.map(h => r[h] ?? ''))];
+  tabs['Retreat Bookings'] = [['booking', 'retreat', 'created', 'status', 'name', 'email', 'room_type', 'tier', 'deposit', 'deposit_paid', 'balance', 'balance_paid', 'kit_purchases', 'hold_until', 'bungalow', 'roommate', 'notes']];
+}
 tabs['Schedule'] = [['Schedule'], ['How to use'], ['Next ID'], SCHED_H, ...ms.map(o => [o.ID, o.Date, '', o.Track, o.Event, o.Teachers, o.Time, o.Status, o['Promo Starts'], o.Notes, o['Teacher / Owner'], o.Audience])];
 tabs['Event Details'] = [['Event Details'], ['How to use'], [], DET_H, ...ms.filter((_, i) => i !== 3).map(o => [o.ID, '', '', '', o.Series, o['Teacher/Host Emails'], o['Public Title'], o['Host Label'], o.Website, o['Registration URL'], o.Summary, '', o['Public Note'], o.Zoom, o['Zoom Link'], o.Duration, o['Video ID'], o['Course Host'], o['Enrolled Tag']])];
 const objs = (t, hr) => { const h = tabs[t][hr - 1]; return tabs[t].slice(hr).filter(r => r[0]).map(r => Object.fromEntries(h.map((k, j) => [k, r[j] ?? '']))); };
@@ -237,6 +247,7 @@ http.createServer(async (req, res) => {
       if (b.action === 'put') { const id = 'MOCKDRIVE' + Date.now() + 'xxxxxxxxxx'; log('MAKE PUT', b.name, String(b.data || '').length, 'chars →', id); return send(res, 200, { id }); }
       return send(res, 200, 'Accepted');
     }
+    if (p.startsWith('/resend/')) { const b = await body(req).catch(() => ({})); log('EMAIL', JSON.stringify(b.to), b.subject); return send(res, 200, { id: 'mock-email' }); }
     if (p.startsWith('/kit/')) {
       if (req.method !== 'GET' && /^\/kit\/v4\/(tags(\/\d+\/subscribers(\/\d+)?)?|subscribers)$/.test(p)) { const b = await body(req).catch(() => ({})); log('WROTE kit', req.method, p, JSON.stringify(b)); return send(res, 200, p.endsWith('/tags') ? { tag: { id: 99, name: b.name } } : { subscriber: { id: 1 } }); }
       if (req.method !== 'GET') { log('BLOCKED kit', req.method, p); return send(res, 403, { error: 'writes blocked' }); }

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { planChoices, todayInNewYork } from '@/lib/retreat/rules';
 
 // The live "Join the retreat" section (in-person room types plus the online card): places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -13,7 +14,8 @@ const COPY = {
   private: { tag: '', text: 'A room to yourself, with a bathroom shared with one neighbouring room or a short walk away.', cta: 'Reserve a private room' },
   ensuite: { tag: 'Limited', text: 'A private room with its own bathroom. Only a few are available.', cta: 'Reserve a private ensuite' },
 };
-const usd = n => `$${Number(n || 0).toLocaleString('en-US')}`;
+const usd = n => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 })}`;
+const shortDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
 const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; };
 
 function placesLine(r) {
@@ -89,7 +91,7 @@ export default function Pricing({ initial, online }) {
         </div>
         <div className="bh-terms">
           <div><b>Deposit</b>A {usd(any?.deposit || 500)} non-refundable deposit holds your place in person.</div>
-          <div><b>Balance</b>{due ? `Pay the balance in full, or in up to 3 monthly payments, by ${due}. We’ll email you the options after your deposit.` : 'We’ll email you the options for paying the balance, in full or in monthly payments, after your deposit.'}</div>
+          <div><b>Balance</b>{due ? `Pay the balance in full by ${due}, in 2 or 3 monthly payments that finish by then, or in 6 monthly payments that finish by July 15. You choose when you reserve and start straight after your deposit.` : 'You choose how to pay the balance, in full or in monthly payments, when you reserve.'}</div>
           <div><b>Travel</b>Travel to Cortes Island isn’t included. We recommend travel insurance.</div>
         </div>
       </div>
@@ -106,6 +108,9 @@ function ReserveForm({ room, onClose, onFull }) {
   const [email, setEmail] = useState('');
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
+  const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
+  const plans = planChoices(balance, todayInNewYork(), room.balanceDue, RETREAT);
+  const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const first = useRef(null);
@@ -121,10 +126,14 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.ok && j.url) { window.location.href = j.url; return; }
+      if (res.ok && j.url) {
+        // The page after the deposit checkout (/lp/being-with-the-heart/booked) finds the booking from here
+        try { localStorage.setItem('bh-booking', JSON.stringify({ booking: j.booking, at: Date.now() })); } catch {}
+        window.location.href = j.url; return;
+      }
       if (res.status === 409 && /filled/i.test(j.error || '')) onFull();
       setError(j.error || 'Something went wrong. Please try again.');
     } catch { setError('Something went wrong. Please try again.'); }
@@ -150,8 +159,18 @@ function ReserveForm({ room, onClose, onFull }) {
           <input id={`${id}-friend${i}`} type="email" value={v} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
         </div>
       ))}
+      {balance > 0 && (
+        <fieldset className="bh-choice">
+          <legend>How would you like to pay the rest?</legend>
+          {plans.map(o => (
+            <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{o.n === 1
+              ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
+              : <>{o.n} monthly payments of {usd(o.each)}<small>{o.dates.map(shortDate).join(', ')}</small></>}</span></label>
+          ))}
+        </fieldset>
+      )}
       <input className="bh-hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true" /> {/* spam trap: a checkbox, because browser autofill fills hidden text fields */}
-      <p className="bh-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 30 minutes while you pay your {usd(room.deposit)} deposit on the next page. Please use the same email there.</p>
+      <p className="bh-small">We’ll hold {group ? (pair ? 'both places' : 'all three places') : 'your place'} for 30 minutes while you pay your {usd(room.deposit)} non-refundable deposit on the next page. Please use the same email there.{balance > 0 && (payments > 1 ? ` Straight after, you’ll start your ${payments} monthly payments of ${usd(plans.find(o => o.n === payments)?.each)}.` : ' Straight after, you can pay the rest, or use the link we email you.')}</p>
       {group && <p className="bh-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="bh-error" role="alert">{error}</p>}
       <div className="bh-form-actions">

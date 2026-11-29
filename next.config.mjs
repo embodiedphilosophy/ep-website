@@ -55,6 +55,10 @@ const nextConfig = {
       r('/tibetan-book-of-the-dead', '/lp/tibetan-book-of-the-dead'),
       r('/navaratri', '/lp/navaratri'),
       r('/christian-mysticism', '/lp/christian-mysticism'),
+      // Short links shared for the Costa Rica retreat
+      r('/way-of-the-waves', '/lp/way-of-the-waves'),
+      r('/costa-rica', '/lp/way-of-the-waves'),
+      r('/retreat', '/lp/way-of-the-waves'),
       // Programs
       r('/wisdom-school-courses', '/wisdom-school'),
       r('/wisdom-school-courses/:path*', '/wisdom-school'),

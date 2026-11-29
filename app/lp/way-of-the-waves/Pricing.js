@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 // the Kit deposit checkout. See lib/retreat/bookings.js.
 const RETREAT = 'way-of-the-waves';
 const COPY = {
-  triple: { tag: 'Best value', text: 'Three guests sharing a room with its own bathroom. Come on your own and we’ll place you with two fellow retreatants, or book the whole room for you and two friends.', cta: 'Reserve a triple' },
+  triple: { tag: 'Best value', text: 'Three guests sharing a room with its own bathroom. Book the whole room for you and two friends (three beds, or a king or queen plus a single), or come on your own and share our three-bed room with two fellow retreatants.', cta: 'Reserve a triple' },
   double: { tag: 'Most popular', text: 'Two guests sharing a room with king or queen beds and its own bathroom. Bring a friend or partner, or we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
   private: { tag: 'Limited', text: 'A room and bathroom to yourself. There’s only one.', cta: 'Reserve a private room' },
 };
@@ -15,6 +15,13 @@ const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isF
 
 function placesLine(r) {
   if (!r.places) return '';
+  if (r.room_type === 'triple' && r.rooms != null) {
+    if (!r.groupRooms && !r.soloLeft) return 'Full';
+    const parts = [];
+    if (r.groupRooms) parts.push(`${r.groupRooms} ${r.groupRooms === 1 ? 'room' : 'rooms'} left for friends`);
+    if (r.soloLeft) parts.push(`${r.soloLeft} ${r.soloLeft === 1 ? 'place' : 'places'} for solo guests`);
+    return parts.join(' · ');
+  }
   if (r.left <= 0) return 'Full';
   if (r.left === 1) return 'Last place';
   return `${r.left} of ${r.places} places left`;
@@ -86,7 +93,7 @@ export default function Pricing({ initial }) {
 function ReserveForm({ room, onClose, onFull }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [mode, setMode] = useState('solo'); // triple only: 'solo' (placed with others) or 'group' (me + two friends)
+  const [mode, setMode] = useState(room.room_type === 'triple' && (room.soloLeft ?? 1) === 0 ? 'group' : 'solo'); // triple only: 'solo' (placed with others) or 'group' (me + two friends)
   const [friends, setFriends] = useState(['', '']);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -94,7 +101,8 @@ function ReserveForm({ room, onClose, onFull }) {
   useEffect(() => { first.current?.focus(); }, []);
   const id = `ww-${room.room_type}`;
   const triple = room.room_type === 'triple';
-  const canGroup = triple && room.left >= 3;
+  const canGroup = triple && (room.groupRooms ?? (room.left >= 3 ? 1 : 0)) > 0;
+  const canSolo = !triple || (room.soloLeft ?? room.left) > 0;
   const group = canGroup && mode === 'group';
 
   async function submit(e) {
@@ -118,8 +126,8 @@ function ReserveForm({ room, onClose, onFull }) {
       {triple && (
         <fieldset className="ww-choice">
           <legend>Who is coming?</legend>
-          <label><input type="radio" name={`${id}-mode`} checked={!group} onChange={() => setMode('solo')} /><span>Just me. Place me with two fellow retreatants.</span></label>
-          <label className={canGroup ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>Me and two friends. Hold the whole room for us.{!canGroup && <small>Not enough places are left for a group of three.</small>}</span></label>
+          <label className={canSolo ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={!group} disabled={!canSolo} onChange={() => setMode('solo')} /><span>Just me. Place me in the three-bed room with two fellow retreatants.{!canSolo && <small>The places for solo guests are taken.</small>}</span></label>
+          <label className={canGroup ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>Me and two friends. Hold a whole room for us (three beds, or a king or queen plus a single).{!canGroup && <small>No whole triple room is left.</small>}</span></label>
         </fieldset>
       )}
       <label htmlFor={`${id}-name`}>Your name</label>
@@ -137,7 +145,7 @@ function ReserveForm({ room, onClose, onFull }) {
       {group && <p className="ww-small">Once your deposit is in, we’ll email your friends a link to pay their own {usd(room.deposit)} deposits. Their places are held for 7 days; after that, any unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}
       <div className="ww-form-actions">
-        <button className="ww-btn" type="submit" disabled={busy}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
+        <button className="ww-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.deposit)}`}</button>
         <button className="ww-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

@@ -91,7 +91,7 @@ export default function Pricing({ initial, online }) {
         </div>
         <div className="bh-terms">
           <div><b>Deposit</b>A {usd(any?.deposit || 500)} non-refundable deposit holds your place in person.</div>
-          <div><b>Balance</b>{due ? `Pay the balance in full, or in up to 3 monthly payments, by ${due}. You choose how when you reserve, and start it straight after your deposit.` : 'You choose how to pay the balance, in full or in monthly payments, when you reserve.'}</div>
+          <div><b>Balance</b>{due ? `Pay the balance in full by ${due}, in 2 or 3 monthly payments that finish by then, or in 6 monthly payments that finish by July 15. You choose when you reserve and start straight after your deposit.` : 'You choose how to pay the balance, in full or in monthly payments, when you reserve.'}</div>
           <div><b>Travel</b>Travel to Cortes Island isn’t included. We recommend travel insurance.</div>
         </div>
       </div>
@@ -109,7 +109,7 @@ function ReserveForm({ room, onClose, onFull }) {
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
   const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
-  const plans = planChoices(balance, todayInNewYork(), room.balanceDue);
+  const plans = planChoices(balance, todayInNewYork(), room.balanceDue, RETREAT);
   const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

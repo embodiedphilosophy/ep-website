@@ -281,6 +281,16 @@
  },
  {
   "retreat": "being-with-the-heart",
+  "room_type": "dorm",
+  "kind": "balance-6",
+  "tier": "",
+  "amount": "1096.98",
+  "kit_product_id": "304564",
+  "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-dorm-balance-6-payments",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
   "room_type": "shared",
   "kind": "deposit",
   "tier": "",
@@ -317,6 +327,16 @@
   "amount": "1597",
   "kit_product_id": "304549",
   "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-shared-balance-3-payments",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "shared",
+  "kind": "balance-6",
+  "tier": "",
+  "amount": "1596.96",
+  "kit_product_id": "304565",
+  "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-shared-balance-6-payments",
   "publish": "TRUE"
  },
  {
@@ -361,6 +381,16 @@
  },
  {
   "retreat": "being-with-the-heart",
+  "room_type": "private",
+  "kind": "balance-6",
+  "tier": "",
+  "amount": "2097",
+  "kit_product_id": "304566",
+  "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-private-balance-6-payments",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
   "room_type": "ensuite",
   "kind": "deposit",
   "tier": "",
@@ -397,6 +427,16 @@
   "amount": "2597",
   "kit_product_id": "304557",
   "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-ensuite-balance-3-payments",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "being-with-the-heart",
+  "room_type": "ensuite",
+  "kind": "balance-6",
+  "tier": "",
+  "amount": "2596.98",
+  "kit_product_id": "304567",
+  "checkout_url": "https://go.embodiedphilosophy.com/products/being-with-the-heart-ensuite-balance-6-payments",
   "publish": "TRUE"
  }
 ]

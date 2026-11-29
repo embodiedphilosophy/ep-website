@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import { verifySignature } from '../../lib/retreat/stripe.js';
 import crypto from 'node:crypto';
 import places from '../../data/retreat-places.json' with { type: 'json' };
@@ -134,7 +134,7 @@ t('Being With the Heart: shared rooms book whole by two, dorm and private rooms 
   assert.equal(rooms.find(r => r.room_type === 'dorm').groupSize, undefined, 'dorm beds are solo only');
   assert.equal(shared.deposit, 500); assert.equal(shared.open, true, 'an untiered deposit row opens the room type');
   const b = { retreat: H, room_type: 'shared', tier: 'early' };
-  assert.deepEqual(balanceOptions(co, b, { today: '2027-01-10', due: '2027-06-01' }).map(o => [o.n, o.amount]), [[1, 1597], [2, 1597], [3, 1597]]);
+  assert.deepEqual(balanceOptions(co, b, { today: '2027-01-10', due: '2027-06-01' }).map(o => [o.n, o.amount]), [[1, 1597], [2, 1597], [3, 1597], [6, 1596.96]]);
   assert.match(signOff(H), /Nataraj/); assert.match(signOff(R), /Patricia/);
 });
 
@@ -160,6 +160,19 @@ t('Stripe webhook signature', () => {
   assert.equal(verifySignature(body + ' ', `t=${ts},v1=${sig}`, secret), false, 'body changed');
   assert.equal(verifySignature(body, `t=${ts - 3600},v1=${crypto.createHmac('sha256', secret).update(`${ts - 3600}.${body}`).digest('hex')}`, secret), false, 'too old');
   assert.equal(verifySignature(body, '', secret), false);
+});
+
+t('Being With the Heart: a 6-month plan that finishes by July 15, alongside 2 and 3 by the due date', () => {
+  const H = 'being-with-the-heart';
+  assert.deepEqual(planChoices(1597, '2026-11-29', '2027-06-01', H).map(o => [o.n, o.each, o.dates.at(-1) || '']), [[1, 1597, ''], [2, 798.5, '2026-12-29'], [3, 532.33, '2027-01-29'], [6, 266.16, '2027-04-29']]);
+  assert.deepEqual(planChoices(1597, '2027-03-01', '2027-06-01', H).map(o => o.n), [1, 2, 3], 'Mar 1: 6 payments would end Aug 1');
+  assert.deepEqual(planChoices(1597, '2027-04-20', '2027-06-01', H).map(o => o.n), [1, 2], 'Apr 20: 3 payments would end Jun 20');
+  assert.deepEqual(planChoices(1597, '2027-01-15', '2027-06-01', H).map(o => o.n), [1, 2, 3, 6], 'Jan 15: 6 payments end Jun 15');
+  assert.deepEqual(planChoices(1000, '2026-11-29', '2027-02-15', 'way-of-the-waves').map(o => o.n), [1, 2, 3], 'other retreats: no 6-month plan');
+  const b = { retreat: H, room_type: 'shared', tier: 'early' };
+  assert.deepEqual(balanceOptions(checkout, b, { today: '2027-01-15', due: '2027-06-01' }).map(o => [o.n, o.amount, o.each]), [[1, 1597, 1597], [2, 1597, 798.5], [3, 1597, 532.33], [6, 1596.96, 266.16]]);
+  assert.equal(balanceOptions(checkout, b, { today: '2027-03-01', due: '2027-06-01' }).some(o => o.n === 6), false);
+  assert.equal(LONG_PLANS[H].until, '2027-07-15');
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });

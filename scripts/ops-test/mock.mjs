@@ -257,12 +257,16 @@ http.createServer(async (req, res) => {
       if (req.method === 'POST' && p === '/stripe/v1/checkout/sessions') {
         const id = `cs_test_${++stripeN}`, mode = f.get('mode');
         const amounts = [...f].filter(([k2]) => /line_items\[\d+\]\[price_data\]\[unit_amount\]$/.test(k2) && !f.get(k2.replace('[unit_amount]', '[recurring][interval]'))).map(([, v]) => Number(v));
-        stripeSessions[id] = { id, object: 'checkout.session', mode, metadata: meta, customer_email: f.get('customer_email'), amount_total: amounts.reduce((a, b) => a + b, 0), url: `https://stripe.mock/${id}`, subscription: mode === 'subscription' ? `sub_${stripeN}` : null, trial_end: f.get('subscription_data[trial_end]') };
-        log('STRIPE SESSION', id, mode, JSON.stringify(meta), 'today', stripeSessions[id].amount_total / 100, 'trial_end', stripeSessions[id].trial_end || '-', '|', f.get('custom_text[submit][message]'));
+        stripeSessions[id] = { id, object: 'checkout.session', mode, metadata: meta, customer_email: f.get('customer_email'), amount_total: amounts.reduce((a, b) => a + b, 0), url: `https://stripe.mock/${id}`, subscription: mode === 'subscription' ? `sub_${stripeN}` : null, payment_intent: `pi_${stripeN}`, customer: `cus_${stripeN}`, saves_card: f.get('payment_intent_data[setup_future_usage]') || '-', branded: !!f.get('branding_settings[button_color]'), version: req.headers['stripe-version'], submit_type: f.get('submit_type') };
+        log('STRIPE SESSION', id, mode, JSON.stringify(meta), 'today', stripeSessions[id].amount_total / 100, 'saves card', stripeSessions[id].saves_card, 'branded', stripeSessions[id].branded, stripeSessions[id].version, 'submit', stripeSessions[id].submit_type, '|', f.get('line_items[0][price_data][product_data][description]'), '|', f.get('custom_text[submit][message]'));
         return send(res, 200, stripeSessions[id]);
       }
       const gs = p.match(/^\/stripe\/v1\/checkout\/sessions\/(\w+)$/);
       if (req.method === 'GET' && gs) return stripeSessions[gs[1]] ? send(res, 200, { ...stripeSessions[gs[1]], status: 'complete', payment_status: 'paid', customer_details: { name: 'Mock Guest' } }) : send(res, 404, { error: { message: 'No such session' } });
+      const pi = p.match(/^\/stripe\/v1\/payment_intents\/pi_(\d+)$/);
+      if (req.method === 'GET' && pi) return send(res, 200, { id: `pi_${pi[1]}`, customer: `cus_${pi[1]}`, payment_method: `pm_${pi[1]}` });
+      if (req.method === 'POST' && p === '/stripe/v1/products') { log('STRIPE PRODUCT', req.headers['idempotency-key'], f.get('name')); return send(res, 200, { id: 'prod_mock' }); }
+      if (req.method === 'POST' && p === '/stripe/v1/subscriptions') { log('STRIPE PLAN', req.headers['idempotency-key'], raw); return send(res, 200, { id: `sub_plan_${stripeN}` }); }
       const su = p.match(/^\/stripe\/v1\/subscriptions\/(\w+)$/);
       if (req.method === 'POST' && su) { log('STRIPE SUB UPDATE', su[1], raw); return send(res, 200, { id: su[1] }); }
       log('STRIPE unhandled', req.method, p); return send(res, 404, { error: { message: 'mock: not handled' } });

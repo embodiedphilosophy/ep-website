@@ -15,7 +15,7 @@ const pl = places.map(p => ({ ...p })); // triple 9, double 12, private 1
 
 t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
   const a = availability(R, pl, [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2650, 750, true], ['double', 10, 2950, 750, true], ['private', 2, 3495, 750, true]]);
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 6, 2650, 750, true], ['double', 6, 2950, 750, true], ['private', 2, 3695, 750, true], ['suite', 1, 4395, 750, true]]);
   assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
 });
 
@@ -30,7 +30,7 @@ t('deposits and running holds take places; lapsed holds and cancellations do not
   ];
   const a = Object.fromEntries(availability(R, pl, b, { now, today, checkout: co }).map(x => [x.room_type, x]));
   assert.equal(a.private.left, 0); assert.equal(a.private.paid, 1); assert.equal(a.private.held, 1);
-  assert.equal(a.double.left, 9);
+  assert.equal(a.double.left, 5);
   assert.equal(holdLapsed(b[2], now), true); assert.equal(takesPlace(b[2], now), false);
 });
 
@@ -49,7 +49,7 @@ t('early rate up to and including early_until, standard after; blank = early', (
   assert.equal(tierOn({ early_until: '2027-01-10' }, '2027-01-11'), 'standard');
   assert.equal(tierOn({ early_until: '' }, '2027-03-01'), 'early');
   const a = availability(R, pl.map(p => ({ ...p, early_until: '2027-01-01' })), [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2850, 750], ['standard', 3150, 750], ['standard', 3695, 750]]);
+  assert.deepEqual(a.map(x => [x.tier, x.price, x.deposit]), [['standard', 2850, 750], ['standard', 3150, 750], ['standard', 3895, 750], ['standard', 4595, 750]]);
 });
 
 t('Kit purchase payloads: single purchase and batched events; unpaid ignored', () => {
@@ -79,7 +79,7 @@ t('a group holds three triple places; its friend rows are found by the lead book
     { booking: 'B-X', retreat: R, room_type: 'triple', status: 'deposit paid', roommate: 'B-LEAD1' }];
   assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
   const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
-  assert.deepEqual([a.groupRooms, a.soloLeft], [0, 0], 'one group fills the only triple');
+  assert.deepEqual([a.groupRooms, a.soloLeft], [1, 3], 'one group takes a triple; the other is open to friends or solo guests');
 });
 
 t('triples: every triple has three beds; solo guests fill rooms together, groups take whole rooms', () => {

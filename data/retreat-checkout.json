@@ -240,6 +240,26 @@
   "publish": "TRUE"
  },
  {
+  "retreat": "way-of-the-waves",
+  "room_type": "suite",
+  "kind": "deposit",
+  "tier": "early",
+  "amount": "750",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
+  "retreat": "way-of-the-waves",
+  "room_type": "suite",
+  "kind": "deposit",
+  "tier": "standard",
+  "amount": "750",
+  "kit_product_id": "",
+  "checkout_url": "",
+  "publish": "TRUE"
+ },
+ {
   "retreat": "being-with-the-heart",
   "room_type": "dorm",
   "kind": "deposit",

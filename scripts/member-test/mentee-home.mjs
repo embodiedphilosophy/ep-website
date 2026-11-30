@@ -83,6 +83,19 @@ const msg = (id, who, at, extra = {}) => ({ id, body: 'Hello ' + id, sent_at: at
 const lines = H.chatLines([msg(1, 'Jacob', '2026-10-21T07:32:01Z', { community_admin: true }), msg(2, 'Maya', '2026-10-21T08:00:00Z'), { id: 3, body: '', sent_at: '2026-10-21T09:00:00Z', sender: {} }, msg(4, 'Sam', '2026-10-21T09:30:00Z', { moderator: true })]);
 assert.deepEqual(lines.map(l => [l.who, l.mentor]), [['Jacob', true], ['Maya', false], ['Sam', true]], 'empty messages dropped, mentor tag for admins and moderators');
 assert.equal(H.chatLines(Array.from({ length: 40 }, (_, i) => msg(i, 'x', '2026-10-21T07:' + String(i % 60).padStart(2, '0') + ':00Z'))).length, 30);
+// Formatting survives: paragraphs, links, lists and bold come from rich_text_body; anything unsafe is escaped or dropped
+{
+  const t = (text, marks) => ({ type: 'text', text, ...(marks ? { marks } : {}) });
+  const rich = { body: { type: 'doc', content: [
+    { type: 'paragraph', content: [t('Your lesson is ready', [{ type: 'bold' }])] },
+    { type: 'paragraph', content: [t('Read it here: '), t('Tasting the Real', [{ type: 'link', attrs: { href: 'https://ss.x/lesson' } }]), { type: 'hardBreak' }, t('<script>x</script>')] },
+    { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [t('Handout')] }] }, { type: 'listItem', content: [{ type: 'paragraph', content: [t('bad', [{ type: 'link', attrs: { href: 'javascript:alert(1)' } }])] }] }] },
+  ] } };
+  const [r] = H.chatLines([{ ...msg(9, 'Jacob', '2026-11-30T12:03:00Z', { community_admin: true }), rich_text_body: rich }]);
+  assert.equal(r.html, '<p><strong>Your lesson is ready</strong></p><p>Read it here: <a href="https://ss.x/lesson" target="_blank" rel="noopener noreferrer">Tasting the Real</a><br>&lt;script&gt;x&lt;/script&gt;</p><ul><li><p>Handout</p></li><li><p>bad</p></li></ul>');
+  assert.equal(H.chatLines([msg(10, 'Maya', '2026-11-30T12:04:00Z')])[0].html, '', 'no rich body → plain text as before');
+  assert.equal(H.chatLines([{ ...msg(11, 'Maya', '2026-11-30T12:05:00Z'), rich_text_body: JSON.stringify(rich.body) }])[0].html.startsWith('<p><strong>'), true, 'JSON-string documents read too');
+}
 console.log('chat: ok');
 
 // Apprentice Workbook: lesson completion on the immersion steps (section/lesson shapes checked against the real course, 21 Oct 2026)

@@ -7,7 +7,7 @@ import { planChoices, stripePlans, todayInNewYork } from '@/lib/retreat/rules';
 // the Kit deposit checkout. See lib/retreat/bookings.js.
 const RETREAT = 'way-of-the-waves';
 const COPY = {
-  triple: { tag: 'Best value', text: 'Three guests sharing a room with its own bathroom. Book the whole room for you and two friends (three separate beds; each of you pays per person), or come on your own and we’ll place you with two fellow retreatants.', cta: 'Reserve a triple' },
+  triple: { tag: 'Best value', text: 'Three guests sharing our one triple, Treehouse Heart, with its own bathroom. Book the whole room for you and two friends (three separate beds; each of you pays per person), or come on your own and we’ll place you with two fellow retreatants.', cta: 'Reserve a triple' },
   double: { tag: 'Most popular', text: 'Two guests sharing a room with two separate beds and its own bathroom. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
   private: { tag: 'Limited', text: 'A room and bathroom to yourself, with one queen bed. There are only two.', cta: 'Reserve a private room' },
 };

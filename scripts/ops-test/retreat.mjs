@@ -15,7 +15,7 @@ const pl = places.map(p => ({ ...p })); // triple 9, double 12, private 1
 
 t('empty retreat: every place left, early prices, open once a deposit URL exists', () => {
   const a = availability(R, pl, [], { now, today, checkout: co });
-  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 9, 2650, 750, true], ['double', 10, 2950, 750, true], ['private', 2, 3495, 750, true]]);
+  assert.deepEqual(a.map(x => [x.room_type, x.left, x.price, x.deposit, x.open]), [['triple', 3, 2650, 750, true], ['double', 10, 2950, 750, true], ['private', 2, 3495, 750, true]]);
   assert.equal(availability(R, pl, [], { now, today, checkout }).every(x => !x.open), true, 'no checkout URL = not open');
 });
 
@@ -79,7 +79,7 @@ t('a group holds three triple places; its friend rows are found by the lead book
     { booking: 'B-X', retreat: R, room_type: 'triple', status: 'deposit paid', roommate: 'B-LEAD1' }];
   assert.deepEqual(friendRows(b, lead).map(x => x.booking), ['B-F1', 'B-F2'], 'only friends still held');
   const a = availability(R, pl, b.slice(0, 3), { now, today, checkout: co }).find(x => x.room_type === 'triple');
-  assert.deepEqual([a.groupRooms, a.soloLeft], [2, 6], 'one group: two rooms left for friends or solo guests');
+  assert.deepEqual([a.groupRooms, a.soloLeft], [0, 0], 'one group fills the only triple');
 });
 
 t('triples: every triple has three beds; solo guests fill rooms together, groups take whole rooms', () => {

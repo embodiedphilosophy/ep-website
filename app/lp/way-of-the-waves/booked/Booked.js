@@ -38,7 +38,7 @@ export default function Booked() {
   return (
     <section className="ww-booked">
       <div className="ww-wrap">
-        <p className="ww-eyebrow">Way of the Waves · March 27 – April 3, 2027</p>
+        <p className="ww-eyebrow">Way of the Waves · March 27 – April 2, 2027</p>
         {state === 'loading' && <h2>One moment…</h2>}
         {state === 'waiting' && <><h2>Confirming your <em>deposit</em></h2><p className="ww-lede">This usually takes a few seconds.</p></>}
         {state === 'missing' && <><h2>Thank you</h2><p className="ww-lede">We couldn’t find your booking in this browser. We’ve emailed you a link to pay the rest; it comes from team@embodiedphilosophy.com. Questions? Write to <a href="mailto:Patricia@lovesurfyoga.com">Patricia@lovesurfyoga.com</a>.</p></>}

@@ -4,6 +4,6 @@ const lp = {
   title: 'Way of the Waves: A Surf, Yoga & Meditation Retreat in Costa Rica',
   teacher: 'Jacob Kyle, Patricia Pinto',
   startsAt: '2027-03-27',
-  endsAt: '2027-04-03',
+  endsAt: '2027-04-02',
 };
 export default lp;

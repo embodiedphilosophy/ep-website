@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { planChoices, stripePlans, todayInNewYork } from '@/lib/retreat/rules';
+import { planChoices, stripePlans, todayInNewYork, flightFor } from '@/lib/retreat/rules';
 
 // The live "Choose your room" section: places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -123,10 +123,13 @@ function ReserveForm({ room, onClose, onFull }) {
   const [email, setEmail] = useState('');
   const [mode, setMode] = useState(canSolo ? 'solo' : 'group'); // shared rooms: 'solo' (placed with others) or 'group'
   const [friends, setFriends] = useState(() => Array(Math.max(0, size - 1)).fill(''));
+  const flightAddon = room.stripe ? flightFor(RETREAT) : null; // optional domestic flight, added to the balance
+  const [flight, setFlight] = useState(false);
+  const total = (room.price || 0) + (flight && flightAddon ? flightAddon.price : 0);
   const balance = Math.max(0, (room.price || 0) - (room.deposit || 0));
   // Stripe (room.stripe): one checkout, deposit now + monthly payments (n ≥ 1) or the whole price now (n = 0).
   // Kit: the deposit now, then the rest in full (n = 1) or 2–3 monthly payments set up straight after.
-  const plans = room.stripe ? stripePlans(room.price || 0, room.deposit || 0, todayInNewYork(), room.balanceDue) : planChoices(balance, todayInNewYork(), room.balanceDue);
+  const plans = room.stripe ? stripePlans(total, room.deposit || 0, todayInNewYork(), room.balanceDue) : planChoices(balance, todayInNewYork(), room.balanceDue);
   const [payments, setPayments] = useState(plans[plans.length - 1].n); // the longest plan that still finishes in time
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -143,7 +146,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, flight: !!(flight && flightAddon), ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) {
@@ -163,7 +166,7 @@ function ReserveForm({ room, onClose, onFull }) {
         <fieldset className="ww-choice">
           <legend>Who is coming?</legend>
           <label className={canSolo ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={!group} disabled={!canSolo} onChange={() => setMode('solo')} /><span>{pair ? 'Just me. Match me with a fellow retreatant (separate beds).' : 'Just me. Place me in the three-bed room with two fellow retreatants.'}{!canSolo && <small>The places for guests on their own are taken.</small>}</span></label>
-          <label className={canGroup ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>{pair ? 'Me and a friend or partner. Hold a whole room for us.' : 'Me and two friends. Hold a whole room for us (three beds, or a king or queen plus a single).'}{!canGroup && <small>No whole room is left.</small>}</span></label>
+          <label className={canGroup ? '' : 'ww-off'}><input type="radio" name={`${id}-mode`} checked={group} disabled={!canGroup} onChange={() => setMode('group')} /><span>{pair ? 'Me and a friend or partner. Hold a whole room for us.' : 'Me and two friends. Hold a whole room for us (three separate beds).'}{!canGroup && <small>No whole room is left.</small>}</span></label>
         </fieldset>
       )}
       <label htmlFor={`${id}-name`}>Your name</label>
@@ -176,13 +179,19 @@ function ReserveForm({ room, onClose, onFull }) {
           <input id={`${id}-friend${i}`} type="email" value={v} onChange={e => setFriends(f => f.map((x, j) => j === i ? e.target.value : x))} autoComplete="off" required />
         </div>
       ))}
+      {flightAddon && (
+        <fieldset className="ww-choice ww-addon">
+          <legend>Getting there</legend>
+          <label><input type="checkbox" checked={flight} onChange={e => setFlight(e.target.checked)} /><span>Book my domestic flight for me (+{usd(flightAddon.price)})<small>Return Sansa flight, San José ⇄ Puerto Jiménez, where the lodge picks you up. Added to your balance, not today’s payment. Non-refundable once booked.</small></span></label>
+        </fieldset>
+      )}
       {balance > 0 && (
         <fieldset className="ww-choice">
           <legend>{room.stripe ? "How would you like to pay?" : "How would you like to pay the rest?"}</legend>
           {plans.map(o => (
             <label key={o.n}><input type="radio" name={`${id}-pay`} checked={payments === o.n} onChange={() => setPayments(o.n)} /><span>{room.stripe
               ? (o.n === 0
-                ? <>Pay in full now: {usd(room.price)}</>
+                ? <>Pay in full now: {usd(total)}</>
                 : <>{usd(room.deposit)} today, then {o.n === 1 ? `${usd(o.each)} on ${shortDate(o.dates[0])}` : `${o.n} monthly payments of ${usd(o.each)}`}{o.n > 1 && <small>{o.dates.map(shortDate).join(', ')}</small>}</>)
               : (o.n === 1
                 ? <>In full: {usd(balance)}{room.balanceDue ? `, any time before ${shortDate(room.balanceDue)}` : ''}</>
@@ -197,7 +206,7 @@ function ReserveForm({ room, onClose, onFull }) {
       {group && <p className="ww-small">Each person pays for their own place. Once your deposit is in, we’ll email {pair ? 'them' : 'your friends'} a link to pay {pair ? 'their own' : 'their own'} {usd(room.deposit)} deposit{pair ? '' : 's'}. {pair ? 'Their place is' : 'Their places are'} held for 7 days; after that, an unclaimed place goes back on sale.</p>}
       {error && <p className="ww-error" role="alert">{error}</p>}
       <div className="ww-form-actions">
-        <button className="ww-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.stripe && payments === 0 ? room.price : room.deposit)}`}</button>
+        <button className="ww-btn" type="submit" disabled={busy || (!group && !canSolo)}>{busy ? (group ? 'Holding your room…' : 'Holding your place…') : `Continue to pay ${usd(room.stripe && payments === 0 ? total : room.deposit)}`}</button>
         <button className="ww-link" type="button" onClick={onClose}>Cancel</button>
       </div>
     </form>

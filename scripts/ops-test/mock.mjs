@@ -166,7 +166,7 @@ const ms = schedule.slice(1).map((r, i) => ({ ...Object.fromEntries(H.map((h, j)
   const CH = ['retreat', 'room_type', 'kind', 'tier', 'amount', 'kit_product_id', 'checkout_url', 'publish'];
   tabs['Retreat Places'] = [PH, ...pl.map(r => PH.map(h => r[h] ?? ''))];
   tabs['Retreat Checkout'] = [CH, ...co.map(r => CH.map(h => r[h] ?? ''))];
-  tabs['Retreat Bookings'] = [['booking', 'retreat', 'created', 'status', 'name', 'email', 'room_type', 'tier', 'deposit', 'deposit_paid', 'balance', 'balance_paid', 'kit_purchases', 'hold_until', 'bungalow', 'roommate', 'notes', 'payments']];
+  tabs['Retreat Bookings'] = [['booking', 'retreat', 'created', 'status', 'name', 'email', 'room_type', 'tier', 'deposit', 'deposit_paid', 'balance', 'balance_paid', 'kit_purchases', 'hold_until', 'bungalow', 'roommate', 'notes', 'payments', 'addons']];
 }
 tabs['Schedule'] = [['Schedule'], ['How to use'], ['Next ID'], SCHED_H, ...ms.map(o => [o.ID, o.Date, '', o.Track, o.Event, o.Teachers, o.Time, o.Status, o['Promo Starts'], o.Notes, o['Teacher / Owner'], o.Audience])];
 tabs['Event Details'] = [['Event Details'], ['How to use'], [], DET_H, ...ms.filter((_, i) => i !== 3).map(o => [o.ID, '', '', '', o.Series, o['Teacher/Host Emails'], o['Public Title'], o['Host Label'], o.Website, o['Registration URL'], o.Summary, '', o['Public Note'], o.Zoom, o['Zoom Link'], o.Duration, o['Video ID'], o['Course Host'], o['Enrolled Tag']])];

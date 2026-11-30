@@ -63,12 +63,12 @@ const THREE = [
 ];
 
 const EXPLORE = [
-  ['A map of any feeling', 'The rasa-sūtra’s single line as a working map for what arises in a sit: its cause, its expression, its passing moods and the lasting emotion beneath them.', 'Nāṭyaśāstra 6'],
-  ['Savoring, not arriving', 'For Abhinavagupta, rasa is not a state you reach and keep. It is an act of savoring that lasts only as long as the savoring does. Why that changes how we sit.', 'Abhinavabhāratī'],
-  ['Wonder is the ground of yoga', 'Abhinavagupta’s list of words for awareness freed of obstacles (wonder, absorption, savoring, rest), set beside the Śiva Sūtra’s claim that the stages of yoga are wonder.', 'Śiva Sūtra 1.12'],
+  ['A map of feeling', 'The rasa-sūtra’s teaching as a working map for what arises in meditation: an emotion’s cause, its expression, passing moods associated with it, and the lasting rasa being relished beneath it.', 'Nāṭyaśāstra 6'],
+  ['Savoring a dynamic emotion', 'For Abhinavagupta, rasa is not a state you reach and keep. It is an act of savoring that lasts only as long as the savoring does. Why that changes how we meditate.', 'Abhinavabhāratī'],
+  ['Wonder as the ground of yoga', 'Abhinavagupta’s list of words for awareness freed of obstacles (wonder, absorption, savoring, rest), set beside the Śiva Sūtra’s claim that the stages of yoga are wonder.', 'Śiva Sūtra 1.12'],
   ['Neither mine nor theirs', 'Bhaṭṭa Nāyaka’s dilemma (if a feeling is mine I suffer it, if it is theirs I am left cold) and Abhinavagupta’s answer, in the image of a frightened fawn.', 'Bhaṭṭa Nāyaka · Śakuntalā'],
-  ['Why sorrow can be a joy', 'Suffering lies not in the emotion but in not-resting. Peace (śānta) is not one more feeling but the ground every feeling returns to once it has been tasted.', 'Abhinavabhāratī on śānta'],
-  ['The seven obstacles', 'Abhinavagupta’s list of what blocks tasting, and how the theatre removes each one. A practical checklist for anyone who sits, or teaches others to.', 'Abhinavabhāratī, p. 658'],
+  ['Why sorrow can be a joy', 'Suffering lies not in the emotion itself but in not coming to rest. Peace (śānta) is not more feeling but the dynamic ground every emotion returns to once it has been tasted.', 'Abhinavabhāratī on śānta'],
+  ['The seven obstacles', 'Abhinavagupta’s list of what blocks tasting, and how the theatre removes each one. A practical checklist for anyone who meditates, or who teaches others to meditate.', 'Abhinavabhāratī, p. 658'],
 ];
 
 const FAQ = [
@@ -135,7 +135,7 @@ export default async function TastingTheReal() {
 
       <section className="sec" id="explore"><div className="wrap">
         <div className="sec-head"><span className="eyebrow">What we’ll explore</span><h2>From the stage, to the seat, to the Self</h2>
-          <p>Passages from the Nāṭyaśāstra and Abhinavagupta’s commentary in Jacob’s own translation, with a guided rasa meditation, the haṃsa practice and conversation throughout.</p></div>
+          <p>Passages from the Nāṭyaśāstra and Abhinavagupta’s commentary, the Abhinavabhāratī. We’ll practice a guided rasa-based meditation culminating in haṃsa practice, followed by conversation and Q&amp;A.</p></div>
         <div className="tr-grid">
           {EXPLORE.map(([h, p, src]) => <div key={h} className="hs-step"><h3>{h}</h3><p>{p}</p><span className="tr-src">{src}</span></div>)}
         </div>

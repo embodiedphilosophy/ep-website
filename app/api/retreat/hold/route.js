@@ -12,7 +12,7 @@ export async function POST(req) {
   if (b.hp_trap === true) return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
   if (!/^[a-z0-9-]{2,60}$/.test(String(b.retreat || ''))) return NextResponse.json({ error: 'Unknown retreat' }, { status: 400 });
   try {
-    const r = await placeHold({ retreat: b.retreat, room_type: String(b.room_type || ''), name: b.name, email: b.email, friends: Array.isArray(b.friends) ? b.friends.slice(0, 5) : undefined, payments: b.payments });
+    const r = await placeHold({ retreat: b.retreat, room_type: String(b.room_type || ''), name: b.name, email: b.email, friends: Array.isArray(b.friends) ? b.friends.slice(0, 5) : undefined, payments: b.payments, flight: b.flight === true });
     refreshSite();
     return NextResponse.json(r);
   } catch (e) {

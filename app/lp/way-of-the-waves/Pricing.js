@@ -9,9 +9,24 @@ const RETREAT = 'way-of-the-waves';
 const COPY = {
   triple: { tag: 'Best value', text: 'Three guests sharing a room with three separate beds and its own bathroom. Book the whole room for you and two friends (three separate beds; each of you pays per person), or come on your own and we’ll place you with two fellow retreatants.', cta: 'Reserve a triple' },
   double: { tag: 'Most popular', text: 'Two guests sharing a room with two separate beds and its own bathroom. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
-  private: { tag: 'Limited', text: 'A room and bathroom to yourself, with one queen bed. There are only two.', cta: 'Reserve a private room' },
-  suite: { tag: 'Only one', text: 'Olas One to yourself: two queen beds, a covered patio with a couch and hammock, and the closest room to the beach.', cta: 'Reserve the suite' },
+  private: { tag: 'Limited', text: 'A room and bathroom to yourself, with one queen bed: Treehouse Canopy or Las Brisas.', cta: 'Reserve a private room' },
+  suite: { tag: 'Limited', text: 'Olas One to yourself: two queen beds, a covered patio with a couch and hammock, and the closest room to the beach.', cta: 'Reserve the suite' },
 };
+// Room types shown together on one card, with a toggle between them (the types stay separate for places,
+// prices and checkout). Other room types get a card each.
+const GROUPS = [{ key: 'private', title: 'Private accommodation', types: ['private', 'suite'] }];
+const TOGGLE = { private: 'Room', suite: 'Suite' };
+function cardsOf(rooms) {
+  const out = [], used = new Set();
+  for (const r of rooms) {
+    if (used.has(r.room_type)) continue;
+    const g = GROUPS.find(x => x.types.includes(r.room_type));
+    const members = g ? g.types.map(t => rooms.find(x => x.room_type === t)).filter(Boolean) : [r];
+    members.forEach(m => used.add(m.room_type));
+    out.push({ key: g ? g.key : r.room_type, title: g && members.length > 1 ? g.title : '', members });
+  }
+  return out;
+}
 const usd = n => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 })}`;
 const shortDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
 const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; };
@@ -27,6 +42,7 @@ function placesLine(r) {
 export default function Pricing({ initial }) {
   const [rooms, setRooms] = useState(initial || []);
   const [open, setOpen] = useState(null); // room_type whose form is showing
+  const [pick, setPick] = useState({}); // group key → the member room_type shown (e.g. private: 'suite')
   useEffect(() => {
     let live = true;
     const load = () => fetch(`/api/retreat/availability?retreat=${RETREAT}`, { cache: 'no-store' })
@@ -50,14 +66,25 @@ export default function Pricing({ initial }) {
           {early ? ` Early rates apply until ${early}.` : ''}
         </p>
         <div className="ww-rooms">
-          {rooms.map(r => {
+          {cardsOf(rooms).map(card => {
+            const r = card.members.find(m => m.room_type === pick[card.key]) || card.members.find(m => !(m.places > 0 && m.left <= 0)) || card.members[0];
             const c = COPY[r.room_type] || { tag: '', text: '', cta: `Reserve ${r.label}` };
             const full = r.places > 0 && r.left <= 0;
             const line = placesLine(r);
             return (
-              <article key={r.room_type} className={`ww-room${c.feature ? ' ww-feature' : ''}`}>
+              <article key={card.key} className={`ww-room${c.feature ? ' ww-feature' : ''}`}>
                 {c.tag && <span className="ww-tag">{c.tag}</span>}
-                <h3>{r.label}</h3>
+                <h3>{card.title || r.label}</h3>
+                {card.members.length > 1 && (
+                  <div className="ww-toggle" role="radiogroup" aria-label={card.title}>
+                    {card.members.map(m => (
+                      <button key={m.room_type} type="button" role="radio" aria-checked={m === r} className={m === r ? 'ww-on' : ''}
+                        onClick={() => { setPick(p => ({ ...p, [card.key]: m.room_type })); if (open && open !== m.room_type && card.members.some(x => x.room_type === open)) setOpen(null); }}>
+                        {TOGGLE[m.room_type] || m.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <p className="ww-price">{usd(r.price)}<span>per person</span></p>
                 {r.tier === 'early' && r.priceStandard > r.price && (
                   <p className="ww-early">Early rate{early ? ` · ${usd(r.priceStandard)} after ${early}` : ` · ${usd(r.priceStandard)} later`}</p>

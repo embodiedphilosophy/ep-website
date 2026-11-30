@@ -38,7 +38,7 @@ export default function Pay() {
   return (
     <section className="ww-booked">
       <div className="ww-wrap">
-        <p className="ww-eyebrow">Way of the Waves · March 27 – April 3, 2027</p>
+        <p className="ww-eyebrow">Way of the Waves · March 27 – April 2, 2027</p>
         {state === 'loading' && <h2>One moment…</h2>}
         {(state === 'missing' || state === 'error') && <><h2>We couldn’t find this place</h2><p className="ww-lede">Please check the link in your email, or write to <a href="mailto:Patricia@lovesurfyoga.com">Patricia@lovesurfyoga.com</a>.</p></>}
         {state === 'ready' && b && (b.status !== 'held' ? (

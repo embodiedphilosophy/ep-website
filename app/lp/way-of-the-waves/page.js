@@ -7,7 +7,7 @@ import './way-of-the-waves.css';
 export const revalidate = 60;
 export const metadata = {
   title: 'Way of the Waves: A Surf, Yoga & Meditation Retreat in Costa Rica — Embodied Philosophy',
-  description: 'Seven nights of surf, yoga and meditation at Encanta La Vida on Costa Rica’s Osa Peninsula, March 27 – April 3, 2027. Hosted by Jacob Kyle and Patricia Pinto (Love Surf Yoga).',
+  description: 'Six nights of surf, yoga and meditation at Encanta La Vida on Costa Rica’s Osa Peninsula, March 27 – April 2, 2027. Hosted by Jacob Kyle and Patricia Pinto (Love Surf Yoga).',
   openGraph: { images: ['/lp/way-of-the-waves/encanta-shala.jpg'] },
 };
 

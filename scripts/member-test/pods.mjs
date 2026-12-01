@@ -119,4 +119,39 @@ await assert.rejects(() => S.cancelPod(lead, id), /Only the leader/, 'a running 
   await S.updatePod(null, pid, L.cleanEdit({ topic: 'Staff fixed the title', description: 'Half a kārikā a week, with a long sit first.' }), { staff: true });
   await S.cancelPod(null, pid, { staff: true });
   await assert.rejects(() => S.updatePod(ld, pid, L.cleanEdit({ topic: 'Too late now', description: 'This pod has been cancelled already.' })), /isn’t running/); }
+// Leader tools: add someone who asked directly, take someone out, close to new members; the Circle chat list for staff
+{ const ld = user(70); await S.apply(ld, 'I would like to lead a householder pod.'); await S.decideLeader('u70', true, 'Jacob');
+  const pid = await S.createPod(ld, L.cleanEdit({ topic: 'Householder Hearts', description: 'We share how the week’s study shows up in daily life.' }));
+  await assert.rejects(() => S.addMember(user(71), pid, { email: 'a@x.com' }), /Only the pod’s leader/);
+  await assert.rejects(() => S.addMember(ld, pid, { email: 'not-an-email' }), /email address/);
+  for (const n of [71, 72]) await S.join(user(n), pid);
+  let r = await S.addMember(ld, pid, { email: ' S73@X.com ', name: 'Asha' }); assert.equal(r.started, true, 'the fourth (added) person begins the pod'); assert.equal(r.added.name, 'Asha');
+  await assert.rejects(() => S.addMember(ld, pid, { email: 's73@x.com' }), /already in this pod/);
+  await assert.rejects(() => S.join(user(73), pid), /already in this pod/, 'the added person is matched by email when they open the pod');
+  let t = await S.listPods(), v = L.podsFor(t.pods, t.membersBy, user(73)).find(x => x.id === pid);
+  assert.equal(v.mine, true); assert.equal(v.canLeave, true); assert.equal(v.canRemove, false, 'members cannot manage');
+  const lv = L.podsFor(t.pods, t.membersBy, ld).find(x => x.id === pid);
+  assert.equal(lv.canClose, true); assert.equal(lv.canAdd, true); assert.deepEqual(lv.roster.map(m => m.name), ['Student70', 'Student71', 'Student72', 'Asha']);
+  // The chat is made: everyone then is in it; a later joiner waits for staff
+  await S.setChatUrl(pid, 'https://ss.embodiedphilosophy.com/c/chat-hh');
+  await S.join(user(74), pid);
+  t = await S.listPods(); assert.equal(L.podsFor(t.pods, t.membersBy, user(74)).find(x => x.id === pid).chatAdding, true, 'joined after the chat');
+  assert.equal(L.podsFor(t.pods, t.membersBy, user(71)).find(x => x.id === pid).chatAdding, false);
+  assert.deepEqual(t.membersBy[pid].filter(m => !m.inChat).map(m => m.uid), ['u74']);
+  // Close to new members: no Join button, joining refused, the leader can still add someone
+  await assert.rejects(() => S.setClosed(user(71), pid, true), /Only the pod’s leader/);
+  await S.setClosed(ld, pid, true);
+  t = await S.listPods(); const ov = L.podsFor(t.pods, t.membersBy, user(80)).find(x => x.id === pid); assert.equal(ov.closed, true); assert.equal(ov.canJoin, false); assert.ok(ov, 'still listed');
+  await assert.rejects(() => S.join(user(80), pid), /isn’t taking new people/);
+  await S.addMember(ld, pid, { email: 's81@x.com' }); await S.setClosed(ld, pid, false); await S.join(user(80), pid);
+  // Leaving / removing someone who was in the chat lists them for staff; the leader can't be removed
+  await assert.rejects(() => S.removeMember(ld, pid, 's70@x.com'), /leader can’t/);
+  assert.equal(await S.removeMember(ld, pid, 's72@x.com'), 'Student72');
+  await S.leave(user(73), pid); // the added person leaves (matched by email)
+  await S.leave(user(74), pid); // not yet in the chat: nothing for staff to remove
+  assert.deepEqual((await S.chatLeavers()).filter(x => String(x.pod_id) === pid).map(x => x.email).sort(), ['s72@x.com', 's73@x.com']);
+  await S.markChatDone(pid);
+  t = await S.listPods(); assert.equal(t.membersBy[pid].every(m => m.inChat), true); assert.equal((await S.chatLeavers()).filter(x => String(x.pod_id) === pid).length, 0);
+  assert.match(L.addedMessage('Colleen', 'Householder Hearts'), /added you to our study pod “Householder Hearts”[\s\S]*Colleen/);
+  await S.cancelPod(null, pid, { staff: true }); }
 console.log('pods: ok');

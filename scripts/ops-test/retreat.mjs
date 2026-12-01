@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, STRIPE_RETREATS, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, STRIPE_RETREATS, codeDeposit, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import { verifySignature } from '../../lib/retreat/stripe.js';
 import crypto from 'node:crypto';
 import places from '../../data/retreat-places.json' with { type: 'json' };
@@ -185,4 +185,19 @@ t('Being With the Heart on Stripe: deposit now, then 1–3 payments ending June 
 });
 
 t('email check', () => { assert.equal(validEmail('a@b.co'), true); assert.equal(validEmail('nope'), false); });
+
+t('a private deposit code lowers the deposit only for that code; the price and the public deposit stay the same', () => {
+  const withCode = [...co, { retreat: R, room_type: '', kind: 'deposit', tier: 'early', amount: '500', code: 'WAVES500', publish: 'TRUE' }];
+  const pub = availability(R, pl, [], { now, today, checkout: withCode });
+  assert.deepEqual(pub.map(x => [x.deposit, x.code]), [[750, undefined], [750, undefined], [750, undefined], [750, undefined]], 'no code: $750, and the code row is never the public deposit');
+  const mine = availability(R, pl, [], { now, today, checkout: withCode, code: ' waves500 ' });
+  assert.deepEqual(mine.map(x => [x.room_type, x.price, x.deposit, x.depositStandard, x.code, x.open]), [['triple', 2650, 500, 750, 'WAVES500', true], ['double', 2950, 500, 750, 'WAVES500', true], ['private', 3695, 500, 750, 'WAVES500', true], ['suite', 4395, 500, 750, 'WAVES500', true]]);
+  assert.equal(availability(R, pl, [], { now, today, checkout: withCode, code: 'NOPE' })[0].deposit, 750, 'wrong code: $750');
+  assert.equal(codeDeposit(withCode, R, 'triple', 'standard', 'WAVES500'), null, 'early-tier code ends with the early rate');
+  assert.equal(codeDeposit(withCode.map(c => c.code ? { ...c, publish: 'FALSE' } : c), R, 'triple', 'early', 'WAVES500'), null, 'Publish = No switches it off');
+  const plans = stripePlans(2650, 500, today, '2027-02-15', R);
+  assert.deepEqual(plans.map(o => [o.n, o.total, o.each]), [[0, 2650, 0], [1, 2650, 2150], [2, 2650, 1075]], 'same total, bigger balance');
+  assert.deepEqual(findProduct(withCode, R, 'triple', 'deposit', 'early').amount, '750');
+});
+
 console.log(`\n${n} checks passed`);

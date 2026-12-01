@@ -43,9 +43,17 @@ export default function Pricing({ initial }) {
   const [rooms, setRooms] = useState(initial || []);
   const [open, setOpen] = useState(null); // room_type whose form is showing
   const [pick, setPick] = useState({}); // group key → the member room_type shown (e.g. private: 'suite')
+  const [code, setCode] = useState(''); // a private deposit code from the link (?code=WAVES500), if any
   useEffect(() => {
-    let live = true;
-    const load = () => fetch(`/api/retreat/availability?retreat=${RETREAT}`, { cache: 'no-store' })
+    let live = true, c = '';
+    // Kept in this browser for a day, so a guest who cancels the checkout and comes back still has it
+    try {
+      c = (new URLSearchParams(window.location.search).get('code') || '').trim().slice(0, 40);
+      if (c) localStorage.setItem('ww-code', JSON.stringify({ c, at: Date.now() }));
+      else { const k = JSON.parse(localStorage.getItem('ww-code') || 'null'); if (k?.c && Date.now() - k.at < 864e5) c = k.c; }
+    } catch {}
+    setCode(c);
+    const load = () => fetch(`/api/retreat/availability?retreat=${RETREAT}${c ? `&code=${encodeURIComponent(c)}` : ''}`, { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null).then(j => { if (live && j?.rooms?.length) setRooms(j.rooms); }).catch(() => {});
     load();
     const t = setInterval(load, 60000);
@@ -55,6 +63,7 @@ export default function Pricing({ initial }) {
   const any = rooms[0];
   const early = any && any.tier === 'early' && any.earlyUntil ? longDate(any.earlyUntil) : '';
   const due = any?.balanceDue ? longDate(any.balanceDue) : '';
+  const special = rooms.find(r => r.code); // the code worked: a smaller deposit for this guest
 
   return (
     <section className="ww-pricing" id="pricing">
@@ -65,6 +74,7 @@ export default function Pricing({ initial }) {
           Every room has its own bathroom (see <a href="#rooms">the rooms</a>). Come with a friend or partner, or let us pair you with a roommate.
           {early ? ` Early rates apply until ${early}.` : ''}
         </p>
+        {special && <p className="ww-left" style={{ marginTop: 16 }}><span aria-hidden="true" />Your private early-bird offer is applied: a {usd(special.deposit)} deposit instead of {usd(special.depositStandard)}. The room price stays the same.</p>}
         <div className="ww-rooms">
           {cardsOf(rooms).map(card => {
             const r = card.members.find(m => m.room_type === pick[card.key]) || card.members.find(m => !(m.places > 0 && m.left <= 0)) || card.members[0];
@@ -96,7 +106,7 @@ export default function Pricing({ initial }) {
                 ) : !r.open ? (
                   <button className="ww-btn ww-ghost" type="button" disabled>Reservations open soon</button>
                 ) : open === r.room_type ? (
-                  <ReserveForm room={r} onClose={() => setOpen(null)} onFull={() => setRooms(rs => rs.map(x => x.room_type === r.room_type ? { ...x, left: 0 } : x))} />
+                  <ReserveForm room={r} code={r.code ? code : ''} onClose={() => setOpen(null)} onFull={() => setRooms(rs => rs.map(x => x.room_type === r.room_type ? { ...x, left: 0 } : x))} />
                 ) : (
                   <button className={`ww-btn${c.feature ? '' : ' ww-ghost'}`} type="button" onClick={() => setOpen(r.room_type)}>{c.cta}</button>
                 )}
@@ -105,7 +115,7 @@ export default function Pricing({ initial }) {
           })}
         </div>
         <div className="ww-terms">
-          <div><b>Deposit</b>A $750 non-refundable deposit books your place.</div>
+          <div><b>Deposit</b>A {usd(special ? special.deposit : any?.deposit || 750)} non-refundable deposit books your place.</div>
           <div><b>Balance</b>{due ? `Pay the balance in full, or in up to 3 monthly payments, by ${due}. We’ll email you the options after your deposit.` : 'We’ll email you the options for paying the balance after your deposit.'}</div>
           <div><b>Cancellation</b>Deposits are non-refundable. We strongly recommend travel insurance.</div>
         </div>
@@ -114,7 +124,7 @@ export default function Pricing({ initial }) {
   );
 }
 
-function ReserveForm({ room, onClose, onFull }) {
+function ReserveForm({ room, code, onClose, onFull }) {
   const size = room.groupSize || 0; // people per room when it can be booked whole (triple 3, double 2)
   const shared = size > 1;
   const canGroup = shared && room.groupRooms > 0;
@@ -146,7 +156,7 @@ function ReserveForm({ room, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, flight: !!(flight && flightAddon), ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, flight: !!(flight && flightAddon), ...(code ? { code } : {}), ...(group ? { friends } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) {

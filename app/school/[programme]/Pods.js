@@ -44,11 +44,16 @@ export default function Pods() {
 
       <div className="sch-composer" style={{ marginBottom: 18 }}>
         {status === 'approved' ? (<>
-          <strong>You are a pod leader</strong>
+          {(() => { const leads = mine.some(p => p.isLeader); return (<>
+          <strong>{leads ? 'You lead a study pod' : 'You’re approved to lead a study pod'}</strong>
+          {form !== 'create' && <span className="sch-meta" style={{ maxWidth: '62ch' }}>{leads
+            ? 'Your pod is below, under “Your pods”: edit it, add people, or close it to new members there. You can also start a second pod on another topic.'
+            : 'Next, set up your pod here: give it a title, say what you will study together, and when you plan to meet. Once it is set up, it appears below for other students to join.'}</span>}
           {form === 'create' ? (
-            <PodForm busy={busy === 'create'} submit="Open the pod" submitting="Opening…" onCancel={() => setForm(null)}
+            <PodForm busy={busy === 'create'} submit="Open my pod" submitting="Opening…" onCancel={() => setForm(null)}
               onSave={v => act('create', { action: 'create', ...v }, data.autoRooms ? 'Your pod is open, with its own meeting room. Students can join it now.' : 'Your pod is open. Next, make its live room (the steps are on your pod). Students can join it now.').then(ok => { if (ok) setForm(null); return ok; })} />
-          ) : <div><button type="button" className="sch-btn" onClick={() => { setForm('create'); setMsg(null); }}>Start a study pod</button></div>}
+          ) : <div><button type="button" className={leads ? 'sch-btn ghost' : 'sch-btn'} onClick={() => { setForm('create'); setMsg(null); }}>{leads ? 'Start another pod' : 'Set up your pod'}</button></div>}
+          </>); })()}
         </>) : status === 'applied' ? (
           <><strong>Your request to lead a pod is with us</strong><span className="sch-meta">We will let you know here once it has been looked at.</span></>
         ) : form === 'apply' ? (<>
@@ -176,7 +181,7 @@ function PodCard({ p, data, busy, act }) {
               onSave={v => act('edit' + p.id, { action: 'edit', ...v }, editedText).then(ok => { if (ok) setEditing(false); return ok; })} />
           </div>
         ) : (<>
-        <h2>{p.topic}{p.started && <span className="sch-tag">Begun</span>}</h2>
+        <h2>{p.topic}{p.started && <span className="sch-tag">Begun</span>}{p.closed && <span className="sch-tag">Not taking new members</span>}</h2>
         <p className="sch-meta">Led by {p.leader}</p>
         <p className="sch-pod-next">{p.meetAt
           ? <><strong>Next meetup:</strong> {meetWhen(p.meetAt)} <span className="sch-meta">(your time) · {p.meetMinutes} min · {p.meetRepeatLabel}</span></>
@@ -187,12 +192,14 @@ function PodCard({ p, data, busy, act }) {
         <p className="sch-meta" aria-label="Progress">{progress}</p>
         {p.mine && p.names.length > 0 && <p className="sch-meta">In this pod: {p.names.join(', ')}</p>}
         {p.mine && p.started && (p.chatUrl
-          ? <p style={{ margin: '10px 0 0' }}><a className="sch-btn" href={p.chatUrl} target="_top">Open the pod chat</a></p>
+          ? <><p style={{ margin: '10px 0 0' }}><a className="sch-btn" href={p.chatUrl} target="_top">Open the pod chat</a></p>
+            {p.chatAdding && <p className="sch-meta" style={{ marginTop: 6 }}>The team is adding you to the pod’s group chat in Circle. If the chat doesn’t open for you yet, it will within a day or so.</p>}</>
           : <p className="sch-meta" style={{ marginTop: 8 }}>Your pod has begun. Its group chat is being set up and its link will appear here soon.</p>)}
         {p.mine && (p.roomUrl || data.liveRoomsUrl) && <p style={{ margin: '10px 0 0' }}><a className="sch-btn ghost" href={p.roomUrl || data.liveRoomsUrl} target="_top">{p.roomUrl ? 'Join the pod’s live room' : 'Circle live rooms'}</a></p>}
         {p.calendarUrl && <p style={{ margin: '6px 0 0' }}><a className="sch-cal" href={p.calendarUrl} target="_blank" rel="noopener">Add to calendar</a></p>}
         {p.canSetRoom && <RoomLink p={p} data={data} act={act} busy={busy} />}
         {p.mine && !p.started && <p className="sch-meta" style={{ marginTop: 8 }}>You are in. The group chat opens as soon as {p.needs} more {p.needs === 1 ? 'person joins' : 'people join'}.</p>}
+        {p.canRemove && <Members p={p} busy={busy} act={act} />}
         {p.isLeader && p.notes?.length > 0 && (<>
           <p className="sch-meta" style={{ margin: '12px 0 0' }}><strong>Notes from people who joined</strong></p>
           <ul className="sch-pod-notes">{p.notes.map((n, i) => <li key={i}><b>{n.name}</b>{n.note}</li>)}</ul>
@@ -210,11 +217,45 @@ function PodCard({ p, data, busy, act }) {
       </div>
       <div>
         {p.canJoin && !joining && <button type="button" className="sch-btn" disabled={!!busy} onClick={() => setJoining(true)}>Join this pod</button>}
-        {!p.mine && !p.canJoin && <span className="sch-meta">Full</span>}
+        {!p.mine && !p.canJoin && <span className="sch-meta">{p.closed ? 'Not taking new members' : 'Full'}</span>}
         {p.canEdit && !editing && <button type="button" className="sch-btn ghost" disabled={!!busy} onClick={() => setEditing(true)}>Edit pod</button>}
         {p.canLeave && <button type="button" className="sch-btn ghost" disabled={!!busy} onClick={() => confirm('Leave this pod?') && act('leave' + p.id, { action: 'leave', id: p.id }, 'You have left the pod.')}>Leave</button>}
+        {p.canClose && (p.closed
+          ? <button type="button" className="sch-btn ghost" disabled={!!busy} onClick={() => act('open' + p.id, { action: 'reopen', id: p.id }, 'Your pod is open to new members again.')}>Open to new members</button>
+          : <button type="button" className="sch-btn ghost" disabled={!!busy} onClick={() => confirm('Close this pod to new members? It stays listed, without a Join button, and you can still add people yourself. You can open it again any time.') && act('close' + p.id, { action: 'close', id: p.id }, 'Your pod is closed to new members. You can open it again any time.')}>Close to new members</button>)}
         {p.canCancel && <button type="button" className="sch-btn ghost" disabled={!!busy} onClick={() => confirm('Cancel this pod? Everyone who joined will no longer see it.') && act('cancel' + p.id, { action: 'cancel', id: p.id }, 'The pod has been cancelled.')}>Cancel the pod</button>}
       </div>
     </li>
+  );
+}
+
+// The leader's list of members: add someone who asked to join (by their Circle email), or take someone out
+function Members({ p, busy, act }) {
+  const [adding, setAdding] = useState(false);
+  const [v, setV] = useState({ email: '', name: '' });
+  const addedText = r => `${r.addedName} is in the pod${r.told ? ' and has been sent a Circle message about it' : ''}.${r.started ? ' Your pod has begun, and its group chat is on the way.' : ''}${p.chatUrl ? ' The team will add them to the pod chat.' : ''}`;
+  return (
+    <div className="sch-pod-members" style={{ marginTop: 14 }}>
+      <p className="sch-meta" style={{ margin: 0 }}><strong>Your members</strong></p>
+      <ul className="sch-pod-notes">{p.roster.map(m => (
+        <li key={m.email} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <b>{m.name}</b>{m.leader ? <span className="sch-meta">leader</span> : <>
+            {!m.inChat && <span className="sch-meta">being added to the chat</span>}
+            <button type="button" className="sch-linkbtn" disabled={!!busy} onClick={() => confirm(`Take ${m.name} out of the pod?`) && act('rm' + p.id + m.email, { action: 'remove', id: p.id, email: m.email }, r => `${r.removedName} is no longer in the pod.${p.chatUrl ? ' The team will take them out of the pod chat.' : ''}`)}>Remove</button></>}
+        </li>))}</ul>
+      {p.canAdd && (adding ? (
+        <div className="sch-pod-join">
+          <p className="sch-meta" style={{ margin: 0, maxWidth: '62ch' }}>Has someone asked you directly to join? Add them here so the pod counts them, and they get the meetup time, live room and chat. They need to be a Sādhana School student.</p>
+          <label htmlFor={`add-email-${p.id}`}>Their email (the one they use for Circle)</label>
+          <input id={`add-email-${p.id}`} type="email" value={v.email} onChange={e => setV(x => ({ ...x, email: e.target.value }))} placeholder="name@example.com" />
+          <label htmlFor={`add-name-${p.id}`}>Their name <span className="sch-meta">(optional)</span></label>
+          <input id={`add-name-${p.id}`} value={v.name} maxLength={80} onChange={e => setV(x => ({ ...x, name: e.target.value }))} />
+          <div className="sch-composer-row">
+            <button type="button" className="sch-btn" disabled={!!busy || !v.email.trim()} onClick={async () => { if (await act('add' + p.id, { action: 'add', id: p.id, ...v }, addedText)) { setAdding(false); setV({ email: '', name: '' }); } }}>{busy === 'add' + p.id ? 'Adding…' : 'Add to the pod'}</button>
+            <button type="button" className="sch-btn ghost" onClick={() => setAdding(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : <p style={{ margin: '6px 0 0' }}><button type="button" className="sch-linkbtn" disabled={!!busy} onClick={() => setAdding(true)}>+ Add someone to the pod</button></p>)}
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /** @type {import('next').NextConfig} */
 
 // When the old WordPress site is moved to its own subdomain (e.g. https://archive.embodiedphilosophy.com),
@@ -9,6 +10,13 @@ const ARCHIVE = process.env.ARCHIVE_ORIGIN;
 // (https://ops.embodiedphilosophy.com), old /ops and /teach links, including sign-in links already in
 // people's inboxes, forward there.
 const OPS = process.env.OPS_ORIGIN?.replace(/\/$/, '');
+
+// Archived articles whose address also ends in a number (mostly "-2" reposts). They must not be caught by the
+// podcast-episode redirect below; they fall through to the archive instead.
+const ARTICLE_SLUGS = JSON.parse(readFileSync(new URL('./data/archive-article-slugs.json', import.meta.url), 'utf8'))
+  .flatMap(s => { const e = encodeURIComponent(s); return e === s ? [s] : [s, e, e.toLowerCase()]; });
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const NOT_ARTICLE = `(?!(?:${ARTICLE_SLUGS.map(escapeRe).join('|')})$)`;
 
 const nextConfig = {
   // The certificate PDF reads its fonts from disk (lib/ce/pdf.js)
@@ -49,7 +57,8 @@ const nextConfig = {
       r('/type/audio', '/podcast'),
       r('/type/audio/:path*', '/podcast'),
       // Old podcast episode posts end in the episode number, e.g. /what-karma-actually-means-with-philip-goldberg-184/
-      r('/:slug([a-z0-9%-]+-\\d{1,3})', '/podcast'),
+      // (archived articles that also end in a number are excluded, see ARTICLE_SLUGS)
+      r(`/:slug(${NOT_ARTICLE}[a-z0-9%-]+-\\d{1,3})`, '/podcast'),
       // Landing pages moved under /lp/
       r('/hamsa-sadhana', '/lp/hamsa-sadhana'),
       r('/tibetan-book-of-the-dead', '/lp/tibetan-book-of-the-dead'),

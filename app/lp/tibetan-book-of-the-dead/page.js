@@ -45,7 +45,7 @@ const INCLUDES = [
 const TIERS = [
   ['Supporter', '$147', 'Covers your place and helps fund a scholarship for someone who needs it.'],
   ['Community', '$79', 'A meaningful offering that honors the exchange and keeps these teachings open.', true],
-  ['Accessible', 'Any', 'Pay what you can, from $1. Your participation is the offering.'],
+  ['Accessible', 'Any', 'Pay what you can, from $5. Your participation is the offering.'],
 ];
 
 const FAQ = [

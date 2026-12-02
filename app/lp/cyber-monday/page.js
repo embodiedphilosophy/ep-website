@@ -10,7 +10,7 @@ import KitForm from '@/components/KitForm';
 import MobileBar from './MobileBar';
 import PwycModal from './PwycModal';
 import { readRequest, remaining } from './state';
-import { dates, campaign, pwyc, featuredCourses, libraryExcludeTopics, certificates, archive, pullQuote, testimonials, copy, faqs, endedLinks, suggestedFor } from './cyber-2026';
+import { dates, campaign, pwyc, featuredCourses, libraryExcludeTopics, certificates, archive, pullQuote, testimonials, copy, faqs, endedLinks, suggestedFor, minimumFor } from './cyber-2026';
 
 // Time-driven page: the state is worked out on the server from the clock (see state.js), so no wrong state flashes.
 export const dynamic = 'force-dynamic';
@@ -54,7 +54,7 @@ const squareThumb = url => {
 const modalCourse = (o, extra = {}) => ({
   id: o.id, title: o.title, topic: o.topics[0] || o.kind, checkout: o.checkout || '', thumb: squareThumb(o.cover),
   who: [o.teachers.map(t => t.name).join(', '), o.length].filter(Boolean).join(' · '),
-  suggested: suggestedFor(o.checkout), desc: modalDesc(o), includes: o.included.slice(0, 5), line: o.promise || firstSentence(o.description), ...extra,
+  suggested: suggestedFor(o.checkout), minimum: minimumFor(o.checkout), desc: modalDesc(o), includes: o.included.slice(0, 5), line: o.promise || firstSentence(o.description), ...extra,
 });
 const firstSentence = s => { const t = (String(s || '').match(/^.*?[.!?](\s|$)/) || [String(s || '')])[0].trim(); return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t; };
 
@@ -214,7 +214,7 @@ export default async function CyberMonday({ searchParams }) {
                         {who && <p className="who">{who}</p>}
                         {o && (o.promise || o.description) && <p className="line">{o.promise || firstSentence(o.description)}</p>}
                         <div className="buy">
-                          <span><strong>Pay what you can</strong> · from {money(min || 1)}</span>
+                          <span><strong>Pay what you can</strong> · from {money(course.minimum || min || 1)}</span>
                           <PwycModal course={course} pwyc={pwyc} state={state} />
                         </div>
                       </div>

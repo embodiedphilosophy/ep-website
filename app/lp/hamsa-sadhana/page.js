@@ -31,7 +31,7 @@ const TIERS = [
   ['Benefactor', '$297+', 'Covers your place and sponsors a scholarship for someone who needs it.'],
   ['Sustainer', '$149', 'Supports the teachings and keeps the container open to all.'],
   ['Community', '$79', 'A meaningful offering that honors the exchange.', true],
-  ['Accessible', 'Any', 'Pay what you can, from $1. Your presence and participation is the offering.'],
+  ['Accessible', 'Any', 'Pay what you can, from $5. Your presence and participation is the offering.'],
 ];
 
 const FAQ = [

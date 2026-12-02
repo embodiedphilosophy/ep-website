@@ -47,10 +47,16 @@ export const kitSuggested = {
   'introduction-to-sanskrit': 79, 'beyond-the-studio-model': 47, 'embodied-anatomy': 79,
   'breath-mechanics': 129, 'prop-and-body-shops': 129,
 };
-export const suggestedFor = checkout => {
-  const m = String(checkout || '').match(/\/products\/([^/?#]+)/);
-  return m ? kitSuggested[m[1]] || null : null;
+const kitSlug = checkout => (String(checkout || '').match(/\/products\/([^/?#]+)/) || [])[1];
+export const suggestedFor = checkout => kitSuggested[kitSlug(checkout)] || null;
+
+// Courses whose Kit pay-what-you-can minimum is above pwyc.minimum. Raised to $5 on Nov 28, 2026 for the
+// best-selling courses; keep this in step with Kit, which is what actually enforces the minimum at checkout.
+export const kitMinimum = {
+  'inner-saboteur': 5, 'shiva-sutras': 5, 'subtle-body-anatomy': 5, 'tibetan-book-of-the-dead': 5,
+  'dream-yoga': 5, 'hamsa-sadhana': 5, 'chakras-immersion': 5, 'samkhya-karika-yoga-sutras': 5,
 };
+export const minimumFor = checkout => kitMinimum[kitSlug(checkout)] || pwyc.minimum;
 
 // `courseId` must match the id/slug the existing Course Library data uses, so title, teacher, hours,
 // description, course art and the PWYC Kit product URL are read from there — not retyped here.
@@ -169,7 +175,7 @@ export const copy = {
     eyebrow: 'The Open Library',
     headline: ['Every course, ', 'pay what you can.'],
     body: 'Choose an amount that fits your life. Every course is yours for good, with recordings, readings and practices in your Circle dashboard.',
-    pwycNote: "Choose any amount from $1. Each course shows one suggested amount if you'd like a guide. It's the same course whatever you choose, and it's yours for good.",
+    pwycNote: "Choose any amount from $1 ($5 for our most popular courses). Each course shows one suggested amount if you'd like a guide. It's the same course whatever you choose, and it's yours for good.",
     guarantee: '100% satisfaction guarantee. Any course or certificate, refunded within 30 days, no questions asked.',
   },
   tier2: {
@@ -205,7 +211,7 @@ export const copy = {
 };
 
 export const faqs = [
-  { q: 'How does pay what you can work?', a: "Choose any amount from $1, or go with the suggested amount if you'd like a guide. It's the same course whatever you choose." },
+  { q: 'How does pay what you can work?', a: "Choose any amount from $1 ($5 for our most popular courses, as shown on each one), or go with the suggested amount if you'd like a guide. It's the same course whatever you choose." },
   { q: 'Do I keep access after Cyber Week?', a: 'Yes. Every course you buy this week is yours for good, with its recordings, readings and practices.' },
   { q: 'Where do my courses live?', a: 'In Circle. After checkout you land on your dashboard there. Please use Circle in a web browser for now, not the app.' },
   { q: 'What is the difference between one certificate and Wisdom School Plus?', a: 'One certificate ($147) unlocks a single program. Wisdom School Plus ($297 for the first year) includes all four certificates, every Learning Pathway, CE certificates, The Attention Project 2027 and Meditation Mondays.' },

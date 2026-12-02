@@ -16,7 +16,7 @@ export default function PwycModal({ course, pwyc, state, variant }) {
   const amounts = pwyc.suggested.every(n => n > 0) ? pwyc.suggested : null;
   const [pick, setPick] = useState(1);
   const [custom, setCustom] = useState('');
-  const min = pwyc.minimum || 0;
+  const min = course.minimum || pwyc.minimum || 0;
   const customNum = parseFloat(custom);
   const customOk = custom === '' || (customNum > 0 && customNum >= min);
   const amount = custom !== '' ? (customOk ? customNum : null) : amounts ? amounts[pick] : null;

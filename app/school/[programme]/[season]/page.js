@@ -6,7 +6,7 @@ import { menteePostIds } from '@/lib/school/menteeposts';
 import { peopleIds } from '@/lib/school/people';
 import { PROGRAMMES, findSeason, isWired, nyDay } from '@/lib/school/config';
 import { hubItems, hubSettings, hubSeasons } from '@/lib/school/hubconfig';
-import { readingPlan, sessionDatesOf, READINGS_TAB } from '@/lib/school/readings';
+import { readingPlan, sessionDatesOf, opsTitlesOf, READINGS_TAB } from '@/lib/school/readings';
 import { buildItems } from '@/lib/school/tabs';
 import { buildSeasonPage, seasonTabKey, wantedSpaces } from '@/lib/school/season';
 import { seenOf } from '@/lib/school/seen';
@@ -73,7 +73,8 @@ export default async function Page({ params, searchParams }) {
     reflSpace && member.has(String(reflSpace)) ? spacePosts(me.email, reflSpace).catch(() => []) : [],
   ]);
   const byId = {}; ids.forEach((id, i) => { if (lists[i]) byId[id] = lists[i]; });
-  const readings = readingPlan(rows, season.slug, sessionDatesOf(buildItems(season, events, posts, now)));
+  const built = buildItems(season, events, posts, now);
+  const readings = readingPlan(rows, season.slug, sessionDatesOf(built), opsTitlesOf(built));
   const page = buildSeasonPage({ season, seasons, items, settings, member, spaceUrls, events, posts, spacePosts: byId, seen, readings, menteePosts, ids: people, reflectionPosts, memberId, weekends: (mentee.immersions || []).map(i => ({ day: i.sat, title: i.title })), today, now });
 
   const extra = podsEnabled() ? ['pods'] : [];

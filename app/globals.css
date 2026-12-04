@@ -1021,8 +1021,9 @@
   @media(max-width:600px){.faculty{grid-template-columns:1fr}}
 
   /* Teacher photos */
-  .fac-photo{width:88px;height:88px;border-radius:50%;object-fit:cover;display:block;margin-bottom:12px;background:var(--sand)}
-  .fac-photo.sm{width:64px;height:64px}
+  .fac-photo{width:160px;height:160px;border-radius:50%;object-fit:cover;display:block;margin-bottom:12px;background:var(--sand)}
+  .fac-photo.sm{width:120px;height:120px}
+  @media(max-width:600px){.fac-photo{width:140px;height:140px}.fac-photo.sm{width:108px;height:108px}}
   img.face{object-fit:cover;padding:0}
 
   /* Homepage spacing: keep the Wisdom School buttons side by side, and close the gap above The Weekly Scaffolding */

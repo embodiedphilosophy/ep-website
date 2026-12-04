@@ -31,6 +31,10 @@ const FACULTY_FALLBACK = {
 };
 const initials = name => (([f, ...r]) => f[0] + (r.length ? r[r.length - 1][0] : ''))(name.split(' '));
 
+// Seasons with their own landing page. A Seasons-tab "page_url" column, if added, takes precedence.
+const SEASON_PAGES = { 'Winter 2027': '/lp/many-faces-of-kali' };
+const seasonPage = s => s?.page_url || SEASON_PAGES[s?.key] || null;
+
 const statusLabel = s => s.status === 'live' ? `In session · week ${s.week} of ${s.total}` : s.status === 'done' ? 'Completed · recordings available' : null;
 
 const FAQ = [
@@ -72,7 +76,7 @@ export default async function SadhanaSchool() {
           <div className="season-art"><Collage img={featured.image || 'mirror'} ground={featured.ground || 'slate'} className="season-collage" /></div>
           <div>
             <span className="eyebrow">{featured.status === 'live' ? 'Now in session' : 'Next season'} · {featured.key}</span>
-            <h2 className="season-title">{featured.title}</h2>
+            <h2 className="season-title">{seasonPage(featured) ? <a href={seasonPage(featured)}>{featured.title}</a> : featured.title}</h2>
             {featured.texts && <p className="season-texts">{featured.texts}</p>}
             <p className="season-desc">{featured.description}</p>
             <ul className="season-facts">
@@ -88,6 +92,7 @@ export default async function SadhanaSchool() {
             )}
             <div className="btns" style={{ marginTop: 24 }}>
               <a className="btn btn-primary" href={enrollHref}>Enroll in {featured.key}{featured.price ? ` — ${featured.price}` : ''}</a>
+              {seasonPage(featured) && <a className="btn btn-ghost" href={seasonPage(featured)}>About this season</a>}
               <a className="btn btn-ghost" href={site.links.sadhanaYear}>Or the full year — {site.prices.sadhanaYear}</a>
             </div>
           </div>
@@ -100,18 +105,19 @@ export default async function SadhanaSchool() {
         <p className="season-grid-note">Enroll in any single season by choosing its card below, or <a href="#enroll">enroll for the full year</a> with the tuition options further down the page.</p>
         <div className="season-grid">
           {seasons.map(s => {
-            const href = s.status !== 'done' ? s.registration_url : null;
+            const page = seasonPage(s);
+            const href = page || (s.status !== 'done' ? s.registration_url : null);
             const Card = href ? 'a' : 'article';
             return (
               <Card key={s.key} href={href || undefined} className={`season-card ${s.status}${href ? ' is-link' : ''}`}
-                aria-label={href ? `Enroll in ${s.key}: ${s.title}` : undefined}>
+                aria-label={href ? `${page ? 'Learn about' : 'Enroll in'} ${s.key}: ${s.title}` : undefined}>
                 <div className="season-when">{s.key}</div>
                 {statusLabel(s) ? <span className={`season-badge ${s.status}`}>{statusLabel(s)}</span>
                   : s === next ? <span className="season-badge next">Enrolling now</span> : <span className="season-badge">Begins {longDate(s.start)}</span>}
                 <h3>{s.title}</h3>
                 <p className="season-texts">{s.texts}</p>
                 <p className="season-meta">{longDate(s.start)} – {longDate(s.end)}{s.meeting ? ` · ${s.meeting}` : ''}</p>
-                {href && <span className="season-cta">Enroll{s.price ? ` — ${s.price}` : ''} →</span>}
+                {href && <span className="season-cta">{page ? 'Learn more' : `Enroll${s.price ? ` — ${s.price}` : ''}`} →</span>}
               </Card>
             );
           })}

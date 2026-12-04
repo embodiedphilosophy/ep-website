@@ -91,10 +91,10 @@ export default async function SadhanaSchool() {
               </div>
             )}
             <div className="btns" style={{ marginTop: 24 }}>
-              <a className="btn btn-primary" href={enrollHref}>Enroll in {featured.key}{featured.price ? ` — ${featured.price}` : ''}</a>
-              {seasonPage(featured) && <a className="btn btn-ghost" href={seasonPage(featured)}>About this season</a>}
-              <a className="btn btn-ghost" href={site.links.sadhanaYear}>Or the full year — {site.prices.sadhanaYear}</a>
+              {seasonPage(featured) && <a className="btn btn-primary" href={seasonPage(featured)}>Learn More</a>}
+              <a className={`btn ${seasonPage(featured) ? 'btn-ghost' : 'btn-primary'}`} href={enrollHref}>Register Now{featured.price ? ` — ${featured.price}` : ''}</a>
             </div>
+            <p style={{ marginTop: 14, fontSize: 14, color: 'var(--ink-soft)' }}>Or <a href={site.links.sadhanaYear}>join for the full year — {site.prices.sadhanaYear}</a></p>
           </div>
         </div></section>
       )}

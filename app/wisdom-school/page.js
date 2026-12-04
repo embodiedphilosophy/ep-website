@@ -1,8 +1,8 @@
 import PageHero from '@/components/PageHero';
 import { WisdomPlans } from '@/components/PricingCards';
 import AnnualThemes from '@/components/AnnualThemes';
-import { getThemes } from '@/lib/themes';
-import { getEvents } from '@/lib/events';
+import { getThemes, withLectures } from '@/lib/themes';
+import { getEvents, loadRows } from '@/lib/events';
 import { getSeasons } from '@/lib/seasons';
 import { getSite, getPathways, getTeachers } from '@/lib/content';
 import { longDate } from '@/lib/dates';
@@ -20,7 +20,8 @@ const isLecture = e => e.track === 'WSML' || (!isMM(e) && !isWorkshop(e));
 const isWorkshop = e => e.track === 'WSQ' || /workshop|seminar|book club|quarterly/i.test(e.title);
 const withNames = t => String(t || '').split(',').map(s => s.trim()).filter(n => n && !/^\[/.test(n)).join(' & ');
 
-function Rhythm({ title, cadence, items, empty, cta }) {
+// detail: also show each session's subtitle (Public Note) and description (Summary), as set in Ops
+function Rhythm({ title, cadence, items, empty, cta, detail = false }) {
   return (
     <div className="rhythm">
       <div className="rhythm-head"><h3>{title}</h3><span>{cadence}</span></div>
@@ -30,7 +31,9 @@ function Rhythm({ title, cadence, items, empty, cta }) {
             <li key={e.id || e.date + e.title}>
               <div className="d">{longDate(e.date)}{e.time ? ` · ${e.time}` : ''}</div>
               <div className="t">{e.title}</div>
+              {detail && e.public_note && <div className="s">{e.public_note}</div>}
               {withNames(e.teachers) && <div className="w">With {withNames(e.teachers)}</div>}
+              {detail && e.summary && <p className="sum">{e.summary}</p>}
             </li>
           ))}
         </ul>
@@ -43,9 +46,9 @@ function Rhythm({ title, cadence, items, empty, cta }) {
 export default async function WisdomSchool() {
   const site = await getSite();
   const events = (await getEvents()).filter(e => e.program === 'wisdom');
-  const [pathways, teachers, ss, th] = await Promise.all([getPathways(), getTeachers(), getSeasons('sadhana'), getThemes()]);
+  const [pathways, teachers, ss, th] = await Promise.all([getPathways(), getTeachers(), getSeasons('sadhana'), getThemes().then(async t => withLectures(t, (await loadRows().catch(() => [])).filter(e => e.program === 'wisdom')))]);
   const mm = events.filter(isMM).slice(0, 4);
-  const lectures = events.filter(e => isLecture(e) && !isWorkshop(e)).slice(0, 2);
+  const lectures = events.filter(e => isLecture(e) && !isWorkshop(e)).slice(0, 3);
   const workshops = events.filter(isWorkshop).slice(0, 2);
   const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core');
   const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest');
@@ -68,7 +71,7 @@ export default async function WisdomSchool() {
         <div className="rhythm-grid">
           <Rhythm title="Meditation Mondays" cadence="Every week" items={mm} empty="New sessions are posted soon."
             cta={<a className="go" href="/meditation-pass">Drop in or get the Meditation Pass <span className="arw">→</span></a>} />
-          <Rhythm title="Monthly lecture" cadence="Once a month" items={lectures} empty="The next lecture will be announced soon." />
+          <Rhythm title="Monthly lecture" cadence="Once a month" items={lectures} detail empty="The next lecture will be announced soon." />
           <Rhythm title="Workshops & book club" cadence="Each season" items={workshops} empty="The next workshop will be announced soon." />
         </div>
       </div></section>

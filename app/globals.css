@@ -843,6 +843,8 @@
   .rhythm .d{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft)}
   .rhythm .t{font-family:var(--font-serif),serif;font-size:19px;font-weight:600}
   .rhythm .w{font-size:13.5px;color:var(--ink-soft)}
+  .rhythm .s{font-style:italic;font-size:15px;color:var(--ink);margin-top:2px}
+  .rhythm .sum{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
   .rhythm .go{margin-top:auto;font-weight:600;font-size:14.5px}
   .pathways{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
   .pathway{background:var(--ivory);border:1px solid var(--line);padding:26px 24px;display:flex;flex-direction:column;gap:8px}

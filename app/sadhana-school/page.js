@@ -3,7 +3,7 @@ import Collage from '@/components/Collage';
 import Events from '@/components/Events';
 import { getEvents } from '@/lib/events';
 import { getSeasons } from '@/lib/seasons';
-import { getSite, getTestimonials } from '@/lib/content';
+import { getSite, getTestimonials, getTeachers, photoKey } from '@/lib/content';
 import { longDate, month, day } from '@/lib/dates';
 import RetreatGallery from '@/components/RetreatGallery';
 import retreat from '@/data/retreat-taos-2026.json';
@@ -16,6 +16,20 @@ export const metadata = {
 
 // Sahṛdaya Upāya applications close Fri Oct 16, 2026 (end of day ET); the deadline line hides itself after that.
 const SU_DEADLINE = new Date('2026-10-17T04:00:00Z');
+
+// The faculty section. Bios and headshots come from the Teachers tab (matched by name); the short bios
+// below only show for anyone not yet on that tab, so adding a row there replaces them.
+const LEAD = 'Jacob Kyle';
+const GUESTS = ['Nataraj Chaitanya', 'Tova Olsson', 'Bihani Sarkar', 'Tias Little', 'Mary Reilly Nichols'];
+const FACULTY_FALLBACK = {
+  'Jacob Kyle': { role: 'Founding Director', bio: 'Doctoral candidate at the University of Oxford researching Utpaladeva and Abhinavagupta, and a scholar-practitioner in the lineage of Paul Muller-Ortega.' },
+  'Nataraj Chaitanya': { role: 'Meditation teacher', bio: 'Has led retreats, kīrtans and teacher trainings for more than twenty years.' },
+  'Tova Olsson': { role: 'Scholar-practitioner', bio: 'Scholar-practitioner of the Goddess traditions.' },
+  'Bihani Sarkar': { role: 'Sanskritist', bio: 'Scholar of Sanskrit literature and Śākta religion, and author of Heroic Shāktism: The Cult of Durgā in Ancient Indian Kingship.' },
+  'Tias Little': { role: 'Yoga and meditation teacher', bio: 'Founder of Prajna Yoga in Santa Fe and author of Yoga of the Subtle Body, weaving āsana, meditation and the philosophy of the yoga and Buddhist traditions.' },
+  'Mary Reilly Nichols': { role: 'Senior yoga and meditation teacher', bio: 'Yoga teacher and contemplative guide with decades of experience in the Bhagavad Gītā and meditation.' },
+};
+const initials = name => (([f, ...r]) => f[0] + (r.length ? r[r.length - 1][0] : ''))(name.split(' '));
 
 const statusLabel = s => s.status === 'live' ? `In session · week ${s.week} of ${s.total}` : s.status === 'done' ? 'Completed · recordings available' : null;
 
@@ -33,6 +47,10 @@ export default async function SadhanaSchool() {
   const { seasons, current, next, featured } = await getSeasons('sadhana');
   const events = (await getEvents()).filter(e => e.program === 'sadhana');
   const quotes = (await getTestimonials('sadhana')).slice(0, 3);
+  const onTab = Object.fromEntries((await getTeachers().catch(() => [])).map(t => [photoKey(t.name), t]));
+  const person = name => ({ name, ...FACULTY_FALLBACK[name], ...onTab[photoKey(name)] });
+  const lead = person(LEAD);
+  const guests = GUESTS.map(person);
   const year = featured?.school_year || '';
   const enrollHref = featured?.registration_url || site.links.sadhanaSemester;
   const suOpen = Date.now() < SU_DEADLINE.getTime();
@@ -114,6 +132,31 @@ export default async function SadhanaSchool() {
             <li><b>The Inner Travelogue</b>: reflection prompts for each week, to turn experience into understanding.</li>
             <li><b>The Sādhaka’s Sourcebook</b>: the companion volume of texts, translations and practices for the year.</li>
           </ul>
+        </div>
+      </div></section>
+
+      <section className="sec path" id="faculty"><div className="wrap">
+        <div className="sec-head"><span className="eyebrow">Faculty</span><h2>Who you’ll study with</h2>
+          <p>The year is led by Jacob Kyle, with guest teachers who bring their own depth of scholarship and practice to the seasons and weekend workshops.</p></div>
+        <article className="ss-lead">
+          {lead.photo_url ? <img className="ss-lead-photo" src={lead.photo_url} alt={lead.name} width="140" height="140" /> : <div className="mono-avatar ss-lead-photo" aria-hidden="true">{initials(lead.name)}</div>}
+          <div>
+            <span className="eyebrow">Lead teacher</span>
+            <h3>{lead.name}</h3>
+            {lead.role && <div className="role">{lead.role}</div>}
+            <p>{lead.bio}</p>
+          </div>
+        </article>
+        <div className="teacher-grid ss-guests">
+          {guests.map(t => (
+            <article className="teacher" key={t.name}>
+              {t.photo_url ? <img className="teacher-photo" src={t.photo_url} alt={t.name} width="64" height="64" /> : <div className="mono-avatar" aria-hidden="true">{initials(t.name)}</div>}
+              <span className="ss-guest-label">Guest teacher</span>
+              <h3>{t.name}</h3>
+              {t.role && <div className="role">{t.role}</div>}
+              <p>{t.bio}</p>
+            </article>
+          ))}
         </div>
       </div></section>
 

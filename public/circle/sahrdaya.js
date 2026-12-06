@@ -1019,7 +1019,8 @@
     var lbl = KINDLBL[k];
     if (l.state === 'locked') {
       var suffix = k === 'prepare' ? ' · opens ' + dm(l.opensOn) : im.current ? (k === 'practicum' ? ' · ' + dmy(im.sun) : ' · after the weekend') : '';
-      return '<span class="esu-pill lock" aria-disabled="true">' + LOCKI + esc(lbl + suffix) + '</span>';
+      if (!l.url) return '<span class="esu-pill lock" aria-disabled="true">' + LOCKI + esc(lbl + suffix) + '</span>';
+      return '<a class="esu-pill lock" href="' + esc(l.url) + '" target="_top">' + LOCKI + esc(lbl + suffix) + '</a>';
     }
     return '<a class="esu-pill ' + l.state + '" href="' + esc(l.url) + '" target="_top">' + (l.state === 'done' ? '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 6.4l2.5 2.5 4.7-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + esc(lbl) + '</a>';
   }

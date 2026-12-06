@@ -18,17 +18,19 @@ assert.deepEqual(v.requirements.map(r => [r.name, r.note]), [['Observation hours
 assert.deepEqual(v.immersions.map(i => i.n), [1, 2], 'in date order'); assert.equal(v.immersions[0].current, true); assert.equal(v.immersions[1].current, false);
 const a = v.immersions[0].lessons, b = v.immersions[1].lessons;
 assert.deepEqual([a.prepare.state, a.practicum.state, a.integrate.state], ['done', 'locked', 'locked'], '1 Nov: Prepare done; Practicum opens on the Sunday; Integrate after');
-assert.equal(a.practicum.url, '', 'a locked lesson has no link'); assert.deepEqual([a.prepare.opensOn, a.practicum.opensOn, a.integrate.opensOn], ['2026-10-31', '2026-11-15', '2026-11-16']);
+assert.equal(a.practicum.url, `${BASE}/sections/2/lessons/21`, 'a lesson not open yet still links to its page'); assert.deepEqual([a.prepare.opensOn, a.practicum.opensOn, a.integrate.opensOn], ['2026-10-31', '2026-11-15', '2026-11-16']);
 assert.deepEqual([b.prepare.state, b.prepare.opensOn], ['locked', '2026-11-21']);
 // the week of the weekend, then after it
 v = W.workbookView(sections, BASE, '2026-11-14', imms); assert.deepEqual(Object.values(v.immersions[0].lessons).map(l => l.state), ['done', 'locked', 'locked']);
 v = W.workbookView(sections, BASE, '2026-11-15', imms); assert.equal(v.immersions[0].lessons.practicum.state, 'open');
-v = W.workbookView(sections, BASE, '2026-11-17', imms); assert.deepEqual(Object.values(v.immersions[0].lessons).map(l => l.state), ['done', 'due', 'open'], 'after the weekend: Practicum is due, Integrate is open'); assert.equal(v.immersions[0].current, true, 'Integrate still waiting: this one stays lit');
+v = W.workbookView(sections, BASE, '2026-11-17', imms); assert.deepEqual(Object.values(v.immersions[0].lessons).map(l => l.state), ['done', 'due', 'open'], 'after the weekend: Practicum is due, Integrate is open'); assert.deepEqual(v.immersions.map(i => i.current), [false, true], 'the day after the weekend, the next immersion lights up');
 v = W.workbookView(sections, BASE, '2026-12-01', imms); assert.equal(v.immersions[0].lessons.integrate.state, 'open'); assert.equal(v.immersions[1].lessons.prepare.state, 'open', 'two weeks before the Saturday');
 v = W.workbookView(sections, BASE, '2026-12-30', imms); assert.equal(v.immersions[0].lessons.integrate.state, 'due', 'three weeks after, still not done');
 // Circle's own lock wins
 const lockedSections = JSON.parse(JSON.stringify(sections)); lockedSections[1].lessons[1].locked = true;
-v = W.workbookView(lockedSections, BASE, '2026-11-15', imms); assert.equal(v.immersions[0].lessons.practicum.state, 'locked'); assert.equal(v.immersions[0].lessons.practicum.url, '');
+v = W.workbookView(lockedSections, BASE, '2026-11-15', imms); assert.equal(v.immersions[0].lessons.practicum.state, 'locked'); assert.ok(v.immersions[0].lessons.practicum.url, 'still linked');
+v = W.workbookView(sections, BASE, '2026-12-06', imms); assert.deepEqual(v.immersions.map(i => i.current), [false, true], 'Sunday of Immersion 2: it stays lit through the weekend');
+v = W.workbookView(sections, BASE, '2026-12-07', imms); assert.deepEqual(v.immersions.map(i => i.current), [false, false], 'after the last immersion, nothing lit');
 // nothing from Circle: an empty page that still has the immersions
 v = W.workbookView([], BASE, '2026-11-01', imms); assert.deepEqual([v.total, v.done, v.start.length, v.immersions.length], [0, 0, 0, 2]);
 console.log('workbook: ok');

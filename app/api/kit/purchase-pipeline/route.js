@@ -20,6 +20,9 @@ export async function GET(req) {
     if (url.searchParams.get('status') === '1') return NextResponse.json({ live: isLive(), runs: await summary() });
     const dry = url.searchParams.get('dry') === '1' || !isLive();
     const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 500));
-    return NextResponse.json(await catchUp({ dry, limit, since: url.searchParams.get('since') || undefined }));
+    const r = await catchUp({ dry, limit, since: url.searchParams.get('since') || undefined });
+    // One line in the Vercel logs per run, so the dry run can be checked there before switching it on
+    console.log('Purchase pipeline run', JSON.stringify({ dry: r.dry, found: r.found, todo: r.todo, handled: r.handled, failed: r.failed, left: r.left, sample: (r.results || []).slice(0, 5) }));
+    return NextResponse.json(r);
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
 }

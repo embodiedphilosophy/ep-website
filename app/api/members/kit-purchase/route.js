@@ -1,17 +1,19 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { authorized } from '@/lib/membersync';
 import { kitCredits } from '@/lib/member/credits';
 import { setFields, kitConfigured } from '@/lib/kit';
 import { recordPurchases } from '@/lib/retreat/bookings';
 import { refreshSite } from '@/lib/ops/refresh';
+import { handlePurchase, purchasesFromWebhook } from '@/lib/purchases/pipeline';
 
 // Kit purchase → seasonal sādhana credit. For pay-what-you-can sādhanas sold through Kit (Navarātri and the rest):
 // what someone paid goes into the offer's Kit custom field (lib/member/credits.js), which the Circle Today strip
 // turns into a Fall-season / full-year credit for 14 days afterwards.
 // Kit webhook (event purchase.purchase_create) → https://<site>/api/members/kit-purchase?key=MEMBERS_WEBHOOK_SECRET (or KIT_WEBHOOK_SECRET)
 // Retreat deposits and balances (lib/retreat/bookings.js) are recorded on the Retreat Bookings tab first.
-// Purchases of anything else are ignored. Refunds in Kit: clear the field by hand on that subscriber.
+// The purchase pipeline (lib/purchases/pipeline.js) runs for every purchase. Other purchases are ignored here. Refunds in Kit: clear the field by hand on that subscriber.
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function POST(req) {
   // Either key: MEMBERS_WEBHOOK_SECRET, or KIT_WEBHOOK_SECRET (the key Kit's other webhook to this site already carries)
@@ -19,6 +21,14 @@ export async function POST(req) {
   const kitKey = process.env.KIT_WEBHOOK_SECRET;
   if (!authorized(req) && !(kitKey && key === kitKey)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const b = await req.json().catch(() => ({}));
+  // PWYC follow-up, Circle course, Meta Purchase event (lib/purchases/pipeline.js), after the reply so Kit isn't
+  // kept waiting. If this misses, the 10-minute catch-up cron picks the purchase up.
+  after(async () => {
+    for (const p of purchasesFromWebhook(b)) {
+      try { console.log('Purchase pipeline', JSON.stringify(await handlePurchase(p))); }
+      catch (e) { console.error('Purchase pipeline failed', p?.id, e.message); }
+    }
+  });
   let retreat = [];
   try {
     retreat = await recordPurchases(b);

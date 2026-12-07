@@ -15,14 +15,14 @@ export const dates = {
 export const campaign = {
   slug: 'cyber-monday',
   path: '/lp/cyber-monday',
-  title: 'The Open Library — Cyber Week at Embodied Philosophy',
+  title: 'Every course, still open — Embodied Philosophy',
   description:
-    'For one week, every Embodied Philosophy course opens on a pay-what-you-can basis. Certificates and past Sādhana School seasons at Cyber prices.',
+    'Cyber Week has closed, but every Embodied Philosophy course is still open, on demand and yours for good.',
   utmCampaign: 'cyber-2026',
   regularCoursePrice: 97,
   // Early sharing: while set, everyone who opens the page sees this state, whatever the date, and search engines are told
   // not to list it. Set to null before launch so the page follows the dates above.
-  forceState: 'live',
+  forceState: null,
 };
 
 // ---------- Tier 1 — The Open Library ----------
@@ -149,6 +149,28 @@ export const testimonials = [
   { text: 'Thank you, Jacob, for your huge work and for bringing the teachings of yoga alive for me.', name: 'Jonah', role: 'Sādhana School student, Malawi' },
   { text: 'I can be in a relationship with this life and its source in a profound intimate way.', name: 'Turiya', role: 'Wisdom School member' },
 ];
+
+// ---------- After the sale ----------
+// Once Cyber Week has closed (the 'evergreen' state) the page stays up as a door into the Course Library.
+// Only the courses listed here stay pay what you can; every other course shows its regular price (price_label) and
+// checkout from the Course Library sheet.
+export const stillPwyc = ['siva-sutras-opening-to-absolute-consciousness', 'the-inner-saboteur-a-tantric-approach-to-shadow-work'];
+export const closed = {
+  eyebrow: 'Cyber Week has closed',
+  headline: ['Cyber Week has closed. ', 'Every course is still open.'],
+  body: 'Thank you to everyone who studied with us this week. The sale prices have ended, but every course in the library is still here, on demand and yours for good. Two of them, the Śiva Sūtras and The Inner Saboteur, stay pay what you can.',
+  primary: 'Browse the courses',
+  tier1: {
+    eyebrow: 'The Course Library',
+    headline: ['Every course, ', 'still open.'],
+    body: 'Each course is yours for good, with its recordings, readings and practices in your Circle dashboard.',
+    boxTitle: 'Still pay what you can',
+    boxNote: 'The Śiva Sūtras and The Inner Saboteur stay pay what you can, from $5. Every other course is at its regular price.',
+  },
+  allSummary: n => `${n} more on-demand courses`,
+  howPay: 'The regular price, or what you can for the Śiva Sūtras and The Inner Saboteur.',
+  pwycFaq: 'Two courses stay pay what you can: the Śiva Sūtras and The Inner Saboteur. Choose any amount from $5, or go with the suggested amount. Every other course is at its regular price.',
+};
 
 // ---------- Copy deck ----------
 export const copy = {

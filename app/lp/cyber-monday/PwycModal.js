@@ -54,10 +54,10 @@ export default function PwycModal({ course, pwyc, state, variant }) {
       {variant === 'row' ? (
         <button ref={trigger} type="button" className="cm-rowbtn" onClick={() => setOpen(true)} aria-haspopup="dialog">
           <span><b>{course.title}</b>{course.line && <em className="cm-rowline">{course.line}</em>}<small>{[course.topic, course.who].filter(Boolean).join(' · ')}</small></span>
-          <i>PWYC →</i>
+          <i>{course.price ? `${course.price} →` : 'PWYC →'}</i>
         </button>
       ) : (
-        <button ref={trigger} type="button" className="cm-btn cm-btn-sm" onClick={() => setOpen(true)} aria-haspopup="dialog">Pay what you can</button>
+        <button ref={trigger} type="button" className="cm-btn cm-btn-sm" onClick={() => setOpen(true)} aria-haspopup="dialog">{course.price ? 'See the course' : 'Pay what you can'}</button>
       )}
       {open && (
         <div className="cm-scrim" onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
@@ -80,8 +80,10 @@ export default function PwycModal({ course, pwyc, state, variant }) {
                   {course.includes.map((x, i) => <li key={i}>{x}</li>)}
                 </ul>
               )}
-              <div className="cm-row"><strong>{amounts ? 'Choose what you can give' : 'You choose the amount'}</strong>{course.suggested ? <span>Suggested ${course.suggested}</span> : null}</div>
-              {amounts ? (
+              {course.price ? (
+                <div className="cm-row"><strong>{course.price}</strong><span>Yours for good</span></div>
+              ) : <div className="cm-row"><strong>{amounts ? 'Choose what you can give' : 'You choose the amount'}</strong>{course.suggested ? <span>Suggested ${course.suggested}</span> : null}</div>}
+              {course.price ? null : amounts ? (
                 <>
                   <div className="cm-amounts">
                     {amounts.map((n, i) => (
@@ -99,7 +101,7 @@ export default function PwycModal({ course, pwyc, state, variant }) {
                 <p className="cm-note">On the next page you'll find the full course description, and you enter what is right for you at checkout. Same course, whatever you choose.</p>
               )}
               <CtaLink href={href} className="cm-btn" tier="open-library" item={course.id} state={state} soon="Checkout opening soon">
-                Learn more or checkout{withAmount ? ` · $${amount}` : ''}
+                {course.price ? 'Enrol' : 'Learn more or checkout'}{withAmount && !course.price ? ` · $${amount}` : ''}
               </CtaLink>
               <p className="cm-fine">Secure checkout · 30-day refund guarantee</p>
             </div>

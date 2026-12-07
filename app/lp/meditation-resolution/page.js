@@ -4,7 +4,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Meditation Resolution 2027: A New Year Symposium — Pay What You Can — Embodied Philosophy',
-  description: 'Begin 2027 in practice. Five days, January 1–5: five guided meditations on dhāraṇā, dhyāna and samādhi, and five lectures on the world’s traditions of meditation. Pay what you can, including nothing.',
+  description: 'Begin 2027 with meditation and contemplative study. Over five days, from January 1st to 5th: five guided meditations on the three “inner limbs of yoga” (dhāraṇā, dhyāna and samādhi), and five lectures on the world’s wisdom traditions. Pay what you can.',
 };
 
 // Session times (US Eastern). Meditations are at 9am every day; lectures at 2pm, except Saturday Jan 2,
@@ -82,7 +82,7 @@ const TIERS = [
   ['Scholarship seat', '$108', 'Covers your place and helps fund a scholarship seat in Sādhana School.'],
   ['Sharing', '$54', 'Covers your place and helps cover someone else’s.'],
   ['Your place', '$27', 'Covers your own place and pays the teachers for their time.', true],
-  ['Whatever you can', 'Any', 'Including nothing. If you can’t give this year, please come anyway.'],
+  ['Whatever you can', 'Any', 'Anything over $5 gets you enrolled.'],
 ];
 
 const NEXT = [
@@ -95,7 +95,7 @@ const FAQ = [
   ['Do I need experience with meditation?', 'None. The meditations are guided from the beginning and build on one another, and every Sanskrit term in the lectures is translated and explained. Long-time practitioners will find plenty to go deeper with.'],
   ['Do I have to come to both sessions each day?', 'No. Come to whichever you can. Many people sit the meditation live and watch the lecture later. Every session is recorded, and the replays stay in your dashboard.'],
   ['When are the sessions?', `Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. Each day’s meditation is at ${MED_TIME} and the lecture at ${LECTURE_TIME}, except on Saturday, January 2, when the lecture is at ${lectureTime('2')}. How to join comes in your confirmation email.`],
-  ['How does “pay what you can” work?', 'You choose your amount when you register, and it can be nothing. The suggestions are a guide: $27 covers your own place, and anything above that helps someone else take part. Everyone receives all ten sessions.'],
+  ['How does “pay what you can” work?', 'You choose your amount when you register, and it can be as little as $5. The suggestions are a guide: $27 covers your own place, and anything above that helps someone else take part. Everyone receives all ten sessions.'],
   ['Why a symposium?', 'The Greek symposion meant “drinking together.” Ours is a gathering to sit and think together: a practice each morning of the new year, and a conversation across the traditions that have mapped the same inner territory.'],
   ['What if it isn’t right for me?', 'If you gave a contribution and want it back, write to hello@embodiedphilosophy.com within 30 days and we’ll refund it within 5 business days.'],
 ];
@@ -131,7 +131,7 @@ export default async function MeditationResolution() {
           <span className="mr-label">Pay what you can</span>
           <h1>Meditation Resolution 2027</h1>
           <p className="mr-sub">A New Year Symposium on Saṃyama</p>
-          <p className="mr-lede">Five guided meditations on the three inner limbs of yoga, <i>dhāraṇā</i>, <i>dhyāna</i> and <i>samādhi</i>. Five lectures on how the world’s traditions have practised them. One point to return to, all year.</p>
+          <p className="mr-lede">Five guided meditations on the three inner limbs of yoga, <i>dhāraṇā</i>, <i>dhyāna</i> and <i>samādhi</i>. Five lectures on how the world’s traditions have practiced meditation, and their similarities and differences.</p>
           <ul className="mr-facts"><li>January 1–5, 2027</li><li>5 meditations · 5 lectures</li><li>Live on Zoom, with replays</li></ul>
           <div className="mr-btns">
             <a className="mr-btn mr-btn-gold" href={checkout}>Save your place</a>
@@ -146,7 +146,7 @@ export default async function MeditationResolution() {
         <div>
           <h2 className="mr-big">Begin the new year with attention.</h2>
           <p>Each January, Embodied Philosophy opens the year with Meditation Resolution. We’ve sat with the five elements, the five kleśas and the five kośas. This year we go to the heart of meditation itself.</p>
-          <p>Most resolutions fail for the same reason most meditation sessions feel like failures: the mind wanders. The yoga tradition doesn’t treat that as a problem to fix before practice begins. Wandering, and returning, <i>is</i> the practice. The third chapter of the <i>Yoga Sūtra</i> describes where the returning leads, and the symposium asks how other traditions have mapped the same road.</p>
+          <p>Most New Year’s resolutions fail for the same reason most meditation sessions feel like failures: the mind wanders, the body can’t settle, we feel too busy, etc. The yoga tradition doesn’t treat these as problems to be fixed before we sit down to meditate. Wandering, and returning simply <i>is</i> a part of the practice. The third chapter of the <i>Yoga Sūtra</i> describes where the returning leads to, and our symposium asks how other traditions have explored a similar terrain of consciousness.</p>
         </div>
       </div></section>
 
@@ -191,7 +191,7 @@ export default async function MeditationResolution() {
         <div>
           <h2 className="mr-big mr-ink">Three limbs. One practice.</h2>
           <p><i>Dhāraṇā</i> comes from <i>√dhṛ</i>, to hold. <i>Dhyāna</i> from <i>√dhyai</i>, to contemplate. <i>Samādhi</i> is a “placing together,” and <i>saṃyama</i> a “holding together.” Concentration that deepens becomes meditation; meditation that deepens becomes absorption.</p>
-          <p>Patañjali calls these the <i>inner</i> limbs, then says that even they are outer compared with seedless (<i>nirbīja</i>) samādhi (<i>Yoga Sūtra</i> 3.8). In Kashmir, Kṣemarāja rewrote each limb as a mode of recognition: samādhi is not something you build but something you recognize. <a href="https://read.tarkajournal.com/p/patanjalis-eight-limbs-are-only-one">Read more in Tarka →</a></p>
+          <p>Patañjali calls these the <i>inner</i> limbs, then says that even they are outer compared with seedless (<i>nirbīja</i>) samādhi (<i>Yoga Sūtra</i> 3.8). In Kashmir, Kṣemarāja rewrote each limb as a mode of recognition: samādhi is not something you build but something you recognize.</p>
         </div>
       </div></section>
 
@@ -274,8 +274,8 @@ export default async function MeditationResolution() {
       <section className="mr-sec mr-black mr-close"><div className="wrap">
         <Rings />
         <p className="mr-skt">trayam ekatra saṃyamaḥ</p>
-        <h2>Three limbs. One point. A whole year.</h2>
-        <a className="mr-btn mr-btn-gold" href={checkout}>Save your place</a>
+        <h2>Three limbs. One terrain. Start 2027 with intention and meditation.</h2>
+        <a className="mr-btn mr-btn-gold" href={checkout}>Save your spot</a>
       </div></section>
     </div>
   );

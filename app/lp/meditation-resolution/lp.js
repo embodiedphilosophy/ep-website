@@ -1,10 +1,10 @@
 // What the landing-page feed (/api/landing-pages) and the sitemap say about this page.
 // checkoutKey: the Site Links & Prices row (key medres_checkout) that overrides `checkout`. Dates are New York days.
-// The Kit product below still has to be created (pay what you want, minimum $0); until the sheet row exists,
+// The Kit product below still has to be created (pay what you want, minimum $5); until the sheet row exists,
 // the buttons use this fallback.
 const lp = {
   title: 'Meditation Resolution 2027: A New Year Symposium',
-  teacher: 'Nataraj Chaitanya, Tova Olsson, Floss Harry, Oneika Mays, Dr. Abha Rajbhandari',
+  teacher: 'Reggie Hubbard, Mary Reilly Nichols, Dr. Abha Rajbhandari, James Bae, Floss Harry, Tova Olsson',
   startsAt: '2027-01-01',
   endsAt: '2027-01-05',
   checkoutKey: 'medresCheckout',

@@ -18,7 +18,7 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   log.push(`${req.method} ${u.pathname}${req.method === 'GET' ? '' : ' ' + body}`);
   const json = (o, s = 200) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-  if (u.pathname === '/kit/purchases') return json({ purchases, pagination: { has_next_page: false } });
+  if (u.pathname === '/kit3/purchases') { assert.equal(u.searchParams.get('api_secret'), 'test'); const pg = Number(u.searchParams.get('page')); const asc = [...purchases].reverse(); return json({ page: pg, total_pages: 2, purchases: pg === 1 ? asc.slice(0, 2) : asc.slice(2) }); }
   if (u.pathname === '/kit/tags') return json({ tags: [{ id: 9, name: 'Member: Wisdom School' }], pagination: {} });
   if (u.pathname === '/kit/subscribers' && req.method === 'GET') return json({ subscribers: u.searchParams.get('email_address') === 'member@example.com' ? [{ id: 77 }] : [] });
   if (u.pathname === '/kit/subscribers/77/tags') return json({ tags: [{ id: 9 }], pagination: {} });
@@ -31,7 +31,7 @@ const server = http.createServer(async (req, res) => {
   json({ error: 'unexpected' }, 500);
 });
 await new Promise(r => server.listen(4566, r));
-Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4566/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4566/circle', META_GRAPH_BASE: 'http://localhost:4566/meta', META_CAPI_TOKEN: 'test', PURCHASE_PIPELINE_SINCE: '2026-12-06T12:00:00Z' });
+Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4566/kit', KIT_V3_BASE: 'http://localhost:4566/kit3', KIT_API_SECRET: 'test', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4566/circle', META_GRAPH_BASE: 'http://localhost:4566/meta', META_CAPI_TOKEN: 'test', PURCHASE_PIPELINE_SINCE: '2026-12-06T12:00:00Z' });
 delete process.env.DATABASE_URL; delete process.env.GOOGLE_PRIVATE_KEY; delete process.env.PURCHASE_PIPELINE;
 
 const runs = await import('../../lib/purchases/runs.js');

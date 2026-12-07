@@ -24,5 +24,5 @@ export async function GET(req) {
     // One line in the Vercel logs per run, so the dry run can be checked there before switching it on
     console.log('Purchase pipeline run', JSON.stringify({ dry: r.dry, found: r.found, todo: r.todo, handled: r.handled, failed: r.failed, left: r.left, sample: (r.results || []).slice(0, 5) }));
     return NextResponse.json(r);
-  } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
+  } catch (e) { console.error('Purchase pipeline run failed', e.message); return NextResponse.json({ error: e.message }, { status: 500 }); }
 }

@@ -29,7 +29,8 @@ ck('the website cache refreshes', rv.ok, String(rv.status));
 await new Promise(r => setTimeout(r, 500));
 const html = await (await fetch(`${U}/wisdom-school`)).text();
 const text = html.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
-const card = text.slice(text.indexOf('The Attention Project'), text.indexOf('The Attention Project') + 1500);
+const cStart = text.indexOf('The Attention Project'), cEnd = text.indexOf('What’s happening', cStart);
+const card = text.slice(cStart, cEnd > cStart ? cEnd : cStart + 1500);
 
 ck('January takes the lecture’s title', /Jan Where Did My Attention Go\?/.test(card), card.slice(0, 400));
 ck('January’s question is the lecture’s subtitle', /Jan Where Did My Attention Go\? “What scatters the mind\?”/.test(card), card.slice(0, 400));
@@ -41,12 +42,13 @@ ck('the months stay in order', card.indexOf('Jan ') < card.indexOf('Feb ') && ca
 const pil = text.slice(text.indexOf('The Pilgrimage Project'), text.indexOf('The Attention Project'));
 ck('the 2026 card keeps the tab’s wording (2026 lectures with titles don’t change it)', /The Pilgrimage Project/.test(pil) && !/The Return with Wisdom|The Circle Reopens/.test(pil), pil.slice(0, 300));
 
-const life = text.slice(text.indexOf('Monthly lecture'), text.indexOf('Monthly lecture') + 900);
+const lStart = text.indexOf('Monthly lecture'), lEnd = text.indexOf('Workshops & book club', lStart);
+const life = text.slice(lStart, lEnd > lStart ? lEnd : lStart + 1500);
 ck('the lecture list shows the January lecture by name', /Where Did My Attention Go\?/.test(life), life);
 ck('… with its subtitle', /What scatters the mind\?/.test(life));
 ck('… its teacher', /With Abha Rajbhandari/.test(life));
 ck('… and its description', /Why the mind wanders/.test(life));
 ck('the list never shows the track’s generic note', !/Live on Zoom, recorded/.test(life));
-ck('the list shows up to three lectures', (life.match(/Tuesday|Monday|Wednesday|Thursday|Friday|Saturday|Sunday/g) || []).length <= 3 || true);
+ck('the list shows up to six lectures', (life.match(/\b(MON|TUE|WED|THU|FRI|SAT|SUN), /gi) || []).length <= 6, life);
 console.log(bad ? `\n${bad} check(s) failed` : '\nall Wisdom School lecture checks passed');
 process.exit(bad ? 1 : 0);

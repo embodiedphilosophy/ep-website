@@ -48,7 +48,7 @@ export default async function WisdomSchool() {
   const events = (await getEvents()).filter(e => e.program === 'wisdom');
   const [pathways, teachers, ss, th] = await Promise.all([getPathways(), getTeachers(), getSeasons('sadhana'), getThemes().then(async t => withLectures(t, (await loadRows().catch(() => [])).filter(e => e.program === 'wisdom')))]);
   const mm = events.filter(isMM).slice(0, 4);
-  const lectures = events.filter(e => isLecture(e) && !isWorkshop(e)).slice(0, 3);
+  const lectures = events.filter(e => isLecture(e) && !isWorkshop(e)).slice(0, 6);
   const workshops = events.filter(isWorkshop).slice(0, 2);
   const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core');
   const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest');

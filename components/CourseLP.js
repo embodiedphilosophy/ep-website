@@ -158,12 +158,16 @@ export default function CourseLP({ c, checkout }) {
   );
 }
 
-// Standard tiers: Supporter (2× suggested), Community (suggested), Accessible (from $1).
-export function tiersFor(suggested, supporter) {
+// Standard tiers: Supporter (2× suggested), Community (suggested), Accessible (from `min`, default $1).
+// `min` must match the minimum on the page's Kit product.
+export function tiersFor(suggested, supporter, min = 1) {
+  const accessible = min > 1
+    ? ['Accessible', `From $${min}`, `Pay what you can, anything from $${min}. Your participation is the offering.`]
+    : ['Accessible', 'Any', 'Pay what you can, from $1. Your participation is the offering.'];
   return [
     ['Supporter', `$${supporter}`, 'Covers your place and helps fund a scholarship for someone who needs it.'],
     ['Community', `$${suggested}`, 'A meaningful offering that honors the exchange and keeps these teachings open.', true],
-    ['Accessible', 'Any', 'Pay what you can, from $1. Your participation is the offering.'],
+    accessible,
   ];
 }
 

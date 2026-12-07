@@ -44,7 +44,7 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
   const signed = !!member;
 
   const included = o => signed && (OPENS[member] || []).includes(o.access);
-  const locked = o => o.access !== 'pwyc' && !included(o);
+  const locked = o => o.access !== 'pwyc' && o.access !== 'purchase' && !included(o);
   const upcoming = o => (o.next && o.next >= today ? o.next : '');
   const teacherNames = useMemo(() => [...new Set(items.flatMap(o => o.teachers.map(t => t.name)))].filter(n => !n.startsWith('[')).sort((a, b) => a.localeCompare(b)), [items]);
 

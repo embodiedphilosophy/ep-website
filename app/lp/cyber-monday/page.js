@@ -10,7 +10,7 @@ import KitForm from '@/components/KitForm';
 import MobileBar from './MobileBar';
 import PwycModal from './PwycModal';
 import { readRequest, remaining } from './state';
-import { dates, campaign, pwyc, featuredCourses, libraryExcludeTopics, certificates, archive, pullQuote, testimonials, copy, faqs, endedLinks, suggestedFor, minimumFor } from './cyber-2026';
+import { dates, campaign, pwyc, featuredCourses, libraryExcludeTopics, certificates, archive, pullQuote, testimonials, copy, faqs, endedLinks, suggestedFor, minimumFor, stillPwyc, closed } from './cyber-2026';
 
 // Time-driven page: the state is worked out on the server from the clock (see state.js), so no wrong state flashes.
 export const dynamic = 'force-dynamic';
@@ -54,7 +54,7 @@ const squareThumb = url => {
 const modalCourse = (o, extra = {}) => ({
   id: o.id, title: o.title, topic: o.topics[0] || o.kind, checkout: o.checkout || '', thumb: squareThumb(o.cover),
   who: [o.teachers.map(t => t.name).join(', '), o.length].filter(Boolean).join(' · '),
-  suggested: suggestedFor(o.checkout), minimum: minimumFor(o.checkout), desc: modalDesc(o), includes: o.included.slice(0, 5), line: o.promise || firstSentence(o.description), ...extra,
+  suggested: suggestedFor(o.checkout), minimum: minimumFor(o.checkout), price: o.access === 'pwyc' ? '' : o.priceLabel, desc: modalDesc(o), includes: o.included.slice(0, 5), line: o.promise || firstSentence(o.description), ...extra,
 });
 const firstSentence = s => { const t = (String(s || '').match(/^.*?[.!?](\s|$)/) || [String(s || '')])[0].trim(); return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t; };
 
@@ -74,7 +74,11 @@ export default async function CyberMonday({ searchParams }) {
   if (!pre) { try { catalog = await getCatalog(); } catch (e) { console.error('cyber-monday: catalog read failed', e.message); } }
   const featured = featuredCourses.map(f => ({ f, o: findOffering(catalog, f) }));
   const featuredIds = new Set(featured.map(x => x.o?.id).filter(Boolean));
-  const rest = catalog.filter(o => o.access === 'pwyc' && !featuredIds.has(o.id) && !o.topics.some(t => libraryExcludeTopics.includes(t)));
+  const over = state === 'evergreen';
+  // During the sale every listed course is pay what you can. After it, only the courses in `stillPwyc` are; the rest
+  // show their regular price and checkout from the Course Library.
+  const sold = o => (over ? o.access === 'purchase' || (o.access === 'pwyc' && stillPwyc.includes(o.id)) : o.access === 'pwyc');
+  const rest = catalog.filter(o => sold(o) && !featuredIds.has(o.id) && !o.topics.some(t => libraryExcludeTopics.includes(t)));
 
   // deadlines
   const dl = early ? { label: 'Public launch Mon, Nov 30', target: dates.publicLaunch }
@@ -82,7 +86,7 @@ export default async function CyberMonday({ searchParams }) {
     : { label: 'Certificates & Archive end Wed, Dec 2', target: dates.plusAndArchiveClose };
   const left = t => remaining(t, now).ms;
   const topText = early ? copy.topBar.early : state === 'libraryOnly' ? copy.topBar.libraryOnly : copy.topBar.live;
-  const eyebrow = pre ? 'Cyber Week · Opens Monday, Nov 30' : early ? copy.hero.eyebrow.early : state === 'evergreen' ? copy.hero.eyebrow.evergreen : copy.hero.eyebrow.live;
+  const eyebrow = pre ? 'Cyber Week · Opens Monday, Nov 30' : early ? copy.hero.eyebrow.early : over ? closed.eyebrow : copy.hero.eyebrow.live;
   const tierStatus = ended ? 'Offer ended Dec 2' : 'Ends Wed, Dec 2';
 
   const min = pwyc.minimum;
@@ -94,13 +98,17 @@ export default async function CyberMonday({ searchParams }) {
     a = a.replace(' (minimum $[MIN])', filled['[MIN]']);
     a = a.replace(' to Plus for $[TBC].', certificates.memberUpgrade.price ? ` to Plus for $${certificates.memberUpgrade.price}.` : ' to Plus.');
     a = a.replace(' until [January date].', clean(archive.credit.deadline) ? ` until ${clean(archive.credit.deadline)}.` : '.');
+    if (over && /^How does pay what you can work/.test(f.q)) a = closed.pwycFaq;
+    if (over && /^Do I keep access after Cyber Week/.test(f.q)) return { q: 'Do I keep access to a course?', a: 'Yes. Every course you buy is yours for good, with its recordings, readings and practices.' };
     return { q: f.q, a };
-  });
+  }).filter(f => !(over && /Archive credit|already a Wisdom School member|difference between one certificate/.test(f.q)));
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqList.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 
   const seasonPrice = s => (s.kind === 'retreat' ? archive.prices.retreat : archive.prices.season);
   const certHrefs = certificates.singleCheckout;
-  const hero = copy.hero;
+  const hero = over ? { ...copy.hero, headline: closed.headline, body: closed.body, primary: closed.primary } : copy.hero;
+  const t1 = over ? { ...copy.tier1, ...closed.tier1 } : copy.tier1;
+  const steps = over ? copy.howItWorks.steps.map(x => (x.title === 'Pay' ? { ...x, body: closed.howPay } : x)) : copy.howItWorks.steps;
 
   return (
     <div className="cm">
@@ -138,7 +146,7 @@ export default async function CyberMonday({ searchParams }) {
               <>
                 <div className="acts">
                   <a href="#library" className="cm-btn">{hero.primary} <Arrow /></a>
-                  <a href="#offers" className="cm-link">{hero.secondary}</a>
+                  {!over && <a href="#offers" className="cm-link">{hero.secondary}</a>}
                 </div>
                 <div className="cm-proof">{hero.proof.map(p => <span key={p}>{p}</span>)}</div>
               </>
@@ -149,9 +157,11 @@ export default async function CyberMonday({ searchParams }) {
               <Art name="collages/hero-collage" />
               <img className="fig" src="/yogi-shiva.webp" alt="" style={{ left: '31.25%', top: '33%', width: '37.5%', height: '61.4%' }} />
               <div className="over"><Art name="collages/hero-lotus-foreground" attrs='width="100%" height="100%"' /></div>
+{!over && (
               <div className="cm-sticker" style={{ left: -18, bottom: 96, width: 136, height: 136 }}>
                 <Art name="stickers/pay-what-you-can" suffix="hero" attrs='class="spin"' />
               </div>
+              )}
             </div>
           </div>
         </div>
@@ -159,7 +169,7 @@ export default async function CyberMonday({ searchParams }) {
 
       {!pre && (
         <>
-          <section id="offers" className="cm-nav" aria-label="Three offers">
+          {!over && <section id="offers" className="cm-nav" aria-label="Three offers">
             <div className="cm-in">
               {copy.navigator.map((n, i) => {
                 const cls = ['', 'sand', 'pine'][i];
@@ -179,25 +189,25 @@ export default async function CyberMonday({ searchParams }) {
                 );
               })}
             </div>
-          </section>
+          </section>}
 
           {/* Tier 1 */}
           <section id="library" className="cm-sec">
             <div className="cm-in" style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
               <div className="cm-split">
                 <div className="cm-head">
-                  <p className="cm-eyebrow">{copy.tier1.eyebrow}</p>
-                  <h2 className="cm-h2"><Head parts={copy.tier1.headline} /></h2>
-                  <p className="cm-lede">{copy.tier1.body}</p>
+                  <p className="cm-eyebrow">{t1.eyebrow}</p>
+                  <h2 className="cm-h2"><Head parts={t1.headline} /></h2>
+                  <p className="cm-lede">{t1.body}</p>
                 </div>
-                <div className="cm-pwyc" role="group" aria-label="How pay what you can works">
-                  <div className="row"><b>How pay what you can works</b></div>
+                <div className="cm-pwyc" role="group" aria-label={over ? t1.boxTitle : 'How pay what you can works'}>
+                  <div className="row"><b>{over ? t1.boxTitle : 'How pay what you can works'}</b></div>
                   {pwyc.suggested.every(n => n > 0) && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                       {pwyc.suggested.map((n, i) => <span key={i} className={`cm-chip${i === 1 ? ' mid' : ''}`}>{money(n)}</span>)}
                     </div>
                   )}
-                  <p className="fine">{copy.tier1.pwycNote}</p>
+                  <p className="fine">{over ? t1.boxNote : t1.pwycNote}</p>
                 </div>
               </div>
 
@@ -214,7 +224,9 @@ export default async function CyberMonday({ searchParams }) {
                         {who && <p className="who">{who}</p>}
                         {o && (o.promise || o.description) && <p className="line">{o.promise || firstSentence(o.description)}</p>}
                         <div className="buy">
-                          <span><strong>Pay what you can</strong> · from {money(course.minimum || min || 1)}</span>
+                          {course.price
+                            ? <span><strong>{course.price}</strong></span>
+                            : <span><strong>Pay what you can</strong> · from {money(course.minimum || min || 1)}</span>}
                           <PwycModal course={course} pwyc={pwyc} state={state} />
                         </div>
                       </div>
@@ -226,7 +238,7 @@ export default async function CyberMonday({ searchParams }) {
               {rest.length > 0 && (
                 <details className="cm-all">
                   <summary>
-                    <span className="t">See every course <small>· {rest.length} more, all pay what you can</small></span>
+                    <span className="t">See every course <small>· {over ? closed.allSummary(rest.length) : `${rest.length} more, all pay what you can`}</small></span>
                     <span className="cm-plus" aria-hidden="true">+</span>
                   </summary>
                   <div className="cm-rows">
@@ -388,7 +400,7 @@ export default async function CyberMonday({ searchParams }) {
                 <h2 className="cm-h2" style={{ fontSize: 'clamp(40px,4.6vw,60px)' }}><Head parts={copy.howItWorks.headline} /></h2>
               </div>
               <ol className="cm-how">
-                {copy.howItWorks.steps.map((s, i) => <li key={s.title}><span className="n">{i + 1}</span><strong>{s.title}</strong><span className="tx">{s.body}</span></li>)}
+                {steps.map((s, i) => <li key={s.title}><span className="n">{i + 1}</span><strong>{s.title}</strong><span className="tx">{s.body}</span></li>)}
               </ol>
             </div>
           </section>

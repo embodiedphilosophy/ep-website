@@ -91,7 +91,7 @@ async function Offering({ o }) {
             <BuyPanel eyebrow={pwyc ? 'Pay what you can' : acc.label} heading={pwyc ? 'Choose your contribution' : o.priceLabel || 'Join'}
               note={pwyc ? 'Every amount opens the full course. Paying more keeps it open to those who can pay less.' : lock}
               checkout={o.checkout} pwyc={pwyc} amounts={o.amounts.length ? o.amounts : [10, 25, 50]} cta={pwyc ? 'Continue to checkout' : o.label === 'MEMBERSHIP' ? 'Join' : 'Enrol'} signIn={signIn} />
-            {(o.access === 'pwyc' || o.access === 'meditation_pass' || o.access === 'wisdom_school') && (
+            {(o.access === 'pwyc' || o.access === 'purchase' || o.access === 'meditation_pass' || o.access === 'wisdom_school') && (
               <div className="cl-pine">
                 <span className="k">Go further</span>
                 <span className="t">Every Learning Pathway, with <em>Wisdom School Plus</em></span>

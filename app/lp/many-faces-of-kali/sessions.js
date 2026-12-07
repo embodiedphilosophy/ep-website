@@ -15,7 +15,7 @@ const wordsFor = title => WORDS.find(([re]) => re.test(title))?.[1];
 
 // Used only when Ops can't be read
 const FALLBACK = [
-  ['1', 'Wed Jan 27', 'Opening', 'Tova & Nataraj'], ['2', 'Wed Feb 3', 'The practitioner’s way in', 'Joseff Howells'],
+  ['1', 'Wed Jan 27', 'Opening', 'Tova & Nataraj'], ['2', 'Wed Feb 3', 'The practitioner’s way in', 'Josseff Howells'],
   ['3', 'Wed Feb 10', 'Origins and evolution', 'Bihani Sarkar'], ['4', 'Wed Feb 17', 'Devotion as practice', 'Nataraj Chaitanya'],
   ['5', 'Wed Feb 24', 'Bengal and devotion', ''], ['6', 'Wed Mar 3', 'The tantric Kālī', 'Tova Olsson'],
   ['7', 'Wed Mar 10', 'Kālī as a philosophical principle', 'Jacob Kyle'], ['8', 'Wed Mar 17', 'Closing', 'Tova & Nataraj'],

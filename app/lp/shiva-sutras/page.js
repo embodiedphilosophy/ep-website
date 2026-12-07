@@ -120,6 +120,7 @@ const COURSE = {
     "Open to absolute consciousness.",
     "Four modules on the founding text of Kashmir Śaivism."
   ],
+  "min": 5,
   "tiers": tiersFor(47, 97, 5)
 };
 

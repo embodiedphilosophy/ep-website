@@ -10,6 +10,10 @@ export const JACOB_BIO = [
 export const JACOB = { name: 'Jacob Kyle', role: 'Founding Director, Embodied Philosophy', photo: JACOB_PHOTO, bio: JACOB_BIO };
 
 const PWYC_FAQ = ['How does “pay what you can” work?', 'Choose the amount that fits your situation at checkout. The tiers are a guide: larger offerings help fund scholarships, and no one is turned away for lack of funds. Everyone receives the same course.'];
+// For a page with a minimum above $1 (`c.min`, matching its Kit product): no "no one is turned away" promise.
+const pwycFaq = (min) => min > 1
+  ? [PWYC_FAQ[0], `Choose any amount from $${min} at checkout. The tiers are a guide: larger offerings help fund scholarships for those who need them. Everyone receives the same course.`]
+  : PWYC_FAQ;
 const AFTER_FAQ = ['What happens after I register?', 'You’ll receive an email right away with your access details. If anything goes wrong, reply to that email and our team will help.'];
 const REFUND_FAQ = ['What if it isn’t right for me?', 'Refund requests made within 30 days of purchase are fully honored. Write to hello@embodiedphilosophy.com and we’ll issue your refund within 5 business days.'];
 
@@ -24,7 +28,7 @@ function rich(text) {
 
 export default function CourseLP({ c, checkout }) {
   const tiers = c.tiers;
-  const faq = [...(c.faq || []), PWYC_FAQ, AFTER_FAQ, REFUND_FAQ];
+  const faq = [...(c.faq || []), pwycFaq(c.min), AFTER_FAQ, REFUND_FAQ];
   return (
     <>
       <section className="hero page-hero cl-hero">
@@ -124,7 +128,9 @@ export default function CourseLP({ c, checkout }) {
 
       <section className="sec path" id="join"><div className="wrap">
         <div className="sec-head center"><span className="eyebrow">Pay what you can</span><h2>Choose the offering that fits your life</h2>
-          <p>A {c.kind || 'course'} like this would usually be priced at {c.value}. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.</p></div>
+          <p>A {c.kind || 'course'} like this would usually be priced at {c.value}{c.min > 1
+            ? `. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. Offerings start from $${c.min}.`
+            : '. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.'}</p></div>
         <div className="hs-tiers cl-tiers">
           {tiers.map(([name, amt, desc, suggested]) => (
             <article key={name} className={`plan${suggested ? ' featured' : ''}`}>

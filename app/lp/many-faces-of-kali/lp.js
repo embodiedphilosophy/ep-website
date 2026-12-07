@@ -3,6 +3,7 @@
 const lp = {
   title: 'The Many Faces of Kālī: A Winter Sādhana',
   teacher: 'Tova Olsson, Nataraj Chaitanya, Jacob Kyle, Bihani Sarkar, Josseff',
+  series: 'sadhana-winter-2027', // the Ops program (P-sadhana-winter-2027): the session list is read from it
   startsAt: '2027-01-27',
   endsAt: '2027-03-17',
   checkoutKey: 'sadhanaWinter',

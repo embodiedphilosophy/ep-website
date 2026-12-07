@@ -24,7 +24,7 @@ const DAYS = [
   ['2', 'Sat Jan 2', 'Dhyāna', 'The unbroken stream',
     'tatra pratyayaikatānatā dhyānam', 'Yoga Sūtra 3.2',
     'When returning stops being effort, dhāraṇā becomes dhyāna: “a single, continuous extension of awareness there.” The commentary describes a stream of like moments of awareness that no other kind of thought breaks into.',
-    'Buddhist traditions', 'Calm and insight',
+    'Buddhist traditions', 'Emptiness and insight',
     'Śamatha and vipaśyanā, and the four jhānas (jhāna is the Pali form of dhyāna). How Buddhist meditation shares Patañjali’s vocabulary, and where it disagrees about what meditation reveals.'],
   ['3', 'Sun Jan 3', 'Samādhi', 'Only the object shines',
     'tad evārthamātranirbhāsaṃ svarūpaśūnyam iva samādhiḥ', 'Yoga Sūtra 3.3',
@@ -43,19 +43,28 @@ const DAYS = [
     'How Abhinavagupta and Kṣemarāja reread the limbs of yoga, and why the Pratyabhijñā tradition treats the goal of meditation as something recognized, not produced.'],
 ];
 
-// The symposium faculty. Photos come from the Teachers tab (site.photos); a teacher without one shows initials.
+// The symposium faculty: only teachers who have confirmed (as of Dec 7, 2026). Photos come from the Teachers tab
+// (site.photos); a teacher without one shows initials. Add a teacher here and to WHO below once they confirm.
 const TEACHERS = [
-  ['Nataraj Chaitanya', 'Faculty, Wisdom School & Sādhana School',
-    'Has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri; based in Melbourne.'],
-  ['Tova Olsson', 'Founder, Saraswati Studies',
+  ['Reggie Hubbard', 'Meditation · Dhyāna',
+    'Founder of Active Peace Yoga, offering yoga and meditation as tools for well-being and sustainable activism. Teaches dhyāna through his own recovery from a stroke, where single-pointed focus became a way through.'],
+  ['Mary Reilly Nichols', 'Meditation · Samādhi',
+    'Yoga teacher and contemplative guide with decades of experience in the Bhagavad Gītā, Tantra and cross-traditional mysticism. Leads the Mystical Meditations on Meditation Mondays.'],
+  ['Dr. Abha Rajbhandari', 'Meditation · Recognition',
+    'Brings neuroscience and yoga together in practice, teaching what attention, breath and stillness do in the nervous system. Leads the Neuroscience & Yoga stream of Meditation Mondays.'],
+  ['James Bae', 'Lecture · Buddhist traditions',
+    'Buddhist teacher and contemplative educator, teaching presence, inquiry and embodied awareness in daily life.'],
+  ['Floss Harry', 'Lecture · Christian contemplation',
+    'Yoga teacher and embodied philosophy facilitator (MPhil, Cambridge) who approaches philosophy as lived practice, drawing on the wisdom traditions of East and West.'],
+  ['Tova Olsson', 'Lecture · Kashmir Śaivism',
     'Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.'],
-  ['Floss Harry', 'Faculty, Meditation Mondays',
-    'Yoga teacher and embodied philosophy facilitator (MPhil, Cambridge) who approaches philosophy as lived practice, drawing on the wisdom traditions of East and West. Leads the Somatic stream of Meditation Mondays.'],
-  ['Oneika Mays', 'Faculty, Meditation Mondays',
-    'Leads the Metta stream of Meditation Mondays: loving-kindness practice that widens care from yourself outward, one breath at a time.'],
-  ['Dr. Abha Rajbhandari', 'Faculty, Meditation Mondays',
-    'Leads the Neuroscience & Yoga stream of Meditation Mondays, teaching what attention, breath and stillness do in the nervous system, and how to use them.'],
 ];
+// Who leads each day's sessions, by day number: [meditation, lecture]. Leave a name out until it's confirmed.
+const WHO = {
+  '2': ['Reggie Hubbard', 'James Bae'],
+  '3': ['Mary Reilly Nichols', 'Floss Harry'],
+  '5': ['Dr. Abha Rajbhandari', 'Tova Olsson'],
+};
 // Photos already on ep-media, used if the Teachers tab has none.
 const PHOTOS = { 'floss harry': 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/floss-harry.jpg' };
 const initials = n => n.replace(/^Dr\.?\s+/, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('');
@@ -156,12 +165,14 @@ export default async function MeditationResolution() {
                     <div>
                       <p className="mr-tag">Meditation · {MED_TIME}</p>
                       <h3>{mt}</h3>
+                      {WHO[n]?.[0] && <p className="mr-with">with {WHO[n][0]}</p>}
                       <p className="mr-skt">{skt} <span>{ref}</span></p>
                       <p>{md}</p>
                     </div>
                     <div>
                       <p className="mr-tag">Lecture · {trad} · {lectureTime(n)}</p>
                       <h3>{lt}</h3>
+                      {WHO[n]?.[1] && <p className="mr-with">with {WHO[n][1]}</p>}
                       <p>{ld}</p>
                     </div>
                   </div>
@@ -188,8 +199,8 @@ export default async function MeditationResolution() {
         <div className="mr-head-art">
           <div>
             <span className="mr-label">Your teachers</span>
-            <h2 className="mr-h2">Five teachers, five traditions.</h2>
-            <p className="mr-intro">The symposium is led by Embodied Philosophy faculty, each bringing a lineage and a way of sitting. More teachers may be announced.</p>
+            <h2 className="mr-h2">Teachers from across the traditions.</h2>
+            <p className="mr-intro">The symposium is led by Embodied Philosophy faculty and friends, each bringing a lineage and a way of sitting. More teachers will be announced.</p>
           </div>
           <img className="mr-art mr-corner" src={ART('10')} alt="" />
         </div>
@@ -326,6 +337,7 @@ const CSS = `
 .mr-day-light .mr-day-cols>div+div{border-color:rgba(251,248,241,.25)}
 .mr-tag{font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;opacity:.75}
 .mr-day h3{font-size:28px;line-height:1.08;margin:0 0 8px}
+.mr .mr-with{font-size:13px;font-weight:700;letter-spacing:.3px;margin:-2px 0 10px;opacity:.85}
 .mr-day-cols p:last-child{font-size:15px;margin:0;opacity:.88}
 .mr-skt{font-family:var(--font-serif),serif;font-style:italic;font-size:18px;line-height:1.35!important;margin:0 0 10px}
 .mr-skt span{font-family:var(--font-sans),sans-serif;font-style:normal;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;opacity:.65;margin-left:4px}
@@ -340,7 +352,7 @@ const CSS = `
 /* teachers */
 .mr-head-art{display:grid;grid-template-columns:1fr 260px;gap:40px;align-items:center}
 .mr-corner{width:260px;margin-top:-40px}
-.mr-teachers{display:grid;grid-template-columns:repeat(5,1fr);gap:28px;margin-top:10px}
+.mr-teachers{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 36px;margin-top:10px}
 .mr-teacher img,.mr-initials{display:flex;align-items:center;justify-content:center;width:128px;height:128px;border-radius:50%;object-fit:cover;border:5px solid var(--ivory);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .mr-initials{background:radial-gradient(circle at 35% 30%,#F0C766,var(--gold) 55%,#B9862A);font-family:var(--font-serif),serif;font-style:italic;font-size:44px;color:var(--plum)}
 .mr-teacher h3{font-size:26px;line-height:1.1;margin:22px 0 6px;color:var(--ivory)}
@@ -403,7 +415,7 @@ const CSS = `
   .mr-tree{position:static;max-width:320px}
   .mr-day{grid-template-columns:220px 1fr}
   .mr-day-cols{grid-template-columns:1fr;gap:22px}.mr-day-cols>div+div{border-left:0;padding-left:0;border-top:1px solid;padding-top:22px}
-  .mr-teachers{grid-template-columns:repeat(3,1fr)}.mr-tiers{grid-template-columns:1fr 1fr}.mr-next{grid-template-columns:1fr}
+  .mr-tiers{grid-template-columns:1fr 1fr}.mr-next{grid-template-columns:1fr}
   .mr-head-art{grid-template-columns:1fr 180px}.mr-corner{width:180px}
 }
 @media(max-width:720px){

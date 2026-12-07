@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import crypto from 'crypto';
-import { SHEET_TAG } from '@/lib/google';
+import { SHEET_TAG, forgetSheetReads } from '@/lib/google';
 
 // Called by ep-ops after it Publishes, Updates or Unpublishes a catalog row, so /courses and the offering's page
 // change on the next request. Header: x-revalidate-secret (or "Authorization: Bearer …"), the value of
@@ -15,7 +15,7 @@ export async function POST(req) {
   const sent = req.headers.get('x-revalidate-secret') || (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!secret || !same(sent, secret)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const { offering_id } = await req.json().catch(() => ({}));
-  revalidateTag(SHEET_TAG, { expire: 0 }); // the catalog tab is one of the cached sheet reads
+  revalidateTag(SHEET_TAG, { expire: 0 }); forgetSheetReads(); // the catalog tab is one of the cached sheet reads
   revalidatePath('/courses');
   const id = typeof offering_id === 'string' && /^[a-z0-9][a-z0-9-]{0,80}$/i.test(offering_id) ? offering_id.toLowerCase() : null;
   if (id) revalidatePath(`/courses/${id}`); else revalidatePath('/courses/[offering_id]', 'page');

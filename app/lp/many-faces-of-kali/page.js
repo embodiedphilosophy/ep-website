@@ -1,4 +1,6 @@
 import lp from './lp';
+import { programSessions } from '@/lib/lp/sessions';
+import { cardsFor } from './sessions';
 
 export const revalidate = 300;
 export const metadata = {
@@ -52,25 +54,6 @@ const CSS = `
 @media(max-width:720px){.mk-teachers,.mk-plans{grid-template-columns:1fr}.mk-day{grid-template-columns:1fr;gap:12px}.mk-when{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.mk-n{font-size:36px}.mk-hero{margin:0 auto}}
 `;
 
-const SESSIONS = [
-  ['1', 'Wed Jan 27', 'Opening', 'Tova & Nataraj',
-    'Who Kālī is, how the sādhana is set up, and the practice that runs through the season.'],
-  ['2', 'Wed Feb 3', 'The practitioner’s way in', 'Josseff',
-    'How Kālī is worshipped now, from inside a living tradition of twice-daily pūjā at Skanda Vale, with a first look at an untranslated tantra he is working on.'],
-  ['3', 'Wed Feb 10', 'Origins and evolution', 'Bihani Sarkar',
-    'Where Kālī comes from in the texts, and how she grows out of the wider Śākta and goddess traditions. The historical map for the rest of the season.'],
-  ['4', 'Wed Feb 17', 'The tantric Kālī', 'Tova',
-    'The goddess as a tantric principle: how the Tantric traditions understand Kālī, and what their teachings open up for practice.'],
-  ['5', 'Wed Feb 24', 'Bengal and devotion', 'Guest teacher to be announced',
-    'The Bengali Śākta poets, Rāmprasād among them, and the Mother as someone close and loved.'],
-  ['6', 'Wed Mar 3', 'Devotion as practice', 'Nataraj',
-    'Hymns, bhakti for the Mother, and what it means to live every day with a fierce goddess.'],
-  ['7', 'Wed Mar 10', 'Kālī as a philosophical principle', 'Jacob',
-    'The goddess as a metaphysical idea, and what the non-dual Śākta-Śaiva philosophers saw in her.'],
-  ['8', 'Wed Mar 17', 'Closing', 'Tova & Nataraj',
-    'Bringing the season together, students’ reflections, and the hand-off to Spring.'],
-];
-
 const TEACHERS = [
   ['Tova Olsson', 'Season guide · Founder, Saraswati Studies',
     'A scholar of religion, author and yoga teacher with more than twenty years of experience in education. Tova holds an MA in Religious Studies from the University of Gothenburg and is completing a PhD at Umeå University. She lectures internationally on the history, philosophy and mythology of yoga and tantra, and is the author of Yoga and Tantra: History, Philosophy and Mythology (Motilal Banarsidass).'],
@@ -97,7 +80,8 @@ const FAQ = [
   ['What if it isn’t right for me?', 'Refund requests within 30 days of purchase are honored in full. Write to hello@embodiedphilosophy.com.'],
 ];
 
-export default function ManyFacesOfKali() {
+export default async function ManyFacesOfKali() {
+  const SESSIONS = cardsFor(await programSessions(lp.series));
   return (
     <>
       <style>{CSS}</style>
@@ -144,8 +128,8 @@ export default function ManyFacesOfKali() {
               </div>
               <div className="mk-body">
                 <h3>{title}</h3>
-                <p>{desc}</p>
-                <span className="mk-lead">{lead.startsWith('Guest') ? lead : `With ${lead}`}</span>
+                {desc && <p>{desc}</p>}
+                {lead && <span className="mk-lead">{lead.startsWith('Guest') ? lead : `With ${lead}`}</span>}
               </div>
             </li>
           ))}

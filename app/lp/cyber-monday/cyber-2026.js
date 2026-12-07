@@ -15,7 +15,7 @@ export const dates = {
 export const campaign = {
   slug: 'cyber-monday',
   path: '/lp/cyber-monday',
-  title: 'The Open Library — Cyber Week at Embodied Philosophy',
+  title: 'Every course, still open — Embodied Philosophy',
   description:
     'Cyber Week has closed, but every Embodied Philosophy course is still open, on demand and yours for good.',
   utmCampaign: 'cyber-2026',

@@ -211,8 +211,8 @@
       '.esu-wi .n{width:44px;height:44px;border-radius:50%;background:#F1E9DC;display:flex;align-items:center;justify-content:center;font:600 22px "Cormorant Garamond",Georgia,serif}.esu-wi .tt{display:flex;flex-direction:column;min-width:0}.esu-wi .nm{font:600 20px/1.15 "Cormorant Garamond",Georgia,serif}.esu-wi .dd{font-size:13px;color:#5A5346}.esu-wi .ey{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#D9B36A}',
       '.esu-wi .pl{display:flex;gap:8px;flex-wrap:wrap}.esu-wi.cur{background:#22352D;color:#F4EDE1;border-radius:10px;padding:18px 20px;margin:6px 0;border-bottom:0}.esu-wi.cur .n{background:#D9B36A;color:#22352D}.esu-wi.cur .nm{color:#FBF6EE}.esu-wi.cur .dd{color:#C9D1CB}',
       '.esu-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 13px;border-radius:99px;font:500 13px "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap}',
-      '.esu-pill.done{background:#E4EEE8;color:#2E5A4B!important}.esu-pill.open{background:#D9B36A;color:#22352D!important;font-weight:600}.esu-pill.due{border:1px solid #B9AC94;color:#1E1A14!important}.esu-pill.lock{border:1px dashed #B9AC94;color:#5A5346}',
-      '.esu-wi.cur .esu-pill.done{background:rgba(228,238,232,.18);color:#E4EEE8!important}.esu-wi.cur .esu-pill.due{border-color:rgba(244,237,225,.5);color:#F4EDE1!important}.esu-wi.cur .esu-pill.lock{border-color:rgba(244,237,225,.4);color:#C9D1CB}',
+      '.esu-pill.done{background:#E4EEE8;color:#2E5A4B!important}.esu-pill.open{background:#D9B36A;color:#22352D!important;font-weight:600}.esu-pill.due{border:1px solid #B9AC94;color:#1E1A14!important}.esu-pill.lock{border:1px dashed #B9AC94;color:#5A5346}.esu-pill.rec{border:1px solid #2E5A4B;color:#2E5A4B!important}',
+      '.esu-wi.cur .esu-pill.done{background:rgba(228,238,232,.18);color:#E4EEE8!important}.esu-wi.cur .esu-pill.due{border-color:rgba(244,237,225,.5);color:#F4EDE1!important}.esu-wi.cur .esu-pill.lock{border-color:rgba(244,237,225,.4);color:#C9D1CB}.esu-wi.cur .esu-pill.rec{border-color:rgba(244,237,225,.6);color:#F4EDE1!important}',
       '.esu-strip{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#FBF6EE;border-bottom:1px solid #E3D8C6;padding:10px 24px;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;color:#1E1A14}.esu-strip *{box-sizing:border-box}',
       '.esu-strip .back{color:#A5432A;font-weight:600;text-decoration:none;white-space:nowrap}.esu-strip .cr{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#5A5346;flex:1;min-width:0}',
       '.esu-strip .esu-seg{margin:0;max-width:none;flex:none}.esu-seg.sm a{min-height:34px;font-size:13px;padding:0 12px}.esu-strip .esu-badge{color:#fff}',
@@ -1027,10 +1027,16 @@
   function lessonRow(l) {
     return '<li class="esu-wl"><span class="esu-ring' + (l.done ? ' done' : '') + '" aria-hidden="true">' + (l.done ? TICK : '') + '</span><div><span class="esu-rw-t">' + esc(l.name) + '</span>' + (l.note ? '<p class="esu-rw-d">' + esc(l.note) + '</p>' : '') + '</div>' + (l.url && !l.locked ? '<a class="esu-tlink" href="' + esc(l.url) + '" target="_top">' + (l.done ? 'Read again' : 'Read') + '</a>' : '') + '</li>';
   }
+  // The weekend's recordings, once the automation has added them to the Workbook (each plays inside Circle on its lesson page)
+  function recPills(im) {
+    return (im.recordings || []).filter(function (r) { return r.url; }).map(function (r) {
+      return '<a class="esu-pill rec" href="' + esc(r.url) + '" target="_top" aria-label="Watch the ' + esc(r.label) + ' recording"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M1 1l7 4-7 4z" fill="currentColor"/></svg>' + esc(r.label) + '</a>';
+    }).join('');
+  }
   function immRow(im, today) {
     var d = Math.round((Date.parse(im.sat + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5), ig = im.lessons.integrate;
     var eye = !im.current ? '' : ig && (ig.state === 'open' || ig.state === 'due') && im.sun < today ? 'Integrate now' : today >= im.sat ? 'This weekend' : d === 1 ? 'Next · tomorrow' : 'Next · in ' + d + ' days';
-    return '<li class="esu-wi' + (im.current ? ' cur' : '') + (im.n >= 4 && !im.current ? ' far' : '') + '"><span class="n">' + im.n + '</span><div class="tt">' + (eye ? '<span class="ey">' + esc(eye) + '</span>' : '') + '<span class="nm">' + esc(im.title) + '</span><span class="dd">' + esc(dmy(im.sat) + ' – ' + dmy(im.sun)) + '</span></div><div class="pl">' + ['prepare', 'practicum', 'integrate'].map(function (k) { return lessonPill(im, k); }).join('') + '</div></li>';
+    return '<li class="esu-wi' + (im.current ? ' cur' : '') + (im.n >= 4 && !im.current ? ' far' : '') + '"><span class="n">' + im.n + '</span><div class="tt">' + (eye ? '<span class="ey">' + esc(eye) + '</span>' : '') + '<span class="nm">' + esc(im.title) + '</span><span class="dd">' + esc(dmy(im.sat) + ' – ' + dmy(im.sun)) + '</span></div><div class="pl">' + ['prepare', 'practicum', 'integrate'].map(function (k) { return lessonPill(im, k); }).join('') + recPills(im) + '</div></li>';
   }
   function workbookCard(w) {
     var v = state.wb, today = (w && w.today) || localToday();
@@ -1060,7 +1066,11 @@
     var hit = function (l) { return l && l.url && l.url.indexOf('/sections/' + m[1] + '/lessons/' + m[2]) >= 0; };
     if (v.start.some(hit)) return out + ' · Start here';
     if (v.requirements.some(hit)) return out + ' · Completing the year';
-    for (var i = 0; i < v.immersions.length; i++) for (var k in v.immersions[i].lessons) if (hit(v.immersions[i].lessons[k])) return out + ' · Immersion ' + v.immersions[i].n + ' · ' + KINDLBL[k];
+    for (var i = 0; i < v.immersions.length; i++) {
+      for (var k in v.immersions[i].lessons) if (hit(v.immersions[i].lessons[k])) return out + ' · Immersion ' + v.immersions[i].n + ' · ' + KINDLBL[k];
+      var rs = v.immersions[i].recordings || [];
+      for (var j = 0; j < rs.length; j++) if (hit(rs[j])) return out + ' · Immersion ' + v.immersions[i].n + ' · ' + rs[j].label + ' recording';
+    }
     return out;
   }
   function stripHtml() { return '<a class="back" href="' + esc(WORKBOOK) + '" target="_top">← All lessons</a><span class="cr">' + esc(crumb()) + '</span>' + pageSwitch('workbook', true); }

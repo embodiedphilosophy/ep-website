@@ -34,3 +34,16 @@ v = W.workbookView(sections, BASE, '2026-12-07', imms); assert.deepEqual(v.immer
 // nothing from Circle: an empty page that still has the immersions
 v = W.workbookView([], BASE, '2026-11-01', imms); assert.deepEqual([v.total, v.done, v.start.length, v.immersions.length], [0, 0, 0, 2]);
 console.log('workbook: ok');
+
+// The weekend's recordings ("Recording · Open Session" / "Recording · Practicum") come back as links, not counted as lessons to do
+{
+  const withRec = JSON.parse(JSON.stringify(sections));
+  withRec[2].lessons.push(les(33, 'Recording · Open Session'), les(34, 'Recording · Practicum'));
+  const r = W.workbookView(withRec, BASE, '2026-12-07', imms);
+  const im2 = r.immersions.find(i => i.n === 2);
+  assert.deepEqual(im2.recordings.map(x => [x.label, x.url]), [['Open Session', `${BASE}/sections/3/lessons/33`], ['Practicum', `${BASE}/sections/3/lessons/34`]]);
+  assert.deepEqual(Object.keys(im2.lessons), ['prepare', 'practicum', 'integrate'], 'the recording lessons are not taken for Practicum');
+  assert.equal(r.total, 14, 'recordings are not counted as lessons to do');
+  assert.deepEqual(r.immersions.find(i => i.n === 1).recordings, []);
+  console.log('ok   recordings: own links on the immersion, not counted');
+}

@@ -12,6 +12,7 @@ import { loadAndPlan } from '@/lib/recordings';
 //   Meditation Mondays  → a lesson in that month's section of the Meditation Pass course + link on the session page
 //   Sādhana School      → a post in the season's hub (Recordings topic; season picked by date) + link on the session page
 //   Sahṛdaya Upāya      → a post in Mentorship Circle + link on the session page
+//   immersion weekends  → also a "Recording · Open Session" / "Recording · Practicum" lesson in that immersion's Apprentice Workbook section (comments off)
 //   Wisdom School       → a lesson in that month's section of the year course (Book club / Workshops by title) + session page
 //   anything else       → link on its Circle session page
 // Vercel: RECORDINGS_KEY (any long random string, the same one Make sends), plus the existing CALENDAR_SHEET_ID,

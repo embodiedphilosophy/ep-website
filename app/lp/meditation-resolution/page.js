@@ -7,8 +7,12 @@ export const metadata = {
   description: 'Begin 2027 in practice. Five days, January 1–5: five guided meditations on dhāraṇā, dhyāna and samādhi, and five lectures on the world’s traditions of meditation. Pay what you can, including nothing.',
 };
 
-// Session times: leave empty until they're confirmed, and the page says the times come with the confirmation email.
-const TIME = '';
+// Session times (US Eastern). Meditations are at 9am every day; lectures at 2pm, except Saturday Jan 2,
+// when the lecture moves to 5pm to fit the lecturer's schedule (decided Dec 7, 2026).
+const MED_TIME = '9am ET';
+const LECTURE_TIME = '2pm ET';
+const LECTURE_TIME_BY_DAY = { '2': '5pm ET' };
+const lectureTime = n => LECTURE_TIME_BY_DAY[n] || LECTURE_TIME;
 
 // [n, date, limb, meditation title, sūtra, reference, meditation, lecture tradition, lecture title, lecture]
 const DAYS = [
@@ -81,9 +85,7 @@ const NEXT = [
 const FAQ = [
   ['Do I need experience with meditation?', 'None. The meditations are guided from the beginning and build on one another, and every Sanskrit term in the lectures is translated and explained. Long-time practitioners will find plenty to go deeper with.'],
   ['Do I have to come to both sessions each day?', 'No. Come to whichever you can. Many people sit the meditation live and watch the lecture later. Every session is recorded, and the replays stay in your dashboard.'],
-  ['When are the sessions?', TIME
-    ? `Daily from Friday, January 1 to Tuesday, January 5, 2027, ${TIME}, live on Zoom.`
-    : 'Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. The times, and how to join, come in your confirmation email.'],
+  ['When are the sessions?', `Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. Each day’s meditation is at ${MED_TIME} and the lecture at ${LECTURE_TIME}, except on Saturday, January 2, when the lecture is at ${lectureTime('2')}. How to join comes in your confirmation email.`],
   ['How does “pay what you can” work?', 'You choose your amount when you register, and it can be nothing. The suggestions are a guide: $27 covers your own place, and anything above that helps someone else take part. Everyone receives all ten sessions.'],
   ['Why a symposium?', 'The Greek symposion meant “drinking together.” Ours is a gathering to sit and think together: a practice each morning of the new year, and a conversation across the traditions that have mapped the same inner territory.'],
   ['What if it isn’t right for me?', 'If you gave a contribution and want it back, write to hello@embodiedphilosophy.com within 30 days and we’ll refund it within 5 business days.'],
@@ -152,13 +154,13 @@ export default async function MeditationResolution() {
                   <p className="mr-day-when">{date} · <i>{limb}</i></p>
                   <div className="mr-day-cols">
                     <div>
-                      <p className="mr-tag">Meditation</p>
+                      <p className="mr-tag">Meditation · {MED_TIME}</p>
                       <h3>{mt}</h3>
                       <p className="mr-skt">{skt} <span>{ref}</span></p>
                       <p>{md}</p>
                     </div>
                     <div>
-                      <p className="mr-tag">Lecture · {trad}</p>
+                      <p className="mr-tag">Lecture · {trad} · {lectureTime(n)}</p>
                       <h3>{lt}</h3>
                       <p>{ld}</p>
                     </div>

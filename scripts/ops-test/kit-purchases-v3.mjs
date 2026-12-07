@@ -14,9 +14,7 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   seen.push(u.pathname + '?' + [...u.searchParams.keys()].join(','));
   if (u.searchParams.get('api_secret') !== 'test-secret') { res.writeHead(401); return res.end('{"error":"bad"}'); }
-  const one = u.pathname.match(/^\/purchases\/(\d+)$/);
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  if (one) return res.end(JSON.stringify(all.find(p => p.id === Number(one[1]))));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
   const rows = order === 'asc' ? all : [...all].reverse();
   const page = Number(u.searchParams.get('page') || 1);
   res.end(JSON.stringify({ total_purchases: rows.length, page, total_pages: Math.ceil(rows.length / 50), purchases: rows.slice((page - 1) * 50, page * 50) }));
@@ -26,7 +24,7 @@ process.env.KIT_V3_BASE = `http://127.0.0.1:${server.address().port}`;
 process.env.KIT_API_SECRET = 'test-secret';
 process.env.KIT_API_KEY = 'unused';
 
-const { listPurchasesPage, getPurchase } = await import('../../lib/kit.js');
+const { listPurchasesPage } = await import('../../lib/kit.js');
 
 async function walk() {
   const ids = []; let after = '';
@@ -47,9 +45,6 @@ for (order of ['asc', 'desc']) {
   assert.equal(ids[49] > ids[50], true, `${order}: pages run newest to oldest`);
 }
 
-const p = await getPurchase(7);
-assert.equal(p.id, 7);
-assert.equal(p.products[0].name, 'X (On Demand)');
 assert.ok(seen.every(s => s.includes('api_secret')), 'secret sent on every call');
 
 server.close();

@@ -1,4 +1,6 @@
 import './course-lp.css';
+import EmailFirstCheckout from './EmailFirstCheckout';
+import { isKitCheckout } from '@/lib/attribution/kitcheckout';
 
 // One on-demand, pay-what-you-can course landing page (used by the folders in app/lp/).
 // Each page passes a `c` object with its copy; sections without data are left out.
@@ -22,6 +24,11 @@ function rich(text) {
   });
 }
 
+// A Kit checkout gets the email step first (so the sale can be matched to the ad that brought it); any other checkout (a Circle paywall) is a plain link
+function Enroll({ href, children }) {
+  return isKitCheckout(href) ? <EmailFirstCheckout href={href} className="btn btn-primary">{children}</EmailFirstCheckout> : <a className="btn btn-primary" href={href}>{children}</a>;
+}
+
 export default function CourseLP({ c, checkout }) {
   const tiers = c.tiers;
   const faq = [...(c.faq || []), PWYC_FAQ, AFTER_FAQ, REFUND_FAQ];
@@ -35,7 +42,7 @@ export default function CourseLP({ c, checkout }) {
             <p className="sub">{c.lede}</p>
             <p className="upnext" style={{ marginTop: 18 }}><b>{c.facts}</b></p>
             <div className="btns" style={{ marginTop: 22 }}>
-              <a className="btn btn-primary" href={checkout}>Enroll — pay what you can</a>
+              <Enroll href={checkout}>Enroll — pay what you can</Enroll>
               {c.modules && <a className="btn btn-ghost" href="#course">{c.modulesLink || 'See the course'}</a>}
             </div>
           </div>
@@ -136,7 +143,7 @@ export default function CourseLP({ c, checkout }) {
           ))}
         </div>
         <div className="hs-cta">
-          <a className="btn btn-primary" href={checkout}>Enroll — choose your amount</a>
+          <Enroll href={checkout}>Enroll — choose your amount</Enroll>
           <p>You’ll enter your amount at checkout. Every offering receives the full {c.kind || 'course'}{c.bonus ? ' and all bonuses' : ''}.</p>
           <p>Refund requests within 30 days are fully honored.</p>
         </div>
@@ -151,7 +158,7 @@ export default function CourseLP({ c, checkout }) {
         {c.close[0] && <p className="skt">{c.close[0]}</p>}
         <h2>{c.close[1]}</h2>
         <p>{c.close[2]}</p>
-        <a className="btn btn-primary" href={checkout}>Enroll — pay what you can</a>
+        <Enroll href={checkout}>Enroll — pay what you can</Enroll>
         <p className="cl-more">Want to keep going? <a href="/wisdom-school">Wisdom School Plus</a> opens our full library of learning pathways and certificate programs.</p>
       </div></section>
     </>

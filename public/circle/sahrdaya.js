@@ -14,9 +14,12 @@
   var isLesson = function () { return location.pathname.indexOf(WBPATH + '/') === 0 && LESSON.test(location.pathname); };
   var PAGE = { test: function (p) { p = String(p).replace(/\/$/, ''); return /^\/c\/(mentorship|reflections)$/.test(p) || p === WBPATH || (p.indexOf(WBPATH + '/') === 0 && LESSON.test(p)); } };
   var isRefl = function () { return /^\/c\/reflections\/?$/.test(location.pathname); };
-  var isMentor = function () { return /^\/c\/mentorship\/?$/.test(location.pathname) && /[?&]view=mentor/.test(location.search) && state.admin === true; };
+  var onMentorship = function () { return /^\/c\/mentorship\/?$/.test(location.pathname); };
+  // Guest mentors (data/mentee.json `mentor_emails`, not mentees or Circle admins) only ever see the mentor view, on /c/mentorship
+  var isMentor = function () { return onMentorship() && ((/[?&]view=mentor/.test(location.search) && state.admin === true) || state.guest === true); };
+  var allowed = function () { return state.ok === true || (state.guest === true && onMentorship()); };
   var SKEY = 'ep_su_session';
-  var state = { admin: null, mt: { data: null, err: '', filter: 'all', open: '', busy: '', msg: '' }, session: null, first: '', ok: null, data: null, error: '', busy: '', msg: '', going: {}, room: 'chat', rec: {}, view: '', sFilter: 'all', modal: null, form: {}, progress: '', say: '', picks: {}, books: false, ask: '', rf: { list: null, meta: null, detail: null, id: '', filter: 'cohort', mode: 'read', form: { title: '', body: '' }, vn: 0, ckind: 'landed', ctext: '', replyTo: '', reply: '', ticked: {}, post: false, busy: '', err: '' } };
+  var state = { admin: null, guest: null, mt: { data: null, err: '', filter: 'all', open: '', busy: '', msg: '' }, session: null, first: '', ok: null, data: null, error: '', busy: '', msg: '', going: {}, room: 'chat', rec: {}, view: '', sFilter: 'all', modal: null, form: {}, progress: '', say: '', picks: {}, books: false, ask: '', rf: { list: null, meta: null, detail: null, id: '', filter: 'cohort', mode: 'read', form: { title: '', body: '' }, vn: 0, ckind: 'landed', ctext: '', replyTo: '', reply: '', ticked: {}, post: false, busy: '', err: '' } };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
@@ -85,11 +88,11 @@
   function signIn() {
     return waitForUser(25).then(function (u) {
       var who = String(u.email || '').toLowerCase(), saved = store(SKEY);
-      if (saved) { try { var s = JSON.parse(saved); if (s.ok && s.until > Date.now() && s.who === who) { state.session = s.session; state.first = s.first || ''; state.ok = !!s.ok; state.admin = !!s.admin; return; } } catch (e) {} }
+      if (saved) { try { var s = JSON.parse(saved); if ((s.ok || s.guest) && s.until > Date.now() && s.who === who) { state.session = s.session; state.first = s.first || ''; state.ok = !!s.ok; state.admin = !!s.admin; state.guest = !!s.guest; return; } } catch (e) {} }
       return fetch(API + '/api/member/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identityToken: u.identityToken }) }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r.session) throw new Error('not signed in');
-        state.session = r.session; state.first = r.firstName || ''; state.ok = !!(r.admin || (r.tier && r.tier.tier === 'mentee')); state.admin = !!r.admin;
-        store(SKEY, JSON.stringify({ who: who, session: r.session, first: state.first, ok: state.ok, admin: state.admin, until: Date.now() + 11 * 3600 * 1000 }));
+        state.session = r.session; state.first = r.firstName || ''; state.ok = !!(r.admin || (r.tier && r.tier.tier === 'mentee')); state.admin = !!r.admin; state.guest = !state.ok && !!r.mentor;
+        store(SKEY, JSON.stringify({ who: who, session: r.session, first: state.first, ok: state.ok, admin: state.admin, guest: state.guest, until: Date.now() + 11 * 3600 * 1000 }));
       });
     });
   }
@@ -1114,7 +1117,7 @@
   var MT_KIND = { hours: 'Hours', handin: 'Hand-ins', reflection: 'Reflections' };
   function mentorHtml() {
     var m = state.mt, d = m.data;
-    var head = '<div class="esu-eye">Sahṛdaya Upāya · Mentor view</div><div class="esu-head"><div><h1 class="esu-h1">Your <em>review</em> queue.</h1><div class="esu-sub">' + (d ? esc(dayFmt(d.today, { weekday: 'long', day: 'numeric', month: 'long' })) + (d.rotation ? ' · rotation ' + d.rotation.n + ' ends ' + esc(dayFmt(d.rotation.to, { day: 'numeric', month: 'short' })) : '') : 'Opening…') + '</div></div><a class="esu-btn out" href="/c/mentorship">Back to my page</a></div>';
+    var head = '<div class="esu-eye">Sahṛdaya Upāya · Mentor view</div><div class="esu-head"><div><h1 class="esu-h1">Your <em>review</em> queue.</h1><div class="esu-sub">' + (d ? esc(dayFmt(d.today, { weekday: 'long', day: 'numeric', month: 'long' })) + (d.rotation ? ' · rotation ' + d.rotation.n + ' ends ' + esc(dayFmt(d.rotation.to, { day: 'numeric', month: 'short' })) : '') : 'Opening…') + '</div></div>' + (state.guest ? '' : '<a class="esu-btn out" href="/c/mentorship">Back to my page</a>') + '</div>';
     if (m.err && !d) return head + '<p class="esu-err" role="alert">' + esc(m.err) + '</p>';
     if (!d) return head + '<div class="esu-sk"></div><div class="esu-sk"></div>';
     var c = d.counts, tabs = [['all', 'All', c.all], ['hours', 'Hours', c.hours], ['handin', 'Hand-ins', c.handin], ['reflection', 'Reflections', c.reflection]];
@@ -1457,7 +1460,7 @@
   }
   var HOST = '[data-testid="circle-ai-shell-workspace-body"]';
   function mount() {
-    if (!PAGE.test(location.pathname) || state.ok !== true) return;
+    if (!PAGE.test(location.pathname) || !allowed()) return;
     // Circle's own page, with Edit lessons, when asked for (?native=1)
     if (/[?&]native=1/.test(location.search)) { unmount(); drawStrip(); return; }
     // A lesson page stays Circle's own; it only gets the strip at the top
@@ -1506,10 +1509,11 @@
     started = true; css();
     state.data = cached();
     // A mentee seen before this session: take the space at once so the hub doesn't flash up first
-    if (store(SKEY)) { try { var s = JSON.parse(store(SKEY)); if (s.until > Date.now() && s.who === String((window.circleUser && window.circleUser.email) || '').toLowerCase()) { if (s.ok) { state.admin = !!s.admin; setMentee('yes'); } } } catch (e) {} }
+    if (store(SKEY)) { try { var s = JSON.parse(store(SKEY)); if (s.until > Date.now() && s.who === String((window.circleUser && window.circleUser.email) || '').toLowerCase()) { if (s.ok) { state.admin = !!s.admin; setMentee('yes'); } else if (s.guest && onMentorship()) { state.guest = true; setMentee('yes'); } } } catch (e) {} }
     signIn().catch(function () { return retrySignIn(0); }).then(function () {
-      setMentee(state.ok ? 'yes' : 'no');
-      if (!state.ok) { unmount(); return; }
+      setMentee(allowed() ? 'yes' : 'no');
+      if (!allowed()) { unmount(); return; }
+      if (!state.ok) { mount(); render(); return loadMentor(); }
       if (isLesson()) { mount(); return loadWb(); }
       mount(); render(); if (isWorkbook()) { if (state.ok) loadWb(); return load(); } loadPods(); loadPp(); if (currentView() === 'schedule') loadSched(); return isRefl() ? startRefl() : isMentor() ? loadMentor() : load();
     }).catch(function () { if (state.ok === true) { state.error = state.error || 'Something went wrong loading your page. Please refresh.'; return; } failSoft(); })
@@ -1527,7 +1531,7 @@
     if (timer) return;
     timer = setTimeout(function () {
       timer = null;
-      if (!PAGE.test(location.pathname)) { unmount(); return; }
+      if (!PAGE.test(location.pathname) || (started && state.ok !== true && state.guest !== null && !allowed())) { unmount(); return; }
       var moved = location.pathname !== lastPath; lastPath = location.pathname;
       if (!started) start(); else { if (moved && state.ok === true && (isWorkbook() || isLesson())) { loadWb(); if (isWorkbook() && !state.data) load(); } mount(); if (root && isRefl() && state.rf.list === null && state.ok === true) startRefl(); else if (root && isMentor() && state.mt.data === null && !state.mt.err) loadMentor().then(render); else if (root && moved) render(); }
     }, 250);

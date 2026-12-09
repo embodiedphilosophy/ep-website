@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import pages from '@/lib/lp/pages';
 import { getSite } from '@/lib/content';
+import { landingRows } from '@/lib/lp/content';
+import { calendarConfigured, loadCalendar } from '@/lib/calendar';
 
 // Every landing page under /lp/, for the ops dashboard's Landing Pages screen (ops.embodiedphilosophy.com/ops/landing).
 // The list is built from the app/lp/ folders at build time (scripts/lp-index.mjs), so a new page shows up on its
@@ -29,7 +31,17 @@ export async function GET(req) {
     startsAt: p.startsAt || '',
     endsAt: p.endsAt || '',
     series: p.series || '',
+    editable: !!p.editable,
   }));
+  // Pages made in Ops ("Site Landing Pages", live): title from the page, dates from the program's sessions
+  const rows = (await landingRows().catch(() => [])).filter(r => r.content && String(r.status).toLowerCase() === 'live' && !pages.some(p => p.slug === r.slug));
+  const cal = rows.length && calendarConfigured() ? await loadCalendar().catch(() => []) : [];
+  for (const r of rows) {
+    const days = cal.filter(e => e.series === r.series).map(e => e.date).sort();
+    out.push({ slug: r.slug, title: r.content.hero?.title || r.slug, teacher: (r.content.teachers?.list || []).map(t => t.name).filter(Boolean).join(', '),
+      url: `${BASE}/lp/${r.slug}`, checkoutUrl: (r.content.checkout?.key && site.links?.[r.content.checkout.key]) || r.content.checkout?.url || '',
+      publishedAt: r.published_at || '', startsAt: days[0] || '', endsAt: days.at(-1) || '', series: r.series || '', editable: true });
+  }
   return NextResponse.json({ pages: out }, { headers: { ...cors(req), 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } });
 }
 

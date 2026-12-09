@@ -3,9 +3,10 @@ import { programSessions } from '@/lib/lp/sessions';
 import { landingRow, previewToken } from '@/lib/lp/content';
 import { getSite } from '@/lib/content';
 import SeasonPage from '../_kit/SeasonPage';
+import SymposiumPage, { withSessions } from '../_kit/SymposiumPage';
 
-// A landing page made in Ops (Programs → a program → Landing page → Start a landing page): one row of the "Site Landing
-// Pages" tab, drawn with the season layout. Live pages show to everyone; a draft only with its preview link from Ops.
+// A landing page made in Ops (Programs → a program → Build a landing page): one row of the "Site Landing Pages" tab, drawn with
+// its layout (the season design, or Meditation Resolution's for a pay-what-you-can page). Live pages show to everyone; a draft only with its preview link from Ops.
 // A folder in app/lp/ with the same name wins over this page.
 export const revalidate = 300;
 
@@ -33,10 +34,13 @@ export default async function LandingPage({ params, searchParams }) {
   const c = got.row.content;
   const site = await getSite().catch(() => ({ links: {} }));
   const checkout = (c.checkout?.key && site.links?.[c.checkout.key]) || c.checkout?.url || '';
-  const list = (await programSessions(got.row.series)) || [];
-  const sessions = list.map((s, i) => [s.n, s.day, s.title || (i === list.length - 1 && list.length > 2 ? 'Closing' : `Session ${s.n}`), s.teachers, s.summary]);
+  const list = ((await programSessions(got.row.series)) || []).filter(s => !s.whole);
+  const sessions = list.map((s, i) => [String(i + 1), s.day, s.title || (i === list.length - 1 && list.length > 2 ? 'Closing' : `Session ${i + 1}`), s.teachers, s.summary]);
+  const draft = !got.live && <p style={{ background: '#FFF4D6', padding: '10px 16px', textAlign: 'center', fontSize: 14, margin: 0 }}>Preview: this page is a draft and isn’t public yet.</p>;
+  // Meditation Resolution's design (a pay-what-you-can page made in Ops), else the season design
+  if (c.layout === 'symposium') return <>{draft}<SymposiumPage c={{ ...c, days: { ...(c.days || {}), list: withSessions(c.days?.list, list) } }} site={site} checkout={checkout} /></>;
   return (<>
-    {!got.live && <p style={{ background: '#FFF4D6', padding: '10px 16px', textAlign: 'center', fontSize: 14, margin: 0 }}>Preview: this page is a draft and isn’t public yet.</p>}
+    {draft}
     <SeasonPage c={c} sessions={sessions} checkout={checkout} />
   </>);
 }

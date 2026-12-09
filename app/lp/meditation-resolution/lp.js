@@ -5,6 +5,7 @@
 const lp = {
   title: 'Meditation Resolution 2027: A New Year Symposium',
   teacher: 'Nataraj Chaitanya, Tova Olsson, Floss Harry, Oneika Mays, Dr. Abha Rajbhandari',
+  series: 'meditation-resolution-2027', // the Ops program: each day's meditation and lecture (title, description, teacher, time) come from its sessions
   startsAt: '2027-01-01',
   endsAt: '2027-01-05',
   checkoutKey: 'medresCheckout',

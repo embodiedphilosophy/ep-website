@@ -7,8 +7,9 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dir = path.join(root, 'app/lp');
+// [slug] (pages made in Ops) and _kit (the shared layout) aren't pages of their own
 const slugs = fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true })
-  .filter(d => d.isDirectory() && fs.existsSync(path.join(dir, d.name, 'page.js'))).map(d => d.name).sort() : [];
+  .filter(d => d.isDirectory() && !/^[[_(]/.test(d.name) && fs.existsSync(path.join(dir, d.name, 'page.js'))).map(d => d.name).sort() : [];
 
 const lines = [], entries = [];
 slugs.forEach((slug, i) => {

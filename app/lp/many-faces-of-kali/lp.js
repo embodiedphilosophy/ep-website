@@ -8,5 +8,6 @@ const lp = {
   endsAt: '2027-03-17',
   checkoutKey: 'sadhanaWinter',
   checkout: 'https://ss.embodiedphilosophy.com/checkout/sadhana-school-winter',
+  editable: true, // its words, pictures and prices are edited in Ops (Programs → the program → Landing page)
 };
 export default lp;

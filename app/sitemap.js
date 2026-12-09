@@ -1,12 +1,14 @@
 import { publishedCourseSlugs } from '@/lib/coursepages';
 import landingPages from '@/lib/lp/pages';
+import { landingRows } from '@/lib/lp/content';
 const BASE = 'https://www.embodiedphilosophy.com';
 export const revalidate = 3600;
 export default async function sitemap() {
   const pages = ['', '/wisdom-school', '/sadhana-school', '/events', '/living-room-lectures', '/meditation-pass', '/continuing-education', '/podcast', '/about', '/teachers', '/contribute', '/help', '/contact', '/samyama'];
   const courses = (await publishedCourseSlugs().catch(() => [])).map(s => `/courses/${s}`);
   // Every landing page under /lp/ (the same list as /api/landing-pages)
-  const lps = landingPages.map(p => `/lp/${p.slug}`);
+  const made = (await landingRows().catch(() => [])).filter(r => String(r.status).toLowerCase() === 'live' && !landingPages.some(p => p.slug === r.slug));
+  const lps = [...landingPages, ...made].map(p => `/lp/${p.slug}`);
   return [...pages, ...lps, ...courses].map(p => ({
     url: BASE + p,
     lastModified: new Date(),

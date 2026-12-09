@@ -1,6 +1,6 @@
 // The season landing page layout (first made for The Many Faces of Kālī), drawn from content: the page's own defaults with
 // anything written in Ops over them (lib/lp/content.js). Any landing page made in Ops uses it (app/lp/[slug]/page.js).
-// Sections with nothing in them are left out. In text, [words](link) makes a link; a blank line starts a new paragraph.
+// Sections with nothing in them are left out. In text, [words](link) makes a link, *words* italic; a blank line starts a new paragraph.
 import { Fragment } from 'react';
 
 const CSS = `
@@ -32,15 +32,20 @@ const CSS = `
 @media(max-width:720px){.mk-teachers,.mk-plans{grid-template-columns:1fr}.mk-day{grid-template-columns:1fr;gap:12px}.mk-when{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.mk-n{font-size:36px}.mk-hero{margin:0 auto}}
 `;
 
-const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+// [words](link) → a link; *words* → italic
+const MARK = /\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\n]+)\*/g;
 export function Rich({ text = '' }) {
-  const out = []; let last = 0, m, i = 0;
-  const s = String(text || '');
-  while ((m = LINK.exec(s))) { out.push(s.slice(last, m.index)); out.push(<a key={i++} href={m[2]}>{m[1]}</a>); last = m.index + m[0].length; }
-  out.push(s.slice(last)); LINK.lastIndex = 0;
+  const out = [], s = String(text || ''); let last = 0, m, i = 0;
+  MARK.lastIndex = 0;
+  while ((m = MARK.exec(s))) {
+    out.push(s.slice(last, m.index));
+    out.push(m[1] ? <a key={i++} href={m[2]}>{m[1]}</a> : <i key={i++}>{m[3]}</i>);
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
   return <>{out.map((x, k) => <Fragment key={`t${k}`}>{x}</Fragment>)}</>;
 }
-const paras = t => String(t || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+export const paras = t => String(t || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 const has = x => Array.isArray(x) ? x.length > 0 : !!String(x || '').trim();
 
 // c: content (see app/lp/many-faces-of-kali/content.js); sessions: [[n, date, title, lead, description]]; checkout: the main link

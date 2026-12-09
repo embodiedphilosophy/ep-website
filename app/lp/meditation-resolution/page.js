@@ -2,6 +2,7 @@ import { getSite, photoKey } from '@/lib/content';
 import { landingRow, merged } from '@/lib/lp/content';
 import { Rich, paras } from '../_kit/SeasonPage';
 import lp from './lp';
+import { programSessions } from '@/lib/lp/sessions';
 import DEFAULTS from './content';
 
 // Every word, picture, price, time and link is edited in Ops (Programs → Meditation Resolution → Landing page) and saved to the
@@ -34,8 +35,24 @@ function Rings() {
 
 const list = x => Array.isArray(x) ? x : [];
 
+// The program's sessions (Ops: "Meditation: …" and "Lecture: …" on each day) over the page's own words: by day, in date order
+function withSessions(days, rows) {
+  const ses = (rows || []).filter(r => !r.whole && /^(meditation|lecture)\s*:/i.test(r.title));
+  if (!ses.length) return days;
+  const dates = [...new Set(ses.map(r => r.date))].sort();
+  return days.map((d, i) => {
+    const mine = ses.filter(r => r.date === dates[i]), med = mine.find(r => /^meditation/i.test(r.title)), lec = mine.find(r => /^lecture/i.test(r.title));
+    const strip = t => t.replace(/^(meditation|lecture)\s*:\s*/i, '');
+    return { ...d,
+      ...(med ? { med_title: strip(med.title) || d.med_title, med_text: med.summary || d.med_text, med_time: med.time, med_teachers: med.teachers } : {}),
+      ...(lec ? { lecture_title: strip(lec.title) || d.lecture_title, lecture_text: lec.summary || d.lecture_text, lecture_time: lec.time || d.lecture_time, lecture_teachers: lec.teachers } : {}) };
+  });
+}
+
 export default async function MeditationResolution() {
-  const [c, site] = await Promise.all([content(), getSite()]);
+  const [c0, site] = await Promise.all([content(), getSite()]);
+  const rows = await programSessions(lp.series).catch(() => null);
+  const c = { ...c0, days: { ...(c0.days || {}), list: withSessions(list(c0.days?.list), rows) } };
   const checkout = (c.checkout?.key && site.links[c.checkout.key]) || c.checkout?.url || site.links[lp.checkoutKey] || lp.checkout;
   const h = c.hero || {}, intro = c.intro || {}, days = c.days || {}, limbs = c.limbs || {}, te = c.teachers || {}, src = c.source || {}, q = c.quote || {}, join = c.join || {}, next = c.next || {}, faq = c.faq || {}, end = c.closing || {};
   const medTime = c.times?.meditation || '', lecTime = d => d.lecture_time || c.times?.lecture || '';
@@ -77,13 +94,13 @@ export default async function MeditationResolution() {
                 <p className="mr-day-when">{d.date}{d.limb && <> · <i>{d.limb}</i></>}</p>
                 <div className="mr-day-cols">
                   <div>
-                    <p className="mr-tag">{medTime ? <>Meditation · {medTime}</> : 'Meditation'}</p>
+                    <p className="mr-tag">{(d.med_time || medTime) ? <>Meditation · {d.med_time || medTime}</> : 'Meditation'}{d.med_teachers ? <> · with {d.med_teachers}</> : null}</p>
                     <h3>{d.med_title}</h3>
                     {d.sutra && <p className="mr-skt">{d.sutra} <span>{d.ref}</span></p>}
                     {d.med_text && <p><Rich text={d.med_text} /></p>}
                   </div>
                   <div>
-                    <p className="mr-tag">{d.tradition && lecTime(d) ? <>Lecture · {d.tradition} · {lecTime(d)}</> : d.tradition ? <>Lecture · {d.tradition}</> : lecTime(d) ? <>Lecture · {lecTime(d)}</> : 'Lecture'}</p>
+                    <p className="mr-tag">{d.tradition && lecTime(d) ? <>Lecture · {d.tradition} · {lecTime(d)}</> : d.tradition ? <>Lecture · {d.tradition}</> : lecTime(d) ? <>Lecture · {lecTime(d)}</> : 'Lecture'}{d.lecture_teachers ? <> · with {d.lecture_teachers}</> : null}</p>
                     <h3>{d.lecture_title}</h3>
                     {d.lecture_text && <p><Rich text={d.lecture_text} /></p>}
                   </div>

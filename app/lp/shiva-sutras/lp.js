@@ -4,6 +4,6 @@ const lp = {
   "title": "Śiva Sūtras: Opening to Absolute Consciousness",
   "teacher": "Jacob Kyle",
   "checkoutKey": "shivaSutrasCheckout",
-  "checkout": "https://embodied-philosophy-2.kit.com/products/shiva-sutras"
+  "checkout": "https://go.embodiedphilosophy.com/products/shiva-sutras"
 };
 export default lp;

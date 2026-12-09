@@ -2,14 +2,25 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Analytics } from '@vercel/analytics/next';
-import { captureUtm, persistUtm, withUtm } from '@/lib/utm';
+import { track } from '@vercel/analytics';
+import { captureUtm, persistUtm, withUtm, getUtm } from '@/lib/utm';
 
 // Vercel Analytics: cookieless, always on.
 // Meta Pixel: loads only after consent in the EU/EEA, UK and Switzerland; elsewhere it loads unless the visitor opts out.
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const KEY = 'ep-consent'; // 'granted' | 'denied'
 const CONSENT_REGIONS = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
-const CHECKOUT = /embodiedphilosophy\.org\/offers|kit\.com\/products|enroll\.embodiedphilosophy\.com|ss\.embodiedphilosophy\.com\/checkout|school\.embodiedphilosophy\.com\/offers/;
+// Every checkout address, Kit's own domain (go.embodiedphilosophy.com/products/…) included: until Dec 2026 those clicks sent Meta no InitiateCheckout and got no campaign tags
+const CHECKOUT = /embodiedphilosophy\.org\/offers|kit\.com\/products|go\.embodiedphilosophy\.com\/products|enroll\.embodiedphilosophy\.com|ss\.embodiedphilosophy\.com\/checkout|school\.embodiedphilosophy\.com\/offers/;
+const checkoutKind = href => (/kit\.com\/products|go\.embodiedphilosophy\.com\/products/.test(href) ? 'kit' : /ss\.embodiedphilosophy\.com/.test(href) ? 'circle' : 'other');
+// The Enroll click as a Vercel Analytics event (cookieless, no consent needed: no person, only the page and the campaign tags), for Ops' ads pages:
+// visits → checkout clicks per campaign and ad (ep-ops lib/ops/pagevisits.js). Properties stay under Vercel's limit of 8.
+export function trackCheckout(name, href) {
+  try {
+    const u = getUtm();
+    track(name, { page: window.location.pathname.slice(0, 100), kind: checkoutKind(href || ''), campaign: (u.utm_campaign || '').slice(0, 80), content: (u.utm_content || '').slice(0, 80), source: (u.utm_source || '').slice(0, 40) });
+  } catch {}
+}
 
 function loadPixel() {
   if (!PIXEL || window.fbq) return;
@@ -51,11 +62,14 @@ export default function Tracking() {
     if (ready && window.fbq) window.fbq('track', 'PageView');
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Clicks through to any checkout → InitiateCheckout
+  // Clicks through to any checkout → Meta's InitiateCheckout, and Vercel's checkout_click (also the Enroll button that opens the email step: the click is the same)
   useEffect(() => {
     const onClick = e => {
       const a = e.target.closest?.('a[href]');
-      if (a && CHECKOUT.test(a.href) && (a.href = withUtm(a.href)) && window.fbq) window.fbq('track', 'InitiateCheckout', { content_name: (a.textContent || '').trim().slice(0, 80) });
+      if (!a || !CHECKOUT.test(a.href)) return;
+      a.href = withUtm(a.href);
+      trackCheckout('checkout_click', a.href);
+      if (window.fbq) window.fbq('track', 'InitiateCheckout', { content_name: (a.textContent || '').trim().slice(0, 80) });
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);

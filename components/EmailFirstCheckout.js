@@ -1,6 +1,7 @@
 'use client';
 import { useId, useRef, useState } from 'react';
 import { getUtm, getFirstTouch } from '@/lib/utm';
+import { trackCheckout } from './Tracking';
 
 // An "Enroll" button for a Kit checkout that asks for an email first (Dec 2026). Kit's checkout can't carry the ad that brought someone through
 // to their purchase, so the email lets the site match the purchase to the ad afterwards (lib/attribution/store.js), and gives Meta its
@@ -32,6 +33,7 @@ export default function EmailFirstCheckout({ href, className, children }) {
         body: JSON.stringify({ email, checkout: href, utm, track, landing: window.location.pathname, ...(track ? { fbc: fbcOf(u), fbp: cookie('_fbp') } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 400 && j.error && /email/i.test(j.error)) { setErr(j.error); setBusy(false); return; }
+      trackCheckout('checkout_email', href);   // went on past the email step (Vercel Analytics, no person)
       window.location.href = r.ok && j.url ? j.url : href;
     } catch { window.location.href = href; }
   }

@@ -1,105 +1,27 @@
 import { getSite, photoKey } from '@/lib/content';
+import { landingRow, merged } from '@/lib/lp/content';
+import { Rich, paras } from '../_kit/SeasonPage';
 import lp from './lp';
+import DEFAULTS from './content';
 
+// Every word, picture, price, time and link is edited in Ops (Programs → Meditation Resolution → Landing page) and saved to the
+// "Site Landing Pages" tab; until then (or when the tab can't be read) the page shows content.js.
 export const revalidate = 300;
-export const metadata = {
-  title: 'Meditation Resolution 2027: A New Year Symposium — Pay What You Can — Embodied Philosophy',
-  description: 'Begin 2027 in practice. Five days, January 1–5: five guided meditations on dhāraṇā, dhyāna and samādhi, and five lectures on the world’s traditions of meditation. Pay what you can, including nothing.',
-};
+const SLUG = 'meditation-resolution';
 
-// Session times (US Eastern). Meditations are at 9am every day; lectures at 2pm, except Saturday Jan 2,
-// when the lecture moves to 5pm to fit the lecturer's schedule (decided Dec 7, 2026).
-const MED_TIME = '9am ET';
-const LECTURE_TIME = '2pm ET';
-const LECTURE_TIME_BY_DAY = { '2': '5pm ET' };
-const lectureTime = n => LECTURE_TIME_BY_DAY[n] || LECTURE_TIME;
-
-// [n, date, limb, meditation title, sūtra, reference, meditation, lecture tradition, lecture title, lecture]
-const DAYS = [
-  ['1', 'Fri Jan 1', 'Dhāraṇā', 'Binding attention to a place',
-    'deśabandhaś cittasya dhāraṇā', 'Yoga Sūtra 3.1',
-    'Patañjali’s definition is spatial: dhāraṇā is “binding the mind to a place.” The commentary names the places: the navel, the lotus of the heart, the light in the head, the tip of the nose, or an outer object. We choose one, and practise the simplest act in meditation, which is coming back.',
-    'Classical Yoga', 'Patañjali’s map of the mind',
-    'What the Yoga Sūtra means by the mind (citta) and its fluctuations, why it puts the three inner limbs last of eight, and what it thinks meditation is for.'],
-  ['2', 'Sat Jan 2', 'Dhyāna', 'The unbroken stream',
-    'tatra pratyayaikatānatā dhyānam', 'Yoga Sūtra 3.2',
-    'When returning stops being effort, dhāraṇā becomes dhyāna: “a single, continuous extension of awareness there.” The commentary describes a stream of like moments of awareness that no other kind of thought breaks into.',
-    'Buddhist traditions', 'Calm and insight',
-    'Śamatha and vipaśyanā, and the four jhānas (jhāna is the Pali form of dhyāna). How Buddhist meditation shares Patañjali’s vocabulary, and where it disagrees about what meditation reveals.'],
-  ['3', 'Sun Jan 3', 'Samādhi', 'Only the object shines',
-    'tad evārthamātranirbhāsaṃ svarūpaśūnyam iva samādhiḥ', 'Yoga Sūtra 3.3',
-    'Samādhi is “that same meditation, when only the object shines forth, as if empty of its own form.” The sense of doing the meditation drops away. We look at what the “as if” (iva) is doing, and why the tradition never says the self simply vanishes.',
-    'Christian contemplation', 'Prayer without images',
-    'From the Desert Fathers to The Cloud of Unknowing: contemplative prayer as a letting go of thoughts and images, read alongside samādhi “as if empty of its own form.”'],
-  ['4', 'Mon Jan 4', 'Saṃyama', 'The three held as one',
-    'trayam ekatra saṃyamaḥ · tajjayāt prajñālokaḥ', 'Yoga Sūtra 3.4–5',
-    '“The three on a single object is saṃyama,” literally a “holding together.” Mastering it, Patañjali says, brings the light of insight (prajñāloka). We practise the three as one movement.',
-    'Meditation and the modern mind', 'Attention, then and now',
-    'What today’s research on attention and mind-wandering can and can’t tell us about saṃyama. An opening to Wisdom School’s 2027 theme, The Attention Project.'],
-  ['5', 'Tue Jan 5', 'Recognition', 'The supreme meditation',
-    'yogena yogo jñātavyaḥ', 'Yoga Bhāṣya on 3.6',
-    'We close with a dhāraṇā from the Vijñāna Bhairava, practised as recognition rather than effort, and with the commentary’s advice for the year ahead: “yoga is known through yoga.”',
-    'Kashmir Śaivism', 'Meditation as recognition',
-    'How Abhinavagupta and Kṣemarāja reread the limbs of yoga, and why the Pratyabhijñā tradition treats the goal of meditation as something recognized, not produced.'],
-];
-
-// The symposium faculty. Photos come from the Teachers tab (site.photos); a teacher without one shows initials.
-const TEACHERS = [
-  ['Nataraj Chaitanya', 'Faculty, Wisdom School & Sādhana School',
-    'Has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri; based in Melbourne.'],
-  ['Tova Olsson', 'Founder, Saraswati Studies',
-    'Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.'],
-  ['Floss Harry', 'Faculty, Meditation Mondays',
-    'Yoga teacher and embodied philosophy facilitator (MPhil, Cambridge) who approaches philosophy as lived practice, drawing on the wisdom traditions of East and West. Leads the Somatic stream of Meditation Mondays.'],
-  ['Oneika Mays', 'Faculty, Meditation Mondays',
-    'Leads the Metta stream of Meditation Mondays: loving-kindness practice that widens care from yourself outward, one breath at a time.'],
-  ['Dr. Abha Rajbhandari', 'Faculty, Meditation Mondays',
-    'Leads the Neuroscience & Yoga stream of Meditation Mondays, teaching what attention, breath and stillness do in the nervous system, and how to use them.'],
-];
-// Photos already on ep-media, used if the Teachers tab has none.
-const PHOTOS = { 'floss harry': 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/floss-harry.jpg' };
 const initials = n => n.replace(/^Dr\.?\s+/, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+// Photos already on ep-media, used if neither the page nor the Teachers tab has one.
+const PHOTOS = { 'floss harry': 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/floss-harry.jpg' };
 
-const SUTRAS = [
-  ['3.1', 'deśabandhaś cittasya dhāraṇā', 'Dhāraṇā is binding the mind to a place.'],
-  ['3.2', 'tatra pratyayaikatānatā dhyānam', 'Dhyāna is the unbroken extension of awareness there.'],
-  ['3.3', 'tad evārthamātranirbhāsaṃ svarūpaśūnyam iva samādhiḥ', 'Samādhi is that same meditation, when only the object shines forth, as if empty of its own form.'],
-  ['3.4', 'trayam ekatra saṃyamaḥ', 'The three on a single object is saṃyama.'],
-  ['3.5', 'tajjayāt prajñālokaḥ', 'From mastering it comes the light of insight.'],
-  ['3.6', 'tasya bhūmiṣu viniyogaḥ', 'It is applied in stages.'],
-];
+async function content() {
+  const row = await landingRow(SLUG).catch(() => null);
+  return merged(DEFAULTS, row?.content);
+}
 
-const TIERS = [
-  ['Scholarship seat', '$108', 'Covers your place and helps fund a scholarship seat in Sādhana School.'],
-  ['Sharing', '$54', 'Covers your place and helps cover someone else’s.'],
-  ['Your place', '$27', 'Covers your own place and pays the teachers for their time.', true],
-  ['Whatever you can', 'Any', 'Including nothing. If you can’t give this year, please come anyway.'],
-];
-
-const NEXT = [
-  ['Meditation Pass', 'Meditation Mondays, live every week with Embodied Philosophy faculty, plus the replays.', '/meditation-pass'],
-  ['Wisdom School', '2027 is The Attention Project: a year of study on the faculty this week trains, plus Meditation Mondays.', '/wisdom-school'],
-  ['Sādhana School', 'For those ready to go deeper. The Winter term, The Many Faces of Kālī, begins January 27.', '/sadhana-school'],
-];
-
-const FAQ = [
-  ['Do I need experience with meditation?', 'None. The meditations are guided from the beginning and build on one another, and every Sanskrit term in the lectures is translated and explained. Long-time practitioners will find plenty to go deeper with.'],
-  ['Do I have to come to both sessions each day?', 'No. Come to whichever you can. Many people sit the meditation live and watch the lecture later. Every session is recorded, and the replays stay in your dashboard.'],
-  ['When are the sessions?', `Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. Each day’s meditation is at ${MED_TIME} and the lecture at ${LECTURE_TIME}, except on Saturday, January 2, when the lecture is at ${lectureTime('2')}. How to join comes in your confirmation email.`],
-  ['How does “pay what you can” work?', 'You choose your amount when you register, and it can be nothing. The suggestions are a guide: $27 covers your own place, and anything above that helps someone else take part. Everyone receives all ten sessions.'],
-  ['Why a symposium?', 'The Greek symposion meant “drinking together.” Ours is a gathering to sit and think together: a practice each morning of the new year, and a conversation across the traditions that have mapped the same inner territory.'],
-  ['What if it isn’t right for me?', 'If you gave a contribution and want it back, write to hello@embodiedphilosophy.com within 30 days and we’ll refund it within 5 business days.'],
-];
-
-// Campaign art (MR27 collage series), one tile per day: [image, ground colour, text is dark?]
-const ART = n => `/mr27/collage-${n}.webp`;
-const DAY_ART = [
-  ['02', '#E790BB', true],   // the eye on the target: dhāraṇā
-  ['04', '#93BADB', true],   // moon over the waves: dhyāna
-  ['05', '#16151B', false],  // the figure dissolving into gold: samādhi
-  ['07', '#78B5B0', true],   // three circles held as one: saṃyama
-  ['03', '#EFB399', true],   // the wheel between two hands: recognition
-];
+export async function generateMetadata() {
+  const c = await content();
+  return { title: c.meta?.title || DEFAULTS.meta.title, description: c.meta?.description || '', ...(c.meta?.image ? { openGraph: { images: [c.meta.image] } } : {}) };
+}
 
 function Rings() {
   return (
@@ -110,162 +32,161 @@ function Rings() {
   );
 }
 
+const list = x => Array.isArray(x) ? x : [];
+
 export default async function MeditationResolution() {
-  const site = await getSite();
-  const checkout = site.links[lp.checkoutKey] || lp.checkout;
+  const [c, site] = await Promise.all([content(), getSite()]);
+  const checkout = (c.checkout?.key && site.links[c.checkout.key]) || c.checkout?.url || site.links[lp.checkoutKey] || lp.checkout;
+  const h = c.hero || {}, intro = c.intro || {}, days = c.days || {}, limbs = c.limbs || {}, te = c.teachers || {}, src = c.source || {}, q = c.quote || {}, join = c.join || {}, next = c.next || {}, faq = c.faq || {}, end = c.closing || {};
+  const medTime = c.times?.meditation || '', lecTime = d => d.lecture_time || c.times?.lecture || '';
   return (
     <div className="mr">
       <style>{CSS}</style>
 
       <section className="mr-sec mr-indigo mr-hero"><div className="wrap mr-split">
         <div>
-          <span className="mr-label">Pay what you can</span>
-          <h1>Meditation Resolution 2027</h1>
-          <p className="mr-sub">A New Year Symposium on Saṃyama</p>
-          <p className="mr-lede">Five guided meditations on the three inner limbs of yoga, <i>dhāraṇā</i>, <i>dhyāna</i> and <i>samādhi</i>. Five lectures on how the world’s traditions have practised them. One point to return to, all year.</p>
-          <ul className="mr-facts"><li>January 1–5, 2027</li><li>5 meditations · 5 lectures</li><li>Live on Zoom, with replays</li></ul>
+          {h.label && <span className="mr-label">{h.label}</span>}
+          <h1>{h.title}</h1>
+          {h.subtitle && <p className="mr-sub">{h.subtitle}</p>}
+          {h.lede && <p className="mr-lede"><Rich text={h.lede} /></p>}
+          {list(h.facts).length > 0 && <ul className="mr-facts">{list(h.facts).filter(Boolean).map(f => <li key={f}>{f}</li>)}</ul>}
           <div className="mr-btns">
-            <a className="mr-btn mr-btn-gold" href={checkout}>Save your place</a>
-            <a className="mr-btn mr-btn-line" href="#days">See the five days</a>
+            {h.cta_label && <a className="mr-btn mr-btn-gold" href={checkout}>{h.cta_label}</a>}
+            {h.cta2_label && <a className="mr-btn mr-btn-line" href={h.cta2_href || '#days'}>{h.cta2_label}</a>}
           </div>
         </div>
-        <img className="mr-art mr-hero-art" src={ART('01')} alt="A gold-leaf meditator with a bindu at the crown, inside concentric rings" />
+        {h.image && <img className="mr-art mr-hero-art" src={h.image} alt={h.image_alt || ''} />}
       </div></section>
 
-      <section className="mr-sec mr-orange"><div className="wrap mr-split mr-split-rev">
-        <img className="mr-art" src={ART('06')} alt="A collage of a seated yogi inside an arch, with a gold triangle at the heart" />
+      {(intro.heading || intro.body) && <section className="mr-sec mr-orange"><div className="wrap mr-split mr-split-rev">
+        {intro.image && <img className="mr-art" src={intro.image} alt={intro.image_alt || ''} />}
         <div>
-          <h2 className="mr-big">Begin the new year with attention.</h2>
-          <p>Each January, Embodied Philosophy opens the year with Meditation Resolution. We’ve sat with the five elements, the five kleśas and the five kośas. This year we go to the heart of meditation itself.</p>
-          <p>Most resolutions fail for the same reason most meditation sessions feel like failures: the mind wanders. The yoga tradition doesn’t treat that as a problem to fix before practice begins. Wandering, and returning, <i>is</i> the practice. The third chapter of the <i>Yoga Sūtra</i> describes where the returning leads, and the symposium asks how other traditions have mapped the same road.</p>
+          {intro.heading && <h2 className="mr-big">{intro.heading}</h2>}
+          {paras(intro.body).map((p, i) => <p key={i}><Rich text={p} /></p>)}
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-cream" id="days"><div className="wrap">
-        <span className="mr-label mr-label-ink">The five days</span>
-        <h2 className="mr-h2">A meditation and a lecture, every day.</h2>
+      {list(days.list).length > 0 && <section className="mr-sec mr-cream" id="days"><div className="wrap">
+        {days.label && <span className="mr-label mr-label-ink">{days.label}</span>}
+        {days.heading && <h2 className="mr-h2">{days.heading}</h2>}
         <ol className="mr-days">
-          {DAYS.map(([n, date, limb, mt, skt, ref, md, trad, lt, ld], i) => {
-            const [img, ground, dark] = DAY_ART[i];
-            return (
-              <li key={n} className={`mr-day${dark ? '' : ' mr-day-light'}`} style={{ background: ground }}>
-                <div className="mr-day-art"><img src={ART(img)} alt="" /><span className="mr-day-n">{n}</span></div>
-                <div className="mr-day-body">
-                  <p className="mr-day-when">{date} · <i>{limb}</i></p>
-                  <div className="mr-day-cols">
-                    <div>
-                      <p className="mr-tag">Meditation · {MED_TIME}</p>
-                      <h3>{mt}</h3>
-                      <p className="mr-skt">{skt} <span>{ref}</span></p>
-                      <p>{md}</p>
-                    </div>
-                    <div>
-                      <p className="mr-tag">Lecture · {trad} · {lectureTime(n)}</p>
-                      <h3>{lt}</h3>
-                      <p>{ld}</p>
-                    </div>
+          {list(days.list).map((d, i) => (
+            <li key={`${d.n}-${i}`} className={`mr-day${d.text === 'light' ? ' mr-day-light' : ''}`} style={d.color ? { background: d.color } : undefined}>
+              <div className="mr-day-art">{d.image && <img src={d.image} alt="" />}<span className="mr-day-n">{d.n || i + 1}</span></div>
+              <div className="mr-day-body">
+                <p className="mr-day-when">{d.date}{d.limb && <> · <i>{d.limb}</i></>}</p>
+                <div className="mr-day-cols">
+                  <div>
+                    <p className="mr-tag">{medTime ? <>Meditation · {medTime}</> : 'Meditation'}</p>
+                    <h3>{d.med_title}</h3>
+                    {d.sutra && <p className="mr-skt">{d.sutra} <span>{d.ref}</span></p>}
+                    {d.med_text && <p><Rich text={d.med_text} /></p>}
+                  </div>
+                  <div>
+                    <p className="mr-tag">{d.tradition && lecTime(d) ? <>Lecture · {d.tradition} · {lecTime(d)}</> : d.tradition ? <>Lecture · {d.tradition}</> : lecTime(d) ? <>Lecture · {lecTime(d)}</> : 'Lecture'}</p>
+                    <h3>{d.lecture_title}</h3>
+                    {d.lecture_text && <p><Rich text={d.lecture_text} /></p>}
                   </div>
                 </div>
-              </li>
-            );
-          })}
+              </div>
+            </li>
+          ))}
         </ol>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-paper"><div className="wrap mr-split mr-split-rev">
+      {(limbs.heading || limbs.body) && <section className="mr-sec mr-paper"><div className="wrap mr-split mr-split-rev">
         <figure className="mr-limbs">
-          <img className="mr-art" src={ART('09')} alt="Three collage panels: a target on pink, a seated sage on blue, and gold leaf" />
-          <figcaption><span><b>Dhāraṇā</b>concentration</span><span><b>Dhyāna</b>meditation</span><span><b>Samādhi</b>absorption</span></figcaption>
+          {limbs.image && <img className="mr-art" src={limbs.image} alt={limbs.image_alt || ''} />}
+          {list(limbs.captions).length > 0 && <figcaption>{list(limbs.captions).map(x => <span key={x.term}><b>{x.term}</b>{x.meaning}</span>)}</figcaption>}
         </figure>
         <div>
-          <h2 className="mr-big mr-ink">Three limbs. One practice.</h2>
-          <p><i>Dhāraṇā</i> comes from <i>√dhṛ</i>, to hold. <i>Dhyāna</i> from <i>√dhyai</i>, to contemplate. <i>Samādhi</i> is a “placing together,” and <i>saṃyama</i> a “holding together.” Concentration that deepens becomes meditation; meditation that deepens becomes absorption.</p>
-          <p>Patañjali calls these the <i>inner</i> limbs, then says that even they are outer compared with seedless (<i>nirbīja</i>) samādhi (<i>Yoga Sūtra</i> 3.8). In Kashmir, Kṣemarāja rewrote each limb as a mode of recognition: samādhi is not something you build but something you recognize. <a href="https://read.tarkajournal.com/p/patanjalis-eight-limbs-are-only-one">Read more in Tarka →</a></p>
+          {limbs.heading && <h2 className="mr-big mr-ink">{limbs.heading}</h2>}
+          {paras(limbs.body).map((p, i) => <p key={i}><Rich text={p} /></p>)}
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-plum" id="teachers"><div className="wrap">
+      {list(te.list).length > 0 && <section className="mr-sec mr-plum" id="teachers"><div className="wrap">
         <div className="mr-head-art">
           <div>
-            <span className="mr-label">Your teachers</span>
-            <h2 className="mr-h2">Five teachers, five traditions.</h2>
-            <p className="mr-intro">The symposium is led by Embodied Philosophy faculty, each bringing a lineage and a way of sitting. More teachers may be announced.</p>
+            {te.label && <span className="mr-label">{te.label}</span>}
+            {te.heading && <h2 className="mr-h2">{te.heading}</h2>}
+            {te.intro && <p className="mr-intro"><Rich text={te.intro} /></p>}
           </div>
-          <img className="mr-art mr-corner" src={ART('10')} alt="" />
+          {te.image && <img className="mr-art mr-corner" src={te.image} alt="" />}
         </div>
         <div className="mr-teachers">
-          {TEACHERS.map(([name, role, bio]) => {
-            const photo = site.photos?.[photoKey(name)] || PHOTOS[photoKey(name)];
+          {list(te.list).filter(t => t?.name).map(t => {
+            const photo = t.photo || site.photos?.[photoKey(t.name)] || PHOTOS[photoKey(t.name)];
             return (
-              <article key={name} className="mr-teacher">
-                {photo ? <img src={photo} alt={name} /> : <span className="mr-initials" aria-hidden="true">{initials(name)}</span>}
-                <h3>{name}</h3>
-                <p className="mr-role">{role}</p>
-                <p>{bio}</p>
+              <article key={t.name} className="mr-teacher">
+                {photo ? <img src={photo} alt={t.name} /> : <span className="mr-initials" aria-hidden="true">{initials(t.name)}</span>}
+                <h3>{t.name}</h3>
+                {t.role && <p className="mr-role">{t.role}</p>}
+                {t.bio && <p><Rich text={t.bio} /></p>}
               </article>
             );
           })}
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-cream"><div className="wrap mr-sutra-wrap">
+      {list(src.list).length > 0 && <section className="mr-sec mr-cream"><div className="wrap mr-sutra-wrap">
         <div>
-          <span className="mr-label mr-label-ink">The source</span>
-          <h2 className="mr-h2">Six sūtras that hold the whole practice.</h2>
+          {src.label && <span className="mr-label mr-label-ink">{src.label}</span>}
+          {src.heading && <h2 className="mr-h2">{src.heading}</h2>}
           <ol className="mr-sutras">
-            {SUTRAS.map(([n, skt, en]) => (
-              <li key={n}><span>YS {n}</span><p className="mr-skt">{skt}</p><p>{en}</p></li>
+            {list(src.list).map(x => (
+              <li key={`${x.ref}-${x.sanskrit}`}><span>YS {x.ref}</span><p className="mr-skt">{x.sanskrit}</p><p>{x.english}</p></li>
             ))}
           </ol>
-          <p className="mr-fine">Translations by Embodied Philosophy.</p>
+          {src.note && <p className="mr-fine">{src.note}</p>}
         </div>
-        <img className="mr-art mr-tree" src={ART('08')} alt="A collage of a tree of the subtle body rooted in two hands" />
-      </div></section>
+        {src.image && <img className="mr-art mr-tree" src={src.image} alt={src.image_alt || ''} />}
+      </div></section>}
 
-      <section className="mr-sec mr-indigo mr-quote-sec"><div className="wrap">
+      {q.text && <section className="mr-sec mr-indigo mr-quote-sec"><div className="wrap">
         <Rings />
-        <blockquote className="mr-quote">Yoga is known through yoga. Yoga arises from yoga. Whoever is attentive in yoga delights in yoga for a long time.<cite>Yoga Bhāṣya on Yoga Sūtra 3.6</cite></blockquote>
-      </div></section>
+        <blockquote className="mr-quote">{q.text}{q.cite && <cite>{q.cite}</cite>}</blockquote>
+      </div></section>}
 
-      <section className="mr-sec mr-pink" id="join"><div className="wrap">
-        <span className="mr-label mr-label-ink">Pay what you can</span>
-        <h2 className="mr-h2">No one is kept out by price.</h2>
-        <p className="mr-intro">A set price keeps out exactly the people a new-year practice is for. So we ask everyone to give what’s true for them, and trust that it balances out. Every teacher who leads a session is paid for their time.</p>
+      {list(join.tiers).length > 0 && <section className="mr-sec mr-pink" id="join"><div className="wrap">
+        {join.label && <span className="mr-label mr-label-ink">{join.label}</span>}
+        {join.heading && <h2 className="mr-h2">{join.heading}</h2>}
+        {join.intro && <p className="mr-intro"><Rich text={join.intro} /></p>}
         <div className="mr-tiers">
-          {TIERS.map(([name, amt, desc, suggested]) => (
-            <article key={name} className={`mr-tier${suggested ? ' on' : ''}`}>
-              {suggested && <span className="mr-label mr-badge">Suggested</span>}
-              <h3>{name}</h3><div className="amt">{amt}</div><p>{desc}</p>
+          {list(join.tiers).filter(t => t?.name).map(t => (
+            <article key={t.name} className={`mr-tier${t.suggested ? ' on' : ''}`}>
+              {t.suggested && <span className="mr-label mr-badge">Suggested</span>}
+              <h3>{t.name}</h3><div className="amt">{t.price}</div><p>{t.text}</p>
             </article>
           ))}
         </div>
         <div className="mr-center">
-          <a className="mr-btn mr-btn-indigo" href={checkout}>Save your place — choose your amount</a>
-          <p>Choose your amount when you register. Everyone receives all ten sessions.</p>
+          {join.cta_label && <a className="mr-btn mr-btn-indigo" href={checkout}>{join.cta_label}</a>}
+          {join.note && <p><Rich text={join.note} /></p>}
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-blue"><div className="wrap">
-        <span className="mr-label mr-label-ink">After the five days</span>
-        <h2 className="mr-h2">Keep the resolution.</h2>
+      {list(next.list).length > 0 && <section className="mr-sec mr-blue"><div className="wrap">
+        {next.label && <span className="mr-label mr-label-ink">{next.label}</span>}
+        {next.heading && <h2 className="mr-h2">{next.heading}</h2>}
         <div className="mr-next">
-          {NEXT.map(([h, p, href]) => (
-            <a key={h} href={href} className="mr-next-card"><h3>{h}</h3><p>{p}</p><span>Learn more →</span></a>
+          {list(next.list).filter(x => x?.title).map(x => (
+            <a key={x.title} href={x.href || '#'} className="mr-next-card"><h3>{x.title}</h3><p>{x.text}</p><span>Learn more →</span></a>
           ))}
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="mr-sec mr-paper"><div className="wrap mr-faq">
-        <h2 className="mr-h2">Questions</h2>
-        {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-      </div></section>
+      {list(faq.items).length > 0 && <section className="mr-sec mr-paper"><div className="wrap mr-faq">
+        {faq.heading && <h2 className="mr-h2">{faq.heading}</h2>}
+        {list(faq.items).filter(x => x?.q).map(x => <details key={x.q}><summary>{x.q}</summary><p><Rich text={x.a} /></p></details>)}
+      </div></section>}
 
-      <section className="mr-sec mr-black mr-close"><div className="wrap">
+      {(end.heading || end.cta_label) && <section className="mr-sec mr-black mr-close"><div className="wrap">
         <Rings />
-        <p className="mr-skt">trayam ekatra saṃyamaḥ</p>
-        <h2>Three limbs. One point. A whole year.</h2>
-        <a className="mr-btn mr-btn-gold" href={checkout}>Save your place</a>
-      </div></section>
+        {end.sanskrit && <p className="mr-skt">{end.sanskrit}</p>}
+        {end.heading && <h2>{end.heading}</h2>}
+        {end.cta_label && <a className="mr-btn mr-btn-gold" href={checkout}>{end.cta_label}</a>}
+      </div></section>}
     </div>
   );
 }

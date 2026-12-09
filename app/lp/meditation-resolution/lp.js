@@ -9,5 +9,6 @@ const lp = {
   endsAt: '2027-01-05',
   checkoutKey: 'medresCheckout',
   checkout: 'https://embodied-philosophy-2.kit.com/products/meditation-resolution-2027',
+  editable: true, // its words, pictures, prices and times are edited in Ops (Programs → the program → Landing page)
 };
 export default lp;

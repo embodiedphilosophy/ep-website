@@ -6,12 +6,24 @@ import { getEvents, loadRows } from '@/lib/events';
 import { getSeasons } from '@/lib/seasons';
 import { getSite, getPathways, getTeachers } from '@/lib/content';
 import { longDate } from '@/lib/dates';
+import { landingRow, merged } from '@/lib/lp/content';
+import DEFAULTS from './content';
 
+// The page's words are edited in Ops (any Wisdom School lecture or workshop → Landing page) and saved to the "Site Landing Pages"
+// tab (slug wisdom-school); until then, or when the tab can't be read, it shows content.js. Prices, sessions, themes, pathways
+// and faculty stay live from the sheets.
 export const revalidate = 300;
-export const metadata = {
-  title: 'Wisdom School — Embodied Philosophy',
-  description: 'A weekly live meditation, a monthly lecture, seasonal workshops and, with Wisdom School Plus, the archive of every learning pathway and our certificate programs.',
-};
+const SLUG = 'wisdom-school';
+async function content() {
+  const row = await landingRow(SLUG).catch(() => null);
+  return merged(DEFAULTS, row?.content);
+}
+export async function generateMetadata() {
+  const c = await content();
+  return { title: c.meta?.title || DEFAULTS.meta.title, description: c.meta?.description || DEFAULTS.meta.description };
+}
+// {wisdomYear} → today's price, {hours} → the library's hours (see content.js)
+const fill = (t, site) => String(t ?? '').replace(/\{(\w+)\}/g, (m, k) => k === 'hours' ? String(site.libraryHours ?? '') : site.prices?.[k] != null ? String(site.prices[k]) : m);
 
 const isMM = e => e.series === 'meditation-mondays';
 // Any Wisdom School event that isn't a Meditation Monday or a workshop counts as the monthly lecture,
@@ -44,7 +56,8 @@ function Rhythm({ title, cadence, items, empty, cta, detail = false }) {
 }
 
 export default async function WisdomSchool() {
-  const site = await getSite();
+  const [site, c0] = await Promise.all([getSite(), content()]);
+  const t = (sec, k) => fill(c0[sec]?.[k] ?? DEFAULTS[sec]?.[k], site), L = (sec, k) => (Array.isArray(c0[sec]?.[k]) ? c0[sec][k] : DEFAULTS[sec][k]).filter(Boolean).map(x => fill(x, site));
   const events = (await getEvents()).filter(e => e.program === 'wisdom');
   const [pathways, teachers, ss, th] = await Promise.all([getPathways(), getTeachers(), getSeasons('sadhana'), getThemes().then(async t => withLectures(t, (await loadRows().catch(() => [])).filter(e => e.program === 'wisdom')))]);
   const mm = events.filter(isMM).slice(0, 4);
@@ -55,30 +68,29 @@ export default async function WisdomSchool() {
 
   return (
     <>
-      <PageHero eyebrow="Membership" title="Wisdom School" img="woman-music" ground="slate"
-        lede="Contemplative study for modern life. A live meditation every week, a lecture every month, and seasonal workshops. With Wisdom School Plus, add every learning pathway, our certificate programs and continuing-education certificates.">
+      <PageHero eyebrow={t('hero', 'eyebrow')} title={t('hero', 'title')} img="woman-music" ground="slate" lede={t('hero', 'lede')}>
         <div className="btns" style={{ marginTop: 28 }}>
-          <a className="btn btn-primary" href="#pricing">Join Wisdom School — from {site.prices.wisdomYear}/yr</a>
-          <a className="btn btn-ghost" href="/meditation-pass">Just the meditations — {site.prices.meditationMonthly}/mo</a>
+          <a className="btn btn-primary" href="#pricing">{t('hero', 'cta_label')}</a>
+          <a className="btn btn-ghost" href="/meditation-pass">{t('hero', 'cta2_label')}</a>
         </div>
       </PageHero>
 
       {th.themes.length > 0 && <AnnualThemes themes={th.themes} current={th.current} joinHref="#pricing" plusHref="#pricing" />}
 
       <section className="sec"><div className="wrap">
-        <div className="sec-head"><span className="eyebrow">The live rhythm</span><h2>What’s happening in Wisdom School</h2>
-          <p>Three live threads run through the year. Every session is recorded, so you can join live or catch up when it suits you.</p></div>
+        <div className="sec-head"><span className="eyebrow">{t('rhythm', 'eyebrow')}</span><h2>{t('rhythm', 'heading')}</h2>
+          <p>{t('rhythm', 'text')}</p></div>
         <div className="rhythm-grid">
-          <Rhythm title="Meditation Mondays" cadence="Every week" items={mm} empty="New sessions are posted soon."
-            cta={<a className="go" href="/meditation-pass">Drop in or get the Meditation Pass <span className="arw">→</span></a>} />
-          <Rhythm title="Monthly lecture" cadence="Once a month" items={lectures} detail empty="The next lecture will be announced soon." />
-          <Rhythm title="Workshops & book club" cadence="Each season" items={workshops} empty="The next workshop will be announced soon." />
+          <Rhythm title={t('rhythm', 'mm_title')} cadence={t('rhythm', 'mm_cadence')} items={mm} empty={t('rhythm', 'mm_empty')}
+            cta={<a className="go" href="/meditation-pass">{t('rhythm', 'mm_cta')} <span className="arw">→</span></a>} />
+          <Rhythm title={t('rhythm', 'lecture_title')} cadence={t('rhythm', 'lecture_cadence')} items={lectures} detail empty={t('rhythm', 'lecture_empty')} />
+          <Rhythm title={t('rhythm', 'workshop_title')} cadence={t('rhythm', 'workshop_cadence')} items={workshops} empty={t('rhythm', 'workshop_empty')} />
         </div>
       </div></section>
 
       <section className="sec path"><div className="wrap">
-        <div className="sec-head"><span className="eyebrow">Learning pathways</span><h2>Start with your question</h2>
-          <p>Wisdom School Plus opens the archive of every learning pathway we’ve developed: {site.libraryHours} hours of teaching gathered over a decade. Pathways turn it into a guided route: pick the question you’re living with, and follow a sequence of courses chosen to answer it.</p></div>
+        <div className="sec-head"><span className="eyebrow">{t('pathways', 'eyebrow')}</span><h2>{t('pathways', 'heading')}</h2>
+          <p>{t('pathways', 'text')}</p></div>
         <div className="pathways">
           {pathways.map(p => (
             <article key={p.title} className="pathway">
@@ -91,66 +103,55 @@ export default async function WisdomSchool() {
             </article>
           ))}
         </div>
-        <p style={{ marginTop: 26 }}><a className="btn btn-ghost" href={site.links.wisdomCatalog}>Browse the catalog</a></p>
-        <p style={{ marginTop: 14 }}><b>Yoga teachers:</b> pathways earn continuing education hours. <a href="/continuing-education">How CE works →</a></p>
+        <p style={{ marginTop: 26 }}><a className="btn btn-ghost" href={site.links.wisdomCatalog}>{t('pathways', 'catalog_label')}</a></p>
+        <p style={{ marginTop: 14 }}><b>{t('pathways', 'ce_lead')}</b> {t('pathways', 'ce_text')} <a href="/continuing-education">{t('pathways', 'ce_link')}</a></p>
       </div></section>
 
       <section className="sec"><div className="wrap">
-        <div className="sec-head"><span className="eyebrow">Two ways to join</span><h2>Wisdom School and Wisdom School Plus</h2>
-          <p>Both include the full live rhythm of the year. Plus adds the archive: every learning pathway we’ve developed, plus our certificate programs.</p></div>
+        <div className="sec-head"><span className="eyebrow">{t('tiers', 'eyebrow')}</span><h2>{t('tiers', 'heading')}</h2>
+          <p>{t('tiers', 'text')}</p></div>
         <div className="tier-compare">
           <div className="tier"><h3>Wisdom School</h3><div className="tc-price">{site.prices.wisdomYear}/year{site.prices.wisdomMonthly ? ` · or ${site.prices.wisdomMonthly}/month` : ''}</div>
-            <ul className="plain">
-              <li>Meditation Mondays, live every week, with replays</li>
-              <li>The monthly lecture and seasonal workshops</li>
-              <li>This year’s programming, on demand</li>
-              <li>A starter learning pathway</li>
-            </ul></div>
+            <ul className="plain">{L('tiers', 'ws_items').map(x => <li key={x}>{x}</li>)}</ul></div>
           <div className="tier tier-plus"><h3>Wisdom School Plus</h3><div className="tc-price">{site.prices.wisdomPlusYear}/year{site.prices.wisdomPlusMonthly ? ` · or ${site.prices.wisdomPlusMonthly}/month` : ''}</div>
-            <ul className="plain">
-              <li>Everything in Wisdom School</li>
-              <li>Every learning pathway ({site.libraryHours} hours)</li>
-              <li>Certificate programs: Yoga Philosophy, Embodied Therapy, Buddhist Psychology and more</li>
-              <li>Past years of programming</li>
-              <li>Continuing-education certificates for yoga teachers</li>
-            </ul></div>
+            <ul className="plain">{L('tiers', 'plus_items').map(x => <li key={x}>{x}</li>)}</ul></div>
         </div>
-        <p style={{ marginTop: 18 }}>You can upgrade from Wisdom School to Plus at any time.</p>
+        {t('tiers', 'note') && <p style={{ marginTop: 18 }}>{t('tiers', 'note')}</p>}
       </div></section>
 
       {core.length > 0 && (
         <section className="sec path"><div className="wrap">
-          <div className="sec-head"><span className="eyebrow">Faculty</span><h2>Who you’ll learn with</h2></div>
-          <h3 className="fac-group">Core Faculty</h3>
+          <div className="sec-head"><span className="eyebrow">{t('faculty', 'eyebrow')}</span><h2>{t('faculty', 'heading')}</h2></div>
+          <h3 className="fac-group">{t('faculty', 'core_label')}</h3>
           <div className="faculty">
             {core.map(t => <div key={t.name} className="fac">{t.photo_url && <img className="fac-photo" src={t.photo_url} alt={t.name} width="160" height="160" loading="lazy" />}<h3>{t.name}</h3><div className="r">{t.role}</div>{t.focus && <p className="fac-focus">{t.focus}</p>}<p>{t.bio}</p></div>)}
           </div>
           {guests.length > 0 && (<>
-            <h3 className="fac-group">Guest Faculty</h3>
+            <h3 className="fac-group">{t('faculty', 'guest_label')}</h3>
             <div className="faculty guests">
               {guests.map(t => <div key={t.name} className="fac">{t.photo_url && <img className="fac-photo sm" src={t.photo_url} alt={t.name} width="120" height="120" loading="lazy" />}<h3>{t.name}</h3><div className="r">{t.role}</div>{t.focus && <p className="fac-focus">{t.focus}</p>}</div>)}
             </div>
           </>)}
-          <p style={{ marginTop: 22 }}><a href="/teachers">Meet all our teachers →</a></p>
+          <p style={{ marginTop: 22 }}><a href="/teachers">{t('faculty', 'more_link')}</a></p>
         </div></section>
       )}
 
       <section className="sec" id="pricing"><div className="wrap">
-        <div className="sec-head center"><span className="eyebrow">Choose your way in</span><h2>Plans and pricing</h2></div>
-        <p className="pricing-note">Just interested in weekly meditations with our faculty? <a href="#meditation-pass">Scroll down to the Meditation Pass ↓</a></p>
+        <div className="sec-head center"><span className="eyebrow">{t('pricing', 'eyebrow')}</span><h2>{t('pricing', 'heading')}</h2></div>
+        <p className="pricing-note">{t('pricing', 'note')} <a href="#meditation-pass">{t('pricing', 'note_link')}</a></p>
         <WisdomPlans prices={site.prices} links={site.links} hours={site.libraryHours} />
       </div></section>
 
       <section className="sec" id="meditation-pass"><div className="wrap">
         <div className="ascend">
           <div>
-            <span className="eyebrow">Just the meditations</span>
-            <h2>Meditation Pass</h2>
-            <p>Every Meditation Monday, live with our faculty, plus replays of every session. {site.prices.meditationMonthly}/month with a free first week, or {site.prices.meditationYearly}/year. Prefer a single session? Drop in for {site.prices.dropin}.</p>
+            <span className="eyebrow">{t('pass', 'eyebrow')}</span>
+            <h2>{t('pass', 'heading')}</h2>
+            <p>{t('pass', 'text')}</p>
           </div>
           <div className="btns" style={{ gap: 12 }}>
-            <a className="btn btn-primary" href={site.links.meditationMonthly}>Start your free week</a>
-            <a className="btn btn-ghost" href="/meditation-pass">Meditation Pass details</a>
+            <a className="btn btn-primary" href={site.links.meditationMonthly}>{t('pass', 'cta_label')}</a>
+            <a className="btn btn-ghost" href="/meditation-pass">{t('pass', 'cta2_label')}</a>
           </div>
         </div>
       </div></section>
@@ -158,11 +159,11 @@ export default async function WisdomSchool() {
       <section className="sec path"><div className="wrap">
         <div className="ascend">
           <div>
-            <span className="eyebrow">Ready to go deeper?</span>
-            <h2>Sādhana School</h2>
-            <p>When study becomes a path, Sādhana School offers a year of close reading and daily practice in the non-dual Śākta-Śaiva tradition{ss.next ? `. ${ss.next.key}, ${ss.next.title}, begins ${longDate(ss.next.start)}.` : '.'}</p>
+            <span className="eyebrow">{t('deeper', 'eyebrow')}</span>
+            <h2>{t('deeper', 'heading')}</h2>
+            <p>{t('deeper', 'text').replace(/[.\s]+$/, '')}{ss.next ? `. ${ss.next.key}, ${ss.next.title}, begins ${longDate(ss.next.start)}.` : '.'}</p>
           </div>
-          <a className="btn btn-primary" href="/sadhana-school">Explore Sādhana School</a>
+          <a className="btn btn-primary" href="/sadhana-school">{t('deeper', 'cta_label')}</a>
         </div>
       </div></section>
     </>

@@ -4,6 +4,6 @@ const lp = {
   "title": "The Inner Saboteur: A Tantric Approach to Shadow Work",
   "teacher": "Jacob Kyle",
   "checkoutKey": "innerSaboteurCheckout",
-  "checkout": "https://embodied-philosophy-2.kit.com/products/inner-saboteur"
+  "checkout": "https://go.embodiedphilosophy.com/products/inner-saboteur"
 };
 export default lp;

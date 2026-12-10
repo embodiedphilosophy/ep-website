@@ -4,6 +4,6 @@ const lp = {
   "title": "5-Day Chakras Immersion",
   "teacher": "Jacob Kyle",
   "checkoutKey": "chakrasCheckout",
-  "checkout": "https://embodied-philosophy-2.kit.com/products/chakras-immersion"
+  "checkout": "https://go.embodiedphilosophy.com/products/chakras-immersion"
 };
 export default lp;

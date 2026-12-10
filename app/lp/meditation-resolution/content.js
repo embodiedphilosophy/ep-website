@@ -12,7 +12,7 @@ const DEFAULTS = {
   },
   "checkout": {
     "key": "medresCheckout",
-    "url": "https://embodied-philosophy-2.kit.com/products/meditation-resolution-2027"
+    "url": "https://go.embodiedphilosophy.com/products/meditation-resolution-2027"
   },
   "times": {
     "meditation": "9am ET",

@@ -4,6 +4,6 @@ const lp = {
   title: '21-Day Haṃsa Sādhana',
   teacher: 'Jacob Kyle',
   checkoutKey: 'hamsaCheckout',
-  checkout: 'https://embodied-philosophy-2.kit.com/products/hamsa-sadhana',
+  checkout: 'https://go.embodiedphilosophy.com/products/hamsa-sadhana',
 };
 export default lp;

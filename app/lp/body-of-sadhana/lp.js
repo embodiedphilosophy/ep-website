@@ -4,6 +4,6 @@ const lp = {
   "title": "Body of Sādhana: Seminar & Workshop",
   "teacher": "Jacob Kyle, Mary Reilly Nichols",
   "checkoutKey": "bodyOfSadhanaCheckout",
-  "checkout": "https://embodied-philosophy-2.kit.com/products/body-of-sadhana"
+  "checkout": "https://go.embodiedphilosophy.com/products/body-of-sadhana"
 };
 export default lp;

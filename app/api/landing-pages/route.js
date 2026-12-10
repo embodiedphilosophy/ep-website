@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import pages from '@/lib/lp/pages';
 import { getSite } from '@/lib/content';
-import { landingRows } from '@/lib/lp/content';
+import { landingRows, underLp } from '@/lib/lp/content';
 import { calendarConfigured, loadCalendar } from '@/lib/calendar';
 
 // Every landing page under /lp/, for the ops dashboard's Landing Pages screen (ops.embodiedphilosophy.com/ops/landing).
@@ -34,7 +34,7 @@ export async function GET(req) {
     editable: !!p.editable,
   }));
   // Pages made in Ops ("Site Landing Pages", live): title from the page, dates from the program's sessions
-  const rows = (await landingRows().catch(() => [])).filter(r => r.content && String(r.status).toLowerCase() === 'live' && !pages.some(p => p.slug === r.slug));
+  const rows = (await landingRows().catch(() => [])).filter(r => r.content && underLp(r) && String(r.status).toLowerCase() === 'live' && !pages.some(p => p.slug === r.slug));
   const cal = rows.length && calendarConfigured() ? await loadCalendar().catch(() => []) : [];
   for (const r of rows) {
     const days = cal.filter(e => e.series === r.series).map(e => e.date).sort();

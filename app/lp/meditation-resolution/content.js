@@ -148,8 +148,8 @@ const DEFAULTS = {
   },
   "teachers": {
     "label": "Your teachers",
-    "heading": "Five teachers, five traditions.",
-    "intro": "The symposium is led by Embodied Philosophy faculty, each bringing a lineage and a way of sitting. More teachers may be announced.",
+    "heading": "Seven teachers, five traditions.",
+    "intro": "The symposium is led by Embodied Philosophy faculty and friends, each bringing a lineage and a way of sitting. More teachers may be announced.",
     "image": "/mr27/collage-10.webp",
     "list": [
       {
@@ -159,9 +159,21 @@ const DEFAULTS = {
         "photo": ""
       },
       {
-        "name": "Tova Olsson",
-        "role": "Founder, Saraswati Studies",
-        "bio": "Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.",
+        "name": "Reggie Hubbard",
+        "role": "Founder, Active Peace",
+        "bio": "Yoga and meditation teacher and former political strategist (BA in philosophy, Yale) who has taught Members of Congress, their staff and people from all walks of life to make well-being a foundation, not an afterthought.",
+        "photo": ""
+      },
+      {
+        "name": "Dr. James Bae",
+        "role": "Tibetan yoga & Buddhist meditation",
+        "bio": "Doctor of Chinese medicine, author and researcher, authorized to teach Tibetan yoga in several Buddhist lineages. Leads retreats in the US and abroad on the inner yogas, such as tummo and tsalung trulkhor.",
+        "photo": ""
+      },
+      {
+        "name": "Mary Reilly Nichols",
+        "role": "Senior yoga and meditation teacher",
+        "bio": "Yoga teacher and contemplative guide with decades of experience in the Bhagavad Gītā, Tantra and cross-traditional mysticism.",
         "photo": ""
       },
       {
@@ -171,9 +183,9 @@ const DEFAULTS = {
         "photo": ""
       },
       {
-        "name": "Oneika Mays",
-        "role": "Faculty, Meditation Mondays",
-        "bio": "Leads the Metta stream of Meditation Mondays: loving-kindness practice that widens care from yourself outward, one breath at a time.",
+        "name": "Tova Olsson",
+        "role": "Founder, Saraswati Studies",
+        "bio": "Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.",
         "photo": ""
       },
       {

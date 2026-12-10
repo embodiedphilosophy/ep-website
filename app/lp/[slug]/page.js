@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { programSessions } from '@/lib/lp/sessions';
-import { landingRow, previewToken } from '@/lib/lp/content';
+import { landingRow, previewToken, underLp } from '@/lib/lp/content';
 import { getSite } from '@/lib/content';
 import SeasonPage from '../_kit/SeasonPage';
 import SymposiumPage, { withSessions } from '../_kit/SymposiumPage';
@@ -12,7 +12,7 @@ export const revalidate = 300;
 
 async function load(slug, preview) {
   const row = await landingRow(slug).catch(() => null);
-  if (!row?.content) return null;
+  if (!row?.content || !underLp(row)) return null;
   const live = String(row.status || '').toLowerCase() === 'live';
   if (!live && !(preview && preview === previewToken(slug))) return null;
   return { row, live };

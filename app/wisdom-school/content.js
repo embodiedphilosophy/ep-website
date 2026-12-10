@@ -1,0 +1,60 @@
+// The Wisdom School page's own words: what it shows until they're saved in Ops (Programs → Wisdom School → any monthly lecture or
+// workshop → Landing page). Once saved there, the "Site Landing Pages" row (slug wisdom-school) wins, section by section
+// (lib/lp/content.js). Prices, the library's hours, the sessions, the annual themes, the pathways and the faculty stay live from
+// the sheets: in any text, {wisdomYear}, {wisdomMonthly}, {wisdomPlusYear}, {wisdomPlusMonthly}, {meditationMonthly},
+// {meditationYearly}, {dropin} become today's price and {hours} the library's hours.
+const DEFAULTS = {
+  layout: 'school',
+  meta: {
+    title: 'Wisdom School — Embodied Philosophy',
+    description: 'A weekly live meditation, a monthly lecture, seasonal workshops and, with Wisdom School Plus, the archive of every learning pathway and our certificate programs.',
+  },
+  hero: {
+    eyebrow: 'Membership',
+    title: 'Wisdom School',
+    lede: 'Contemplative study for modern life. A live meditation every week, a lecture every month, and seasonal workshops. With Wisdom School Plus, add every learning pathway, our certificate programs and continuing-education certificates.',
+    cta_label: 'Join Wisdom School — from {wisdomYear}/yr',
+    cta2_label: 'Just the meditations — {meditationMonthly}/mo',
+  },
+  rhythm: {
+    eyebrow: 'The live rhythm',
+    heading: 'What’s happening in Wisdom School',
+    text: 'Three live threads run through the year. Every session is recorded, so you can join live or catch up when it suits you.',
+    mm_title: 'Meditation Mondays', mm_cadence: 'Every week', mm_empty: 'New sessions are posted soon.', mm_cta: 'Drop in or get the Meditation Pass',
+    lecture_title: 'Monthly lecture', lecture_cadence: 'Once a month', lecture_empty: 'The next lecture will be announced soon.',
+    workshop_title: 'Workshops & book club', workshop_cadence: 'Each season', workshop_empty: 'The next workshop will be announced soon.',
+  },
+  pathways: {
+    eyebrow: 'Learning pathways',
+    heading: 'Start with your question',
+    text: 'Wisdom School Plus opens the archive of every learning pathway we’ve developed: {hours} hours of teaching gathered over a decade. Pathways turn it into a guided route: pick the question you’re living with, and follow a sequence of courses chosen to answer it.',
+    catalog_label: 'Browse the catalog',
+    ce_lead: 'Yoga teachers:',
+    ce_text: 'pathways earn continuing education hours.',
+    ce_link: 'How CE works →',
+  },
+  tiers: {
+    eyebrow: 'Two ways to join',
+    heading: 'Wisdom School and Wisdom School Plus',
+    text: 'Both include the full live rhythm of the year. Plus adds the archive: every learning pathway we’ve developed, plus our certificate programs.',
+    ws_items: ['Meditation Mondays, live every week, with replays', 'The monthly lecture and seasonal workshops', 'This year’s programming, on demand', 'A starter learning pathway'],
+    plus_items: ['Everything in Wisdom School', 'Every learning pathway ({hours} hours)', 'Certificate programs: Yoga Philosophy, Embodied Therapy, Buddhist Psychology and more', 'Past years of programming', 'Continuing-education certificates for yoga teachers'],
+    note: 'You can upgrade from Wisdom School to Plus at any time.',
+  },
+  faculty: { eyebrow: 'Faculty', heading: 'Who you’ll learn with', core_label: 'Core Faculty', guest_label: 'Guest Faculty', more_link: 'Meet all our teachers →' },
+  pricing: { eyebrow: 'Choose your way in', heading: 'Plans and pricing', note: 'Just interested in weekly meditations with our faculty?', note_link: 'Scroll down to the Meditation Pass ↓' },
+  pass: {
+    eyebrow: 'Just the meditations',
+    heading: 'Meditation Pass',
+    text: 'Every Meditation Monday, live with our faculty, plus replays of every session. {meditationMonthly}/month with a free first week, or {meditationYearly}/year. Prefer a single session? Drop in for {dropin}.',
+    cta_label: 'Start your free week',
+    cta2_label: 'Meditation Pass details',
+  },
+  deeper: {
+    eyebrow: 'Ready to go deeper?',
+    heading: 'Sādhana School',
+    text: 'When study becomes a path, Sādhana School offers a year of close reading and daily practice in the non-dual Śākta-Śaiva tradition',
+    cta_label: 'Explore Sādhana School',
+  },
+};
+export default DEFAULTS;

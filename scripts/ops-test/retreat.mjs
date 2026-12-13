@@ -125,12 +125,12 @@ t('payment plans: offered only when the last monthly payment lands by the due da
   assert.equal(tp({ status: 'on payment plan' }), true, 'a plan keeps the place');
 });
 
-t('Being With the Heart: shared rooms book whole by two, dorm and private rooms one per place, untiered checkout', () => {
+t('Being With the Heart: shared rooms book whole by two, glamping tents (dorm) and private rooms one per place, untiered checkout', () => {
   const H = 'being-with-the-heart';
   const rooms = availability(H, pl, [], { now, today, checkout: co });
   assert.deepEqual(rooms.map(r => r.room_type), ['dorm', 'shared', 'private', 'ensuite']);
   const shared = rooms.find(r => r.room_type === 'shared');
-  assert.equal(shared.groupSize, 2); assert.equal(shared.rooms, 5); assert.equal(shared.groupRooms, 5); assert.equal(shared.soloLeft, 10);
+  assert.equal(shared.groupSize, 2); assert.equal(shared.rooms, 4); assert.equal(shared.groupRooms, 4); assert.equal(shared.soloLeft, 8);
   assert.equal(rooms.find(r => r.room_type === 'dorm').groupSize, undefined, 'dorm beds are solo only');
   assert.equal(shared.deposit, 500); assert.equal(shared.open, true, 'an untiered deposit row opens the room type');
   const b = { retreat: H, room_type: 'shared', tier: 'early' };

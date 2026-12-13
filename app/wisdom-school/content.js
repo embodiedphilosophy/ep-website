@@ -16,6 +16,34 @@ const DEFAULTS = {
     cta_label: 'Join Wisdom School — from {wisdomYear}/yr',
     cta2_label: 'Just the meditations — {meditationMonthly}/mo',
   },
+  lead: {
+    // The event-led hero at the top (components/WisdomLead.js). It shows the next lecture or seminar from the Master Schedule,
+    // or the one a monthly ad names (?event=the-scattered-mind). {kind} {title} {date} {month} are filled per session; the
+    // ticket button and the "two ways" cards appear only when the session has a Registration URL (its one-time ticket).
+    kicker_lecture: 'Live lecture · Wisdom School · {month}',
+    kicker_seminar: 'Weekend seminar · Wisdom School',
+    dek: 'A live lecture every month, Meditation Mondays every week and seasonal seminars, all recorded.',
+    where: 'Live on Zoom · recorded',
+    strip_line: 'Part of Wisdom School',
+    ticket_label: 'Reserve your seat',
+    join_label: 'Join Wisdom School to attend',
+    alt_label: 'Or get this and every session this year →',
+    trust: 'Part of Wisdom School · 100,000+ in the Embodied Philosophy community since 2015',
+    passed_replay: 'has already taken place. Members can watch the recording now.',
+    passed_soon: 'has already taken place. The recording comes with Wisdom School.',
+    passed_link: 'Join to watch →',
+    ways_eyebrow: 'Two ways to be there',
+    ways_heading: 'Come for one evening, or stay for the year.',
+    ticket_kicker: 'Just this {kind}',
+    ticket_items: ['The live {kind} on Zoom, {date}', 'Your link by email before it starts'],
+    ticket_button: 'Reserve one seat',
+    member_badge: 'Best value',
+    member_kicker: 'This {kind} + the whole year',
+    member_items: ['{title}, live', 'A live lecture every month', 'Quarterly weekend seminars', 'Every Meditation Monday', 'The year’s recordings on demand', 'A starter learning pathway'],
+    // Optional line under the membership card, e.g. a ticket-credit offer once there's a coupon for it. Empty hides it.
+    credit_note: '',
+    member_button: 'Join Wisdom School',
+  },
   medres: {
     // Shown only to visitors who arrive with ?from=medres, until this date (New York time). Empty text switches it off.
     until: '2027-01-17',

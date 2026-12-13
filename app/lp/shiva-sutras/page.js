@@ -1,4 +1,4 @@
-import CourseLP, { JACOB, tiersFor } from '@/components/CourseLP';
+import CourseLP, { JACOB } from '@/components/CourseLP';
 import { getSite } from '@/lib/content';
 import lp from './lp';
 
@@ -120,7 +120,27 @@ const COURSE = {
     "Open to absolute consciousness.",
     "Four modules on the founding text of Kashmir Śaivism."
   ],
-  "tiers": tiersFor(47, 97, 5)
+  // Matches the Kit product (Dec 2026): pay what you want, minimum and suggested $5. The page used to suggest $47, which
+  // contradicted the ads' "from $5" and the checkout.
+  "min": 5,
+  "tiers": [
+    ['Supporter', '$47', 'Covers your place and helps fund a scholarship for someone who needs it.'],
+    ['Community', '$19', 'A meaningful offering that honors the exchange and keeps these teachings open.'],
+    ['Begin here', 'From $5', 'Most people start here. Your participation is the offering.', true],
+  ],
+  "enrollLabel": "Enroll — from $5",
+  // Kit's checkout asks for the email itself: going straight there saves phone visitors a second email form
+  "directCheckout": true,
+  "freeLesson": {
+    "lesson": "shiva-sutras",
+    "videoId": "995814485",
+    "previewMinutes": 8,
+    // The recording shows Zoom's "camera off" screen for its first 25 minutes; the class begins at about 25:40
+    "startAt": 1540,
+    "link": "Watch Module 1 free",
+    "heading": "Module 1: The Metaphysics of the Śiva Sūtras",
+    "text": "Start with the first module, free. Watch the opening minutes now; leave your email to see the rest, and we’ll send you the link to keep."
+  }
 };
 
 export default async function Page() {

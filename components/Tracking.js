@@ -22,6 +22,9 @@ export function trackCheckout(name, href) {
   } catch {}
 }
 
+// Any other step on a landing page (lesson_play, lesson_signup), with the same page and campaign tags as trackCheckout
+export function trackStep(name) { trackCheckout(name, ''); }
+
 function loadPixel() {
   if (!PIXEL || window.fbq) return;
   /* eslint-disable */

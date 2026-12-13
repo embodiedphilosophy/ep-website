@@ -1,5 +1,6 @@
 import './course-lp.css';
 import EmailFirstCheckout from './EmailFirstCheckout';
+import FreeLesson from './FreeLesson';
 import { isKitCheckout } from '@/lib/attribution/kitcheckout';
 
 // One on-demand, pay-what-you-can course landing page (used by the folders in app/lp/).
@@ -24,14 +25,19 @@ function rich(text) {
   });
 }
 
-// A Kit checkout gets the email step first (so the sale can be matched to the ad that brought it); any other checkout (a Circle paywall) is a plain link
-function Enroll({ href, children }) {
-  return isKitCheckout(href) ? <EmailFirstCheckout href={href} className="btn btn-primary">{children}</EmailFirstCheckout> : <a className="btn btn-primary" href={href}>{children}</a>;
+// A Kit checkout gets the email step first (so the sale can be matched to the ad that brought it); any other checkout (a Circle paywall) is a plain link.
+// `direct` skips the email step: Kit's checkout asks for the email again, and on a phone two email forms in a row lost buyers (Śiva Sūtras, Dec 2026).
+function Enroll({ href, direct, children }) {
+  return isKitCheckout(href) && !direct ? <EmailFirstCheckout href={href} className="btn btn-primary">{children}</EmailFirstCheckout> : <a className="btn btn-primary" href={href}>{children}</a>;
 }
 
 export default function CourseLP({ c, checkout }) {
   const tiers = c.tiers;
-  const faq = [...(c.faq || []), PWYC_FAQ, AFTER_FAQ, REFUND_FAQ];
+  const direct = !!c.directCheckout;
+  // With a minimum above $1 (c.min) the page doesn't promise that no one is turned away: it says where offerings start
+  const pwycFaq = c.min > 1 ? [PWYC_FAQ[0], `Choose the amount that fits your situation at checkout, from $${c.min}. The tiers are a guide: larger offerings help fund scholarships. Everyone receives the same course.`] : PWYC_FAQ;
+  const faq = [...(c.faq || []), pwycFaq, AFTER_FAQ, REFUND_FAQ];
+  const fl = c.freeLesson;
   return (
     <>
       <section className="hero page-hero cl-hero">
@@ -42,8 +48,9 @@ export default function CourseLP({ c, checkout }) {
             <p className="sub">{c.lede}</p>
             <p className="upnext" style={{ marginTop: 18 }}><b>{c.facts}</b></p>
             <div className="btns" style={{ marginTop: 22 }}>
-              <Enroll href={checkout}>Enroll — pay what you can</Enroll>
-              {c.modules && <a className="btn btn-ghost" href="#course">{c.modulesLink || 'See the course'}</a>}
+              <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>
+              {fl ? <a className="btn btn-ghost" href="#free-lesson">{fl.link || 'Watch the first lesson free'}</a>
+                : c.modules && <a className="btn btn-ghost" href="#course">{c.modulesLink || 'See the course'}</a>}
             </div>
           </div>
           <div className="hero-aside">
@@ -51,6 +58,14 @@ export default function CourseLP({ c, checkout }) {
           </div>
         </div>
       </section>
+
+      {fl && (
+        <section className="sec cl-lesson" id="free-lesson"><div className="wrap">
+          <div className="sec-head center"><span className="eyebrow">{fl.eyebrow || 'Free lesson'}</span><h2>{fl.heading}</h2>{fl.text && <p>{fl.text}</p>}</div>
+          <div className="cl-lesson-player"><FreeLesson lesson={fl.lesson} videoId={fl.videoId} title={fl.heading} previewMinutes={fl.previewMinutes || 8} startAt={fl.startAt || 0} /></div>
+          <div className="hs-cta"><Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll></div>
+        </div></section>
+      )}
 
       <section className="sec"><div className="wrap hs-intro">
         <div className="hs-stat"><div className="n">{c.stat[0]}</div><div className="l">{c.stat[1]}</div></div>
@@ -131,7 +146,10 @@ export default function CourseLP({ c, checkout }) {
 
       <section className="sec path" id="join"><div className="wrap">
         <div className="sec-head center"><span className="eyebrow">Pay what you can</span><h2>Choose the offering that fits your life</h2>
-          <p>A {c.kind || 'course'} like this would usually be priced at {c.value}. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.</p></div>
+          {c.min > 1
+            ? <p>A {c.kind || 'course'} like this would usually be priced at {c.value}. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. Offerings start from ${c.min}.</p>
+            : <p>A {c.kind || 'course'} like this would usually be priced at {c.value}. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.</p>}
+          </div>
         <div className="hs-tiers cl-tiers">
           {tiers.map(([name, amt, desc, suggested]) => (
             <article key={name} className={`plan${suggested ? ' featured' : ''}`}>
@@ -143,7 +161,7 @@ export default function CourseLP({ c, checkout }) {
           ))}
         </div>
         <div className="hs-cta">
-          <Enroll href={checkout}>Enroll — choose your amount</Enroll>
+          <Enroll href={checkout} direct={direct}>Enroll — choose your amount</Enroll>
           <p>You’ll enter your amount at checkout. Every offering receives the full {c.kind || 'course'}{c.bonus ? ' and all bonuses' : ''}.</p>
           <p>Refund requests within 30 days are fully honored.</p>
         </div>
@@ -158,7 +176,7 @@ export default function CourseLP({ c, checkout }) {
         {c.close[0] && <p className="skt">{c.close[0]}</p>}
         <h2>{c.close[1]}</h2>
         <p>{c.close[2]}</p>
-        <Enroll href={checkout}>Enroll — pay what you can</Enroll>
+        <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>
         <p className="cl-more">Want to keep going? <a href="/wisdom-school">Wisdom School Plus</a> opens our full library of learning pathways and certificate programs.</p>
       </div></section>
     </>

@@ -5,6 +5,8 @@ import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET } from '@/lib/events';
 import KitForm from '@/components/KitForm';
 import FromBanner from '@/components/FromBanner';
+import WisdomLead from '@/components/WisdomLead';
+import { heroEvent } from '@/lib/upnext';
 import { getSeasons } from '@/lib/seasons';
 import { getSite, getPathways, getTeachers } from '@/lib/content';
 import { longDate, month } from '@/lib/dates';
@@ -121,15 +123,23 @@ export default async function WisdomSchool() {
   const onDemand = (thisYear.length >= 3 ? thisYear : [...thisYear, ...past.filter(e => !e.date.startsWith(year)).slice(0, 6 - thisYear.length).map(e => ({ ...e, plus: true }))]).slice(0, 12);
   const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core');
   const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest');
+  // The event-led hero: the next lectures and seminars (it picks the first one not yet started, or the one an ad names),
+  // plus recent past ones so an old ad link can say "that one has happened".
+  const lead = Object.fromEntries(Object.entries({ ...DEFAULTS.lead, ...(c0.lead || {}) })
+    .map(([k, v]) => [k, Array.isArray(v) ? v.filter(Boolean).map(x => fill(x, site)) : fill(v, site)]));
+  const leadEvents = events.filter(e => !isMM(e)).slice(0, 12).map(heroEvent);
+  const leadPast = past.slice(0, 12).map(heroEvent);
 
   return (
     <>
-      <PageHero eyebrow={t('hero', 'eyebrow')} title={t('hero', 'title')} img="woman-music" ground="slate" lede={t('hero', 'lede')}>
-        <div className="btns" style={{ marginTop: 28 }}>
-          <a className="btn btn-primary" href="#pricing">{t('hero', 'cta_label')}</a>
-          <a className="btn btn-ghost" href="/meditation-pass">{t('hero', 'cta2_label')}</a>
-        </div>
-      </PageHero>
+      <WisdomLead events={leadEvents} past={leadPast} copy={lead} prices={site.prices} links={site.links} serverNow={Date.now()}>
+        <PageHero eyebrow={t('hero', 'eyebrow')} title={t('hero', 'title')} img="woman-music" ground="slate" lede={t('hero', 'lede')}>
+          <div className="btns" style={{ marginTop: 28 }}>
+            <a className="btn btn-primary" href="#pricing">{t('hero', 'cta_label')}</a>
+            <a className="btn btn-ghost" href="/meditation-pass">{t('hero', 'cta2_label')}</a>
+          </div>
+        </PageHero>
+      </WisdomLead>
 
       <FromBanner from="medres" until={c0.medres?.until ?? DEFAULTS.medres.until} eyebrow={t('medres', 'eyebrow')} text={t('medres', 'text')} cta_label={t('medres', 'cta_label')} cta_href={t('medres', 'cta_href')} />
 

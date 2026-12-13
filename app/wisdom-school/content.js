@@ -37,6 +37,9 @@ const DEFAULTS = {
     ticket_kicker: 'Just this {kind}',
     ticket_items: ['The live {kind} on Zoom, {date}', 'Your link by email before it starts'],
     ticket_button: 'Reserve one seat',
+    // Shown in the ticket card while a session has no Registration URL yet
+    ticket_soon: 'Single tickets for this {kind} open soon. Members are already in.',
+    ticket_soon_button: 'Tickets open soon',
     member_badge: 'Best value',
     member_kicker: 'This {kind} + the whole year',
     member_items: ['{title}, live', 'A live lecture every month', 'Quarterly weekend seminars', 'Every Meditation Monday', 'The year’s recordings on demand', 'A starter learning pathway'],
@@ -44,6 +47,33 @@ const DEFAULTS = {
     credit_note: '',
     member_button: 'Join Wisdom School',
   },
+  // The sections below the hero (the evergreen design). Words only: sessions, months, prices, pathways and faculty are live.
+  soon: { eyebrow: 'Coming up live', heading: 'The next 30 days in Wisdom School', link_label: 'Full calendar →' },
+  year: {
+    eyebrow: 'This year’s journey',
+    text: 'Twelve months, twelve lectures, one question to live with each month. Join in any month: every session you’ve missed is waiting on demand.',
+    past_note: 'Missed last year? Every month of it is in the library for Plus members.',
+    past_link: 'Browse the library →',
+  },
+  plans: {
+    eyebrow: 'Membership', heading: 'Choose how deep you go',
+    ws_items: ['A live lecture every month, recorded', 'Quarterly weekend seminars', 'Every Meditation Monday', 'This year’s programming on demand', 'A starter learning pathway', 'Cancel any time from your account'],
+    plus_items: ['Everything in Wisdom School', 'Every learning pathway ({hours} hours)', 'Every course in the library', 'Certificate programmes', 'Continuing-education certificates for yoga teachers'],
+    note: 'Only here for the meditations?', note_link: 'The Meditation Pass is {meditationMonthly}/month, first week free →',
+  },
+  paths: { eyebrow: 'Go deeper with Plus', heading: 'Learning pathways', link_label: 'Browse the catalogue →' },
+  team: { eyebrow: 'Who you’ll learn with', heading: 'Wisdom School faculty', guests_lead: 'With guest faculty including', more_link: 'Meet all our teachers →' },
+  faq: {
+    heading: 'Questions',
+    items: [
+      'Can I come to just one lecture?|Yes, when a lecture has single tickets you’ll see a “Reserve one seat” button above. Membership gets you that lecture and every other session of the year.',
+      'What if I can’t make it live?|Every session is recorded and posted to your dashboard shortly after it ends. Members keep the whole year’s recordings.',
+      'I’m joining mid-year. Have I missed out?|No. Each month stands on its own, and every earlier session of the year is waiting for you on demand.',
+      'How do I get the Zoom link?|It’s on your dashboard, and in a reminder email an hour before each session.',
+      'Can I cancel?|Any time, from your account. No emails, no hoops.',
+    ],
+  },
+  final: { label: 'Next live', ticket: 'Reserve one seat', join: 'Join for the year' },
   medres: {
     // Shown only to visitors who arrive with ?from=medres, until this date (New York time). Empty text switches it off.
     until: '2027-01-17',

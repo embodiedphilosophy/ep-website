@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sessionFrom, cors } from '@/lib/member/session';
-import { getEvents, todayET } from '@/lib/events';
+import { getMemberEvents, todayET } from '@/lib/events';
 import { feedToken } from '@/lib/member/schedule';
 import { fullSchedule } from '@/lib/member/programmes';
 
@@ -14,7 +14,7 @@ export async function GET(req) {
   try {
     const q = new URL(req.url).searchParams.get('today');
     const today = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : todayET();
-    const items = fullSchedule(await getEvents(), s.tier, today);
+    const items = fullSchedule(await getMemberEvents(), s.tier, today);
     const feed = `https://www.embodiedphilosophy.com/api/member/schedule/ics?t=${feedToken(s)}`;
     return NextResponse.json({ today, tier: s.tier, items, feed }, { headers: h });
   } catch (e) {

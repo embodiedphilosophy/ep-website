@@ -3,7 +3,7 @@ import baseConfig from '@/data/mentee.json';
 import { readTab } from '@/lib/mentee/content';
 import { ROWS_TAB, withOverrides } from '@/lib/mentee/monthlist';
 import { cleanToday } from '@/lib/member/practice';
-import { todayET, getEvents } from '@/lib/events';
+import { todayET, getMemberEvents } from '@/lib/events';
 import { headlessConfigured, weekEvents, courseSections } from '@/lib/school/circle';
 import { buildSchedule, feedToken } from '@/lib/member/schedule';
 import { workbookFor } from '@/lib/mentee/home';
@@ -21,7 +21,7 @@ export async function GET(req) {
   const ok = async (name, p, d) => { try { return await p; } catch (e) { console.error('mentee schedule', name, e.message); unavailable.push(name); return d; } };
   const [events, sheet, sections] = await Promise.all([
     ok('sessions', headlessConfigured() ? weekEvents(me.email) : Promise.reject(new Error('off')), []),
-    ok('calendar', getEvents().then(e => buildSchedule(e, 'mentee', today)), []),
+    ok('calendar', getMemberEvents().then(e => buildSchedule(e, 'mentee', today)), []),
     ok('workbook', headlessConfigured() && config.workbook_space_id ? courseSections(me.email, config.workbook_space_id) : Promise.resolve([]), []),
   ]);
   const out = menteeSchedule({ config, today, events, sheet, workbook: workbookFor(sections, config.workbook_url) });

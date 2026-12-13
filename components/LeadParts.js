@@ -22,6 +22,7 @@ export function useParam(name) {
 }
 
 export const LEAD_CSS = `
+.lead-hero .btn,.lead-ways .btn{border-radius:999px}
 .lead-strip{background:var(--pine);color:var(--ivory);font-size:14px}
 .lead-strip .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;padding-top:10px;padding-bottom:10px;text-align:center}
 .lead-strip .live{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#D4A95C}

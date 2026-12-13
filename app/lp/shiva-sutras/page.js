@@ -135,6 +135,8 @@ const COURSE = {
     "lesson": "shiva-sutras",
     "videoId": "995814485",
     "previewMinutes": 8,
+    // The recording shows Zoom's "camera off" screen for its first 25 minutes; the class begins at about 25:40
+    "startAt": 1540,
     "link": "Watch Module 1 free",
     "heading": "Module 1: The Metaphysics of the Śiva Sūtras",
     "text": "Start with the first module, free. Watch the opening minutes now; leave your email to see the rest, and we’ll send you the link to keep."

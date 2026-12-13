@@ -14,7 +14,8 @@ const loadVimeo = () => apiPromise ||= new Promise(res => {
   document.head.appendChild(s);
 });
 
-export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer, storageKey = KEY, renderGate, onPlay }) {
+export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer, storageKey = KEY, renderGate, onPlay, startAt = 0 }) {
+  // startAt: seconds into the recording where it should open (a recording with dead air at the start); the free minutes count from there
   // offer = { href, label, heading, text } → the gate links to an offer instead of asking for an email
   // renderGate(unlock) → your own email step in the gate (e.g. a course's free lesson); storageKey keeps its unlock separate
   // onPlay() → called once, the first time the video starts
@@ -22,13 +23,13 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
   const player = useRef(null);
   const [unlocked, setUnlocked] = useState(false);
   const [gated, setGated] = useState(false);
-  const limit = previewMinutes * 60;
+  const limit = startAt + previewMinutes * 60;
   // Accepts "123456789", "123456789/abc123", a leading slash, or a full vimeo.com link
   const clean = String(videoId).trim().replace(/^https?:\/\/(www\.|player\.)?vimeo\.com\/(video\/)?/, '').replace(/\?.*$/, '').replace(/^\/+|\/+$/g, '');
   const hParam = (String(videoId).match(/[?&]h=([\w]+)/) || [])[1];
   const [id, pathHash] = clean.split('/');
   const hash = pathHash || hParam;
-  const src = `https://player.vimeo.com/video/${id}?${hash ? `h=${hash}&` : ''}dnt=1&title=0&byline=0&portrait=0`;
+  const src = `https://player.vimeo.com/video/${id}?${hash ? `h=${hash}&` : ''}dnt=1&title=0&byline=0&portrait=0${startAt ? `#t=${Math.round(startAt)}s` : ''}`;
 
   useEffect(() => {
     if (offer) return; // offer-gated replays never unlock by email

@@ -58,7 +58,7 @@ export default function WisdomLead({ events, past, copy, prices, links, img = 'w
             </div>
             <div className="btns">
               <a className="btn btn-primary" href={ticket || '#pricing'}>{ticket ? copy.ticket_label + (/^\$/.test(e.price) ? ` · ${e.price}` : '') : copy.join_label}</a>
-              {ticket && <a className="alt" href="#two-ways">{copy.alt_label}</a>}
+              <a className="alt" href="#two-ways">{copy.alt_label}</a>
             </div>
             {copy.trust && <p className="fine">{copy.trust}</p>}
           </div>
@@ -72,7 +72,7 @@ export default function WisdomLead({ events, past, copy, prices, links, img = 'w
         </div>
       </section>
 
-      {ticket && (
+      {(
         <section className="sec lead-ways" id="two-ways"><div className="wrap">
           <div className="sec-head"><span className="eyebrow">{copy.ways_eyebrow}</span><h2>{copy.ways_heading}</h2></div>
           <div className="grid">
@@ -80,8 +80,8 @@ export default function WisdomLead({ events, past, copy, prices, links, img = 'w
               <div className="k">{fill(copy.ticket_kicker)}</div>
               <div className="t">{e.title}</div>
               {/^\$/.test(e.price) && <div className="p">{e.price}<small> one-time</small></div>}
-              <ul>{copy.ticket_items.map(x => <li key={x}>{fill(x)}</li>)}</ul>
-              <a className="btn btn-ghost" href={ticket}>{copy.ticket_button}</a>
+              {ticket ? <ul>{copy.ticket_items.map(x => <li key={x}>{fill(x)}</li>)}</ul> : <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{fill(copy.ticket_soon)}</p>}
+              {ticket ? <a className="btn btn-ghost" href={ticket}>{copy.ticket_button}</a> : <span className="btn btn-ghost" aria-disabled="true" style={{ opacity: 0.5, cursor: 'default' }}>{copy.ticket_soon_button}</span>}
             </div>
             <div className="card deep">
               {copy.member_badge && <div className="badge">{copy.member_badge}</div>}

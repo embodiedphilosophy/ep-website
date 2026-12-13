@@ -8,7 +8,7 @@ import { trackStep } from './Tracking';
 // A course's first lesson, free: the video plays for `previewMinutes`, then asks for an email to keep watching. The email goes to
 // /api/free-lesson (Kit tag + follow-up emails with the lesson link) and unlocks the lesson on this device. Counted for the ads
 // pages as Vercel events: lesson_play (pressed play) and lesson_signup (gave an email), and as Meta's Lead.
-export default function FreeLesson({ lesson, videoId, title, previewMinutes = 8, startAt = 0, heading, text }) {
+export default function FreeLesson({ lesson, videoId, title, previewMinutes = 8, startAt = 0, crop, heading, text }) {
   const key = `ep-lesson-${lesson}`;
   function Gate({ unlock }) {
     const [email, setEmail] = useState(''), [state, setState] = useState('idle'), [err, setErr] = useState('');
@@ -40,6 +40,6 @@ export default function FreeLesson({ lesson, videoId, title, previewMinutes = 8,
       </>
     );
   }
-  return <ReplayPlayer videoId={videoId} title={title} previewMinutes={previewMinutes} startAt={startAt} storageKey={key}
+  return <ReplayPlayer videoId={videoId} title={title} previewMinutes={previewMinutes} startAt={startAt} crop={crop} storageKey={key}
     renderGate={unlock => <Gate unlock={unlock} />} onPlay={() => trackStep('lesson_play')} />;
 }

@@ -111,6 +111,13 @@
       '.elb-star{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid #D8C9AE;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}',
       '.elb-star svg{width:19px;height:19px;fill:none;stroke:#20302A;stroke-width:1.6}',
       '.elb-star[aria-pressed=true]{background:#20302A;border-color:#20302A}.elb-star[aria-pressed=true] svg{fill:#C9A24B;stroke:#C9A24B}',
+      '.elb-search{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 0 18px;padding:0 16px;min-height:46px;border:1px solid #D8C9AE;border-radius:99px;background:#FBF8F1}',
+      '.elb-search:focus-within{border-color:#20302A}',
+      '.elb-search svg{width:17px;height:17px;flex:none;fill:none;stroke:#5A5346;stroke-width:1.8}',
+      '.elb-search input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 15px Inter,system-ui,sans-serif;color:#1E1A14}',
+      '.elb-search input::placeholder{color:#8A8170}',
+      '.elb-clear{background:none;border:0;min-height:36px;padding:0 4px;color:#5A5346;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}',
+      '.elb-tops{font-size:12px;color:#5A5346}',
       '.elb-none{color:#5A5346;font-size:14px;margin:0}',
       '.elb-err{color:#9b2c16;font-size:14px;margin:0 0 12px}',
       '.elb-sk{height:128px;border-radius:12px;background:linear-gradient(90deg,#EADDC6 25%,#F3EADA 50%,#EADDC6 75%);background-size:200% 100%;animation:elbsh 1.4s ease-in-out infinite}',
@@ -124,6 +131,18 @@
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.7l6.1-.9z" stroke-linejoin="round"/></svg>';
   var STARRED = '*starred*';
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+  var GLASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>';
+  // accents and case don't matter: "siva", "Śiva" and "SIVA" all find Śiva Sūtras
+  function fold(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function matches(i, q) {
+    var hay = fold([i.title, i.teachers, i.label, i.note, (i.topics || [i.department]).join(' ')].join(' '));
+    return fold(q).split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+  function searchBox() {
+    return '<label class="elb-search">' + GLASS + '<input type="search" data-act="q" placeholder="Search the library by title, teacher or topic" aria-label="Search the library" value="' + esc(state.q || '') + '">' +
+      (state.q ? '<button type="button" class="elb-clear" data-act="clear">Clear</button>' : '') + '</label>';
+  }
 
   function html() {
     function dbg(d) { return /epdebug=1/.test(location.search) ? '<p class="elb-none">Debug: ' + esc(JSON.stringify({ source: d.source, unavailable: d.unavailable })) + '</p>' : ''; }
@@ -139,6 +158,8 @@
     if (hit) state.dept = hit.name;
     var cur = state.dept === STARRED && starred.length ? STARRED : (depts.some(function (x) { return x.name === state.dept; }) ? state.dept : depts[0].name);
     var items = cur === STARRED ? starred : d.items.filter(function (i) { return (i.topics || [i.department]).indexOf(cur) >= 0; });
+    var q = String(state.q || '').trim();
+    if (q) items = d.items.filter(function (i) { return matches(i, q); });
 
     // the selected department is always shown, even when it would fall under "+ N more"
     var show = state.all ? depts : depts.slice(0, SHOWN);
@@ -153,10 +174,13 @@
         var on = !!stars[i.id], locked = lockedItem(i), href = locked ? (i.checkout || i.url) : i.url;
         return '<article class="elb-card' + (locked ? ' is-locked' : '') + '"><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
           '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>' +
-          '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') + (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">Get access</span>' : '') + '</article>';
+          '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (q ? '<div class="elb-tops">' + esc((i.topics || [i.department]).join(' · ')) + '</div>' : '') + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') + (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">Get access</span>' : '') + '</article>';
       }).join('') : '<p class="elb-none">Nothing here yet.</p>') + '</div></div>';
     }).join('');
-    return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : esc(cur)) + '</h1>' + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
+    if (q) return head + '<h1 class="elb-h1">Search</h1>' + searchBox() +
+      '<p class="elb-none" role="status" style="margin-bottom:22px">' + (items.length ? items.length + ' result' + (items.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse by topic.') + '</p>' +
+      (items.length ? '<div class="elb-cols">' + cols + '</div>' : '');
+    return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : esc(cur)) + '</h1>' + searchBox() + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
       '<div class="elb-chips">' + chips + '</div><div class="elb-cols">' + cols + '</div>';
   }
 
@@ -166,7 +190,8 @@
     var t = e.target.closest('[data-act]');
     if (!t || !root.contains(t)) return;
     var a = t.dataset.act;
-    if (a === 'dept') { state.dept = t.dataset.name; store(DKEY, state.dept); render(); }
+    if (a === 'dept') { state.dept = t.dataset.name; state.q = ''; store(DKEY, state.dept); render(); }
+    else if (a === 'clear') { state.q = ''; render(); focusSearch(); }
     else if (a === 'more') { state.all = !state.all; render(); }
     else if (a === 'star') {
       var id = t.dataset.id, d = state.data, was = d.stars.indexOf(id) >= 0;
@@ -178,6 +203,16 @@
     }
   }
 
+  // Typing re-draws the cards; the box is redrawn too, so put the cursor back where it was
+  function focusSearch(pos) {
+    var inp = root && root.querySelector('input[data-act="q"]'); if (!inp) return;
+    inp.focus(); var n = pos == null ? inp.value.length : pos; try { inp.setSelectionRange(n, n); } catch (e) {}
+  }
+  function onInput(e) {
+    var t = e.target; if (!t || t.dataset.act !== 'q') return;
+    var pos = t.selectionStart; state.q = t.value; render(); focusSearch(pos);
+  }
+
   function mount() {
     if (!PAGE.test(location.pathname)) return;
     if (root && document.body.contains(root)) return;
@@ -187,6 +222,8 @@
     root = document.createElement('div'); root.__box = box;
     root.className = 'elb'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', 'Library');
     root.addEventListener('click', onClick);
+    root.addEventListener('input', onInput);
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && e.target.dataset && e.target.dataset.act === 'q' && state.q) { state.q = ''; render(); focusSearch(); } });
     box.insertBefore(root, box.firstChild);
     render();
   }

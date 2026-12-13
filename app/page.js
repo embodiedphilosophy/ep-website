@@ -69,15 +69,15 @@ export default async function Home() {
           <div className="sec-head center">
             <span className="eyebrow">The Path</span>
             <h2>Where to begin, and when to go deep.</h2>
-            <p>Three ways to study with us, from free monthly lectures to a full school year.</p>
+            <p>Three ways to study with us, from a weekly meditation to a full school year.</p>
           </div>
           <div className="path-grid">
             <div className="tier">
-              <div className="step">Start here — Free</div>
-              <h3>Living Room Lectures</h3>
-              <div className="price">Free · Returns January 2027</div>
-              <p>A monthly live series where we explore the meeting point of the contemplative traditions and contemporary life. No commitment — just come, think, and practice with us.</p>
-              <a className="go" href="/living-room-lectures">See what’s coming <span className="arw">→</span></a>
+              <div className="step">Start here</div>
+              <h3>Weekly Meditations</h3>
+              <div className="price">Meditation Pass · {site.prices.meditationMonthly} / month · Free trial</div>
+              <p>A live guided meditation every Monday, rooted in the contemplative traditions. Drop in for a single week, or join with the Meditation Pass and build a steady practice with us.</p>
+              <a className="go" href="/meditation-pass">Start your free trial <span className="arw">→</span></a>
             </div>
             <div className="tier" style={{ borderTopColor: 'var(--ochre)' }}>
               <div className="step">Build fluency</div>

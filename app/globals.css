@@ -345,6 +345,17 @@
   .replay-frame{position:relative;aspect-ratio:16/9;background:#1A1613;border-radius:3px;overflow:hidden}
   .replay-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .replay-note{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
+  /* Cropped player (one tile of a Zoom recording): the iframe is enlarged and shifted so only the crop shows; our own controls */
+  .replay-cropped iframe{right:auto;bottom:auto;pointer-events:none}
+  .replay-cropped:fullscreen{aspect-ratio:auto;display:flex;align-items:center}
+  .replay-hit{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .replay-big{width:68px;height:68px;border-radius:50%;background:rgba(26,22,19,.72);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:5px}
+  .replay-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;opacity:0;transition:opacity .2s}
+  .replay-cropped:hover .replay-bar,.replay-cropped:focus-within .replay-bar,.replay-hit:not(.is-playing)~.replay-bar{opacity:1}
+  .replay-bar button{background:none;border:0;color:#fff;cursor:pointer;font-size:14px;padding:4px;line-height:1}
+  .replay-bar input[type=range]{flex:1;accent-color:#B4452B;min-width:0}
+  .replay-time{font-size:12px;font-variant-numeric:tabular-nums}
+  @media (hover:none){.replay-bar{opacity:1}}
   .gate{position:absolute;inset:0;background:rgba(26,22,19,.82);display:flex;align-items:center;justify-content:center;padding:18px}
   .gate-card{background:var(--ivory);max-width:440px;width:100%;padding:24px 24px 20px;border-radius:3px}
   .gate-card h3{font-size:26px}

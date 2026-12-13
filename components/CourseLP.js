@@ -62,7 +62,7 @@ export default function CourseLP({ c, checkout }) {
       {fl && (
         <section className="sec cl-lesson" id="free-lesson"><div className="wrap">
           <div className="sec-head center"><span className="eyebrow">{fl.eyebrow || 'Free lesson'}</span><h2>{fl.heading}</h2>{fl.text && <p>{fl.text}</p>}</div>
-          <div className="cl-lesson-player"><FreeLesson lesson={fl.lesson} videoId={fl.videoId} title={fl.heading} previewMinutes={fl.previewMinutes || 8} startAt={fl.startAt || 0} /></div>
+          <div className="cl-lesson-player"><FreeLesson lesson={fl.lesson} videoId={fl.videoId} title={fl.heading} previewMinutes={fl.previewMinutes || 8} startAt={fl.startAt || 0} crop={fl.crop} /></div>
           <div className="hs-cta"><Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll></div>
         </div></section>
       )}

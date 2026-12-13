@@ -14,7 +14,9 @@ const loadVimeo = () => apiPromise ||= new Promise(res => {
   document.head.appendChild(s);
 });
 
-export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer, storageKey = KEY, renderGate, onPlay, startAt = 0 }) {
+export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer, storageKey = KEY, renderGate, onPlay, startAt = 0, crop }) {
+  // crop = { x, y, w, h }: the part of the video frame to show, as fractions of its width and height (e.g. one person's tile of a
+  // Zoom recording). Vimeo's own controls fall outside the crop, so the player draws its own.
   // startAt: seconds into the recording where it should open (a recording with dead air at the start); the free minutes count from there
   // offer = { href, label, heading, text } → the gate links to an offer instead of asking for an email
   // renderGate(unlock) → your own email step in the gate (e.g. a course's free lesson); storageKey keeps its unlock separate
@@ -23,6 +25,8 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
   const player = useRef(null);
   const [unlocked, setUnlocked] = useState(false);
   const [gated, setGated] = useState(false);
+  const box = useRef(null);
+  const [st, setSt] = useState({ playing: false, t: 0, d: 0, muted: false, started: false });
   const limit = startAt + previewMinutes * 60;
   // Accepts "123456789", "123456789/abc123", a leading slash, or a full vimeo.com link
   const clean = String(videoId).trim().replace(/^https?:\/\/(www\.|player\.)?vimeo\.com\/(video\/)?/, '').replace(/\?.*$/, '').replace(/^\/+|\/+$/g, '');
@@ -54,11 +58,27 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
         }
       };
       p.on('timeupdate', check);
+      if (crop) {
+        p.on('play', () => setSt(s => ({ ...s, playing: true, started: true })));
+        p.on('pause', () => setSt(s => ({ ...s, playing: false })));
+        p.on('ended', () => setSt(s => ({ ...s, playing: false })));
+        p.on('timeupdate', ({ seconds, duration }) => setSt(s => ({ ...s, t: seconds, d: duration || s.d })));
+        p.getDuration().then(d => setSt(s => ({ ...s, d }))).catch(() => {});
+      }
       p.on('seeked', check);
       if (onPlay) { let once = false; p.on('play', () => { if (!once) { once = true; onPlay(); } }); }
     });
-    return () => { p?.off('timeupdate'); p?.off('seeked'); p?.off('play'); };
+    return () => { p?.off('timeupdate'); p?.off('seeked'); p?.off('play'); p?.off('pause'); p?.off('ended'); };
   }, [limit]);
+
+  const toggle = () => { const p = player.current; if (!p) return; st.playing ? p.pause() : p.play().catch(() => {}); };
+  const seek = e => player.current?.setCurrentTime(Number(e.target.value)).catch(() => {});
+  const mute = () => { const m = !st.muted; player.current?.setMuted(m); setSt(s => ({ ...s, muted: m })); };
+  const full = () => { const el = box.current; if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen?.(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
+  const fmt = n => { n = Math.max(0, Math.floor(n || 0)); const h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, s = n % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  const cropStyle = crop && { width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${-100 * crop.x / crop.w}%`, top: `${-100 * crop.y / crop.h}%` };
 
   const unlock = () => {
     try { localStorage.setItem(storageKey, '1'); } catch {}
@@ -68,8 +88,21 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
 
   return (
     <div className="replay">
-      <div className="replay-frame">
-        <iframe ref={frame} src={src} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+      <div className={`replay-frame${crop ? ' replay-cropped' : ''}`} ref={box}>
+        <iframe ref={frame} src={src} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={cropStyle || undefined} />
+        {crop && (<>
+          <button type="button" className={`replay-hit${st.playing ? ' is-playing' : ''}`} onClick={toggle} aria-label={st.playing ? 'Pause' : 'Play'}>
+            {!st.playing && <span className="replay-big" aria-hidden="true">▶</span>}
+          </button>
+          {st.started && (
+          <div className="replay-bar">
+            <button type="button" onClick={toggle} aria-label={st.playing ? 'Pause' : 'Play'}>{st.playing ? '❚❚' : '▶'}</button>
+            <input type="range" min="0" max={Math.max(1, unlocked ? st.d : Math.min(st.d || limit, limit))} step="1" value={Math.min(st.t, unlocked ? st.d : limit)} onChange={seek} aria-label="Seek" />
+            <span className="replay-time">{fmt(st.t)}</span>
+            <button type="button" onClick={mute} aria-label={st.muted ? 'Unmute' : 'Mute'}>{st.muted ? '🔇' : '🔊'}</button>
+            <button type="button" onClick={full} aria-label="Full screen">⛶</button>
+          </div>)}
+        </>)}
         {gated && !unlocked && (
           <div className="gate" role="dialog" aria-label="Keep watching">
             {offer ? (

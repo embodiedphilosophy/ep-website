@@ -1292,3 +1292,23 @@ nav.links .study-pop a:hover,nav.links .study-pop a[aria-current="page"]{backgro
   .ss-guest-label{display:block;margin-top:16px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
   .ss-guests .teacher h3{margin-top:4px}
   @media(max-width:620px){.ss-lead{grid-template-columns:1fr;gap:18px;padding:24px}.ss-lead-photo{width:104px;height:104px}}
+  /* Wisdom School: up next, on demand */
+  .up-next{padding-top:28px;padding-bottom:28px}
+  .up-next-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .up-next-note{font-size:14px;color:var(--ink-soft)}
+  .up-next-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .up-next-item{background:var(--ivory);border:1px solid var(--line);border-top:3px solid var(--terra);padding:18px 20px}
+  .up-next-item .k{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--terra)}
+  .up-next-item .d{font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-soft);margin-top:6px}
+  .up-next-item .t{font-family:var(--font-serif),serif;font-size:21px;font-weight:600;margin-top:2px}
+  .up-next-item .w{font-size:13.5px;color:var(--ink-soft)}
+  .od-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .od-item{background:#fff;border:1px solid var(--line);padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+  .od-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft)}
+  .od-tag{color:var(--pine,#2f5d50)}
+  .od-tag.plus{color:var(--terra)}
+  .od-item h3{font-size:22px}
+  .od-q{font-family:var(--font-serif),serif;font-style:italic;font-size:16px;color:var(--ink)}
+  .od-w{font-size:13.5px;color:var(--ink-soft)}
+  .from-banner{padding-top:24px;padding-bottom:0}
+  @media(max-width:860px){.up-next-grid,.od-grid{grid-template-columns:1fr}}

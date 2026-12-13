@@ -2,10 +2,12 @@ import PageHero from '@/components/PageHero';
 import { WisdomPlans } from '@/components/PricingCards';
 import AnnualThemes from '@/components/AnnualThemes';
 import { getThemes, withLectures } from '@/lib/themes';
-import { getEvents, loadRows } from '@/lib/events';
+import { getEvents, getPastWithReplays, loadRows, todayET } from '@/lib/events';
+import KitForm from '@/components/KitForm';
+import FromBanner from '@/components/FromBanner';
 import { getSeasons } from '@/lib/seasons';
 import { getSite, getPathways, getTeachers } from '@/lib/content';
-import { longDate } from '@/lib/dates';
+import { longDate, month } from '@/lib/dates';
 import { landingRow, merged } from '@/lib/lp/content';
 import DEFAULTS from './content';
 
@@ -31,6 +33,54 @@ const isMM = e => e.series === 'meditation-mondays';
 const isLecture = e => e.track === 'WSML' || (!isMM(e) && !isWorkshop(e));
 const isWorkshop = e => e.track === 'WSQ' || /workshop|seminar|book club|quarterly/i.test(e.title);
 const withNames = t => String(t || '').split(',').map(s => s.trim()).filter(n => n && !/^\[/.test(n)).join(' & ');
+
+// "Up next": the soonest session of each live thread, so a date is visible without scrolling
+function UpNext({ heading, note, items }) {
+  const shown = items.filter(x => x.e);
+  if (shown.length === 0) return null;
+  return (
+    <section className="sec up-next"><div className="wrap">
+      <div className="up-next-head"><span className="eyebrow">{heading}</span>{note && <span className="up-next-note">{note}</span>}</div>
+      <div className="up-next-grid">
+        {shown.map(({ label, e }) => (
+          <div key={label} className="up-next-item">
+            <div className="k">{label}</div>
+            <div className="d">{longDate(e.date)}{e.time ? ` · ${e.time}` : ''}</div>
+            <div className="t">{e.title}</div>
+            {withNames(e.teachers) && <div className="w">With {withNames(e.teachers)}</div>}
+          </div>
+        ))}
+      </div>
+    </div></section>
+  );
+}
+
+// "Now on demand": this year's lectures and workshops that have already happened. When the year has fewer than
+// three (January), last year's fill in, marked as Plus (past years are a Plus benefit).
+function OnDemand({ t, items, sample }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="sec path" id="on-demand"><div className="wrap">
+      <div className="sec-head"><span className="eyebrow">{t('ondemand', 'eyebrow')}</span><h2>{t('ondemand', 'heading')}</h2>
+        <p>{t('ondemand', 'text')}</p></div>
+      <div className="od-grid">
+        {items.map(e => (
+          <article key={e.id || e.date + e.title} className="od-item">
+            <div className="od-meta"><span>{month(e.date)} {e.date.slice(0, 4)}</span>
+              <span className={e.plus ? 'od-tag plus' : 'od-tag'}>{e.plus ? t('ondemand', 'plus_tag') : e.has_replay ? t('ondemand', 'ready_tag') : e.recent ? t('ondemand', 'soon_tag') : t('ondemand', 'library_tag')}</span></div>
+            <h3>{e.title}</h3>
+            {e.public_note && <p className="od-q">{e.public_note}</p>}
+            {withNames(e.teachers) && <p className="od-w">With {withNames(e.teachers)}</p>}
+          </article>
+        ))}
+      </div>
+      <div className="btns" style={{ marginTop: 26, gap: 12 }}>
+        <a className="btn btn-primary" href="#pricing">{t('ondemand', 'cta_label')}</a>
+        {sample && <a className="btn btn-ghost" href={sample}>{t('ondemand', 'sample_label')}</a>}
+      </div>
+    </div></section>
+  );
+}
 
 // detail: also show each session's subtitle (Public Note) and description (Summary), as set in Ops
 function Rhythm({ title, cadence, items, empty, cta, detail = false }) {
@@ -63,6 +113,12 @@ export default async function WisdomSchool() {
   const mm = events.filter(isMM).slice(0, 4);
   const lectures = events.filter(e => isLecture(e) && !isWorkshop(e)).slice(0, 6);
   const workshops = events.filter(isWorkshop).slice(0, 2);
+  const today = todayET(), year = today.slice(0, 4);
+  const past = (await getPastWithReplays('wisdom').catch(() => [])).filter(e => !isMM(e));
+  // A session without a replay link reads "Recording coming soon" for its first week, then "In the library"
+  const weekAgo = new Date(Date.parse(today + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+  const thisYear = past.filter(e => e.date.startsWith(year)).map(e => ({ ...e, recent: (e.end_date || e.date) >= weekAgo }));
+  const onDemand = (thisYear.length >= 3 ? thisYear : [...thisYear, ...past.filter(e => !e.date.startsWith(year)).slice(0, 6 - thisYear.length).map(e => ({ ...e, plus: true }))]).slice(0, 12);
   const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core');
   const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest');
 
@@ -74,6 +130,14 @@ export default async function WisdomSchool() {
           <a className="btn btn-ghost" href="/meditation-pass">{t('hero', 'cta2_label')}</a>
         </div>
       </PageHero>
+
+      <FromBanner from="medres" until={c0.medres?.until ?? DEFAULTS.medres.until} eyebrow={t('medres', 'eyebrow')} text={t('medres', 'text')} cta_label={t('medres', 'cta_label')} cta_href={t('medres', 'cta_href')} />
+
+      <UpNext heading={t('upnext', 'heading')} note={t('upnext', 'note')} items={[
+        { label: t('upnext', 'lecture_label'), e: lectures[0] },
+        { label: t('upnext', 'mm_label'), e: mm[0] },
+        { label: t('upnext', 'workshop_label'), e: workshops[0] },
+      ]} />
 
       {th.themes.length > 0 && <AnnualThemes themes={th.themes} current={th.current} joinHref="#pricing" plusHref="#pricing" />}
 
@@ -87,6 +151,17 @@ export default async function WisdomSchool() {
           <Rhythm title={t('rhythm', 'workshop_title')} cadence={t('rhythm', 'workshop_cadence')} items={workshops} empty={t('rhythm', 'workshop_empty')} />
         </div>
       </div></section>
+
+      <OnDemand t={t} items={onDemand} sample={t('ondemand', 'sample_url')} />
+
+      {t('signup', 'heading') && (
+        <section className="sec"><div className="wrap">
+          <div className="quiz-cta reading-cta">
+            <div><span className="eyebrow">{t('signup', 'eyebrow')}</span><h2>{t('signup', 'heading')}</h2><p>{t('signup', 'text')}</p></div>
+            <div className="reading-form"><KitForm formId={t('signup', 'form_id') || process.env.NEXT_PUBLIC_KIT_FORM_LETTER} button={t('signup', 'button')} success={t('signup', 'success')} /></div>
+          </div>
+        </div></section>
+      )}
 
       <section className="sec path"><div className="wrap">
         <div className="sec-head"><span className="eyebrow">{t('pathways', 'eyebrow')}</span><h2>{t('pathways', 'heading')}</h2>

@@ -16,13 +16,42 @@ const DEFAULTS = {
     cta_label: 'Join Wisdom School — from {wisdomYear}/yr',
     cta2_label: 'Just the meditations — {meditationMonthly}/mo',
   },
+  medres: {
+    // Shown only to visitors who arrive with ?from=medres, until this date (New York time). Empty text switches it off.
+    until: '2027-01-17',
+    eyebrow: 'Welcome from Meditation Resolution',
+    text: 'Thank you for beginning the year in practice with us. Wisdom School carries those five mornings on for a whole year: The Attention Project, a live lecture every month and Meditation Mondays every week. Until Sunday 17 January, the gift you gave for Meditation Resolution counts toward your first month or your year (up to $27 off a month, or $30 off a year). The code is in your email.',
+    cta_label: 'Join Wisdom School',
+    cta_href: '#pricing',
+  },
+  upnext: {
+    heading: 'Up next, live',
+    note: 'Members join live or watch the recording later.',
+    lecture_label: 'Monthly lecture', mm_label: 'Meditation Monday', workshop_label: 'Workshop',
+  },
   rhythm: {
-    eyebrow: 'The live rhythm',
+    eyebrow: 'Coming up live',
     heading: 'What’s happening in Wisdom School',
     text: 'Three live threads run through the year. Every session is recorded, so you can join live or catch up when it suits you.',
     mm_title: 'Meditation Mondays', mm_cadence: 'Every week', mm_empty: 'New sessions are posted soon.', mm_cta: 'Drop in or get the Meditation Pass',
     lecture_title: 'Monthly lecture', lecture_cadence: 'Once a month', lecture_empty: 'The next lecture will be announced soon.',
     workshop_title: 'Workshops & book club', workshop_cadence: 'Each season', workshop_empty: 'The next workshop will be announced soon.',
+  },
+  ondemand: {
+    eyebrow: 'Now on demand',
+    heading: 'Already this year',
+    text: 'Every lecture and workshop is recorded. Join at any point in the year and start with the ones you missed.',
+    ready_tag: 'Watch now', soon_tag: 'Recording coming soon', library_tag: 'In the library', plus_tag: 'Plus · past year',
+    cta_label: 'Join to watch',
+    // Optional: a public sample lecture (e.g. a YouTube link). Empty hides the button.
+    sample_url: '', sample_label: 'Watch a sample lecture',
+  },
+  signup: {
+    // Empty heading hides the sign-up. form_id: a Kit form ID; empty uses the newsletter form.
+    eyebrow: 'Not ready to join?',
+    heading: 'Get each month’s question',
+    text: 'One email a month with the theme, the question to carry into practice, and the date of the live lecture.',
+    form_id: '', button: 'Send it to me', success: 'You’re in. Check your inbox to confirm.',
   },
   pathways: {
     eyebrow: 'Learning pathways',

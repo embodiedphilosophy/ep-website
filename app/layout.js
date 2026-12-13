@@ -3,6 +3,8 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Tracking from '@/components/Tracking';
 import RoleTag from '@/components/RoleTag';
+import AnnouncementBar from '@/components/AnnouncementBar';
+import { getAnnouncements } from '@/lib/announcements';
 import Script from 'next/script';
 
 export const metadata = {
@@ -19,7 +21,8 @@ export const metadata = {
 };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#FAF5EB' };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const announcements = await getAnnouncements().catch(() => []);
   return (
     <html lang="en">
       <head>
@@ -28,6 +31,7 @@ export default function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <AnnouncementBar items={announcements} />
         <Nav />
         <main>{children}</main>
         <Footer />

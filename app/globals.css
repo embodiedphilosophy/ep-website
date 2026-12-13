@@ -1312,3 +1312,18 @@ nav.links .study-pop a:hover,nav.links .study-pop a[aria-current="page"]{backgro
   .od-w{font-size:13.5px;color:var(--ink-soft)}
   .from-banner{padding-top:24px;padding-bottom:0}
   @media(max-width:860px){.up-next-grid,.od-grid{grid-template-columns:1fr}}
+
+/* Announcement banner (components/AnnouncementBar.js) */
+.announce{background:var(--pine);color:var(--ivory);font-size:14px;line-height:1.4;border-bottom:1px solid rgba(185,138,62,.45)}
+.announce-inner{display:flex;align-items:center;gap:10px;min-height:44px}
+.announce-track{position:relative;flex:1;display:grid}
+.announce-item{grid-area:1/1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;text-align:center;padding:9px 0;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.announce-item.on{opacity:1;visibility:visible;transform:none}
+.announce-tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--ochre)}
+.announce-msg{color:rgba(250,245,235,.92)}
+.announce-cta{color:var(--ivory);font-weight:600;border-bottom:1px solid var(--ochre);white-space:nowrap}
+.announce-cta:hover{color:var(--ochre)}
+.announce-arw{background:none;border:0;color:rgba(250,245,235,.6);font-size:22px;line-height:1;padding:2px 6px;cursor:pointer}
+.announce-arw:hover,.announce-arw:focus-visible{color:var(--ochre)}
+@media(max-width:640px){.announce{font-size:13px}.announce-tag{display:none}.announce-arw{font-size:20px;padding:2px 2px}}
+@media(prefers-reduced-motion:reduce){.announce-item{transition:none}}

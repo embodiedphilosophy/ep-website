@@ -46,7 +46,10 @@ async function Offering({ o }) {
   const signIn = site?.links?.signInSadhana || 'https://ss.embodiedphilosophy.com/sign_in';
   const names = o.teachers.map(t => t.name);
   const t0 = o.teachers[0];
-  const meta = [o.length, o.format, o.topics.join(' · '), pwyc ? 'Pay what you can' : o.priceLabel].filter(Boolean);
+  const workshop = o.kind === 'Workshop';
+  const s0 = o.sessions[0];
+  const when = workshop && o.next ? `${longDate(o.next)}${s0?.when.includes('·') ? ` · ${s0.when.split('·').pop().trim()}` : ''}` : '';
+  const meta = workshop ? [when, o.length, 'Live on Zoom', o.priceLabel].filter(Boolean) : [o.length, o.format, o.topics.join(' · '), pwyc ? 'Pay what you can' : o.priceLabel].filter(Boolean);
   return (
     <div className="cl" style={{ '--band': prog.color }}>
       <div className="cl-wrap">
@@ -57,7 +60,7 @@ async function Offering({ o }) {
             <div className="cl-dbar" />
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <span className="eyebrow">{o.label || prog.label}</span>
-              <span className={`cl-badge ${pwyc ? 'b-pwyc' : 'b-acc'}`}>{acc.short}</span>
+              <span className={`cl-badge ${pwyc ? 'b-pwyc' : 'b-acc'}`}>{workshop ? 'Workshop' : acc.short}</span>
             </div>
             <h1 className="cl-dh1">{o.title}</h1>
             {promise && <p className="cl-dek">{promise}</p>}
@@ -74,12 +77,23 @@ async function Offering({ o }) {
 
         <section className="cl-dbody">
           <div className="cl-main">
-            <div><h2 className="cl-h2">About this {o.kind === 'Live practice' ? 'practice' : 'course'}</h2><p className="cl-p">{o.description}</p></div>
+            <div><h2 className="cl-h2">About this {o.kind === 'Live practice' ? 'practice' : workshop ? 'workshop' : 'course'}</h2><p className="cl-p">{o.description}</p></div>
             <div>
               <h2 className="cl-h2">What’s included</h2>
               <ul className="cl-incl">{o.included.map(x => <li key={x}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5432A" strokeWidth="2" aria-hidden="true"><path d="M5 12l5 5L19 7" /></svg><span>{x}</span></li>)}</ul>
             </div>
-            {o.sessions.length > 0 && (
+            {workshop && o.teachers.some(t => t.bio) && (
+              <div>
+                <h2 className="cl-h2">Your teacher{o.teachers.length > 1 ? 's' : ''}</h2>
+                {o.teachers.map(t => (
+                  <div key={t.name} className="cl-wt">
+                    {t.photo && <img src={t.photo} alt="" width="72" height="72" />}
+                    <div><b>{t.name}</b>{t.role && <span>{t.role}</span>}<p className="cl-p">{t.bio}</p></div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {o.sessions.length > 0 && !workshop && (
               <div>
                 <h2 className="cl-h2">Sessions</h2>
                 <ol className="cl-sess">{o.sessions.map((s, i) => <li key={i}><span className="n">{String(i + 1).padStart(2, '0')}</span><span className="t">{s.title}</span><span className="d">{/^\d{4}-\d{2}-\d{2}$/.test(s.when) ? longDate(s.when) : s.when}</span></li>)}</ol>
@@ -88,10 +102,18 @@ async function Offering({ o }) {
           </div>
 
           <aside className="cl-side" aria-label="Enrol">
-            <BuyPanel eyebrow={pwyc ? 'Pay what you can' : acc.label} heading={pwyc ? 'Choose your contribution' : o.priceLabel || 'Join'}
-              note={pwyc ? 'Every amount opens the full course. Paying more keeps it open to those who can pay less.' : lock}
-              checkout={o.checkout} pwyc={pwyc} amounts={o.amounts.length ? o.amounts : [10, 25, 50]} cta={pwyc ? 'Continue to checkout' : o.label === 'MEMBERSHIP' ? 'Join' : 'Enrol'} signIn={signIn} />
-            {(o.access === 'pwyc' || o.access === 'purchase' || o.access === 'meditation_pass' || o.access === 'wisdom_school') && (
+            <BuyPanel eyebrow={workshop ? 'One live workshop' : pwyc ? 'Pay what you can' : acc.label} heading={pwyc ? 'Choose your contribution' : o.priceLabel || 'Join'}
+              note={workshop ? `${when}. Can’t make it live? Register anyway: the recording is posted for everyone who signs up. Year-long Sādhana School students are already in: no need to buy.` : pwyc ? 'Every amount opens the full course. Paying more keeps it open to those who can pay less.' : lock}
+              checkout={o.checkout} pwyc={pwyc} amounts={o.amounts.length ? o.amounts : [10, 25, 50]} cta={workshop ? 'Save your seat' : pwyc ? 'Continue to checkout' : o.label === 'MEMBERSHIP' ? 'Join' : 'Enrol'} signIn={signIn} />
+            {workshop && (
+              <div className="cl-pine">
+                <span className="k">Go further</span>
+                <span className="t">Every workshop, all year, with <em>Sādhana School</em></span>
+                <span className="d">The year-long programme includes all eight Open Sessions, plus the live seasons and the summer retreat online.</span>
+                <a href="/sadhana-school">See Sādhana School →</a>
+              </div>
+            )}
+            {!workshop && (o.access === 'pwyc' || o.access === 'purchase' || o.access === 'meditation_pass' || o.access === 'wisdom_school') && (
               <div className="cl-pine">
                 <span className="k">Go further</span>
                 <span className="t">Every Learning Pathway, with <em>Wisdom School Plus</em></span>

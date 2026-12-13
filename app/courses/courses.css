@@ -168,3 +168,29 @@
   .cl-hero-r{min-height:240px}
   .cl-sess li{grid-template-columns:36px minmax(0,1fr) auto;gap:10px}
 }
+
+/* Upcoming workshops: a stand-out strip above the library */
+.cl-ws{background:#1E1A14;color:#F2E8D6;padding:34px 0 40px}
+.cl-ws .eyebrow{color:#E4C27F}
+.cl-ws-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;margin-bottom:22px}
+.cl-ws-head p{margin:0;max-width:440px;font-size:14.5px;line-height:1.5;color:#D8C9AE}
+.cl-ws-h2{font:600 44px/1 'Cormorant Garamond',serif;margin:8px 0 0;color:#FAF5EB}
+.cl-ws-h2 em{color:#E4C27F;font-style:italic}
+.cl-ws-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:18px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.cl-ws-card{display:flex;flex-direction:column;background:#FAF5EB;color:#1E1A14;text-decoration:none;scroll-snap-align:start;border-top:4px solid #A5432A;transition:transform .18s ease,box-shadow .18s ease}
+.cl-ws-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.35);color:#1E1A14}
+.cl-ws-art{position:relative;display:block;height:190px;background:#274571 center/contain no-repeat}
+.cl-ws-date{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;align-items:center;min-width:58px;padding:8px 8px 7px;background:#A5432A;color:#FAF5EB;font:600 11px/1 Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.cl-ws-date b{font:600 30px/1 'Cormorant Garamond',serif;letter-spacing:0;margin-bottom:3px}
+.cl-ws-body{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;flex:1}
+.cl-ws-title{font:600 30px/1.02 'Cormorant Garamond',serif}
+.cl-ws-promise{font:italic 500 18px/1.25 'Cormorant Garamond',serif;color:#83341F}
+.cl-ws-meta{font-size:13px;color:#5A5346}
+.cl-ws-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid #D8C9AE;font:600 14px Inter,sans-serif}
+.cl-ws-go{color:#A5432A}
+.cl-wt{display:flex;gap:16px;align-items:flex-start;margin-top:10px}
+.cl-wt img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
+.cl-wt b{display:block;font:600 22px/1.1 'Cormorant Garamond',serif}
+.cl-wt span{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#A5432A;margin:4px 0 2px}
+@media(max-width:720px){.cl-ws{padding:26px 0 30px}.cl-ws-h2{font-size:36px}.cl-ws-row{grid-auto-columns:82%}}
+@media(prefers-reduced-motion:reduce){.cl-ws-card{transition:none}}

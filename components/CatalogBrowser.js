@@ -98,6 +98,9 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
   const price = o => (included(o) ? 'Included' : o.priceLabel || 'Included');
   const names = o => o.teachers.map(t => t.name).join(' & ');
   const band = o => ({ '--band': meta.programmes[o.programme].color });
+  // Upcoming workshops: the coming one-off live workshops (kind "Workshop"), soonest first, shown above the library
+  const workshops = items.filter(o => o.kind === 'Workshop' && upcoming(o)).sort((x, y) => x.next.localeCompare(y.next)).slice(0, 6);
+  const day = s => { const [, m, d] = s.split('-').map(Number); return { m: MONTHS[m - 1], d }; };
 
   return (
     <div className="cl">
@@ -124,6 +127,39 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
           </div>
         </header>
       </div>
+
+      {workshops.length > 0 && (
+        <section className="cl-ws" aria-label="Upcoming workshops">
+          <div className="cl-wrap">
+            <div className="cl-ws-head">
+              <div>
+                <span className="eyebrow">Live on Zoom · open to everyone</span>
+                <h2 className="cl-ws-h2">Upcoming <em>workshops</em></h2>
+              </div>
+              <p>Single live sessions you can join on their own. Each one is included for year-long Sādhana School students.</p>
+            </div>
+            <div className="cl-ws-row">
+              {workshops.map(o => {
+                const d = day(o.next);
+                return (
+                  <a key={o.id} className="cl-ws-card" href={`/courses/${o.id}`}>
+                    <span className="cl-ws-art" style={o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined}>
+                      <span className="cl-ws-date"><b>{d.d}</b>{d.m}</span>
+                    </span>
+                    <span className="cl-ws-body">
+                      <span className="cl-lbl">{o.label}</span>
+                      <span className="cl-ws-title">{o.title.split(/:\s/)[0]}</span>
+                      {o.promise && <span className="cl-ws-promise">{o.promise}</span>}
+                      <span className="cl-ws-meta">with {names(o)}{o.whenLabel ? ` · ${o.whenLabel}` : ''}</span>
+                      <span className="cl-ws-foot"><span className="price">{o.priceLabel}</span><span className="cl-ws-go">Save your seat →</span></span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="cl-band">
         <div className="cl-wrap">

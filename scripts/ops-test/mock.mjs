@@ -75,6 +75,13 @@ const schedule = [H,
   ev('2026-11-25', 'SS', 'Sādhana School — Fall 2026 wk 6', { Series: 'sadhana-fall-2026' }),
   ev('2026-12-01', 'WSML', 'Wisdom School Monthly Lecture', { 'Public Title': 'Sanctifying the World' }),
   ev('2026-12-05', 'SSWW', 'SS Weekend Workshop — Winter on-ramp', T('Jacob Kyle')),
+  // Upcoming sessions for the evergreen heroes on /wisdom-school and /meditation-pass
+  ev('2026-12-14', 'MM', 'Meditation Monday', { ...T('Oneika Mays'), 'Public Title': 'Meditation Mondays · Metta', 'Public Note': 'Loving-kindness for the turning of the year' }),
+  ev('2026-12-21', 'MM', 'Meditation Monday', { ...T('Floss Harry'), 'Public Title': 'Meditation Mondays · Somatic' }),
+  ev('2026-12-28', 'MM', 'Meditation Monday', { ...T('Mary Reilly Nichols'), 'Public Title': 'Meditation Mondays · Mystical' }),
+  ev('2027-01-04', 'MM', 'Meditation Monday'),
+  ev('2027-01-05', 'WSML', 'Wisdom School Monthly Lecture', { ...T('Abha Rajbhandari'), Time: '7pm ET', 'Public Title': 'The Scattered Mind', 'Public Note': 'Why does the mind scatter, and how have the traditions gathered it back? The opening lecture of The Attention Project.', 'Registration URL': 'https://tickets.example.com/scattered-mind', ID: 'E201' }),
+  ev('2027-02-02', 'WSML', 'Wisdom School Monthly Lecture', { Time: '7pm ET', 'Public Title': 'The Attention Economy', ID: 'E202' }),
 ];
 const templates = [
   ['track', 'task', 'assign_to', 'offset_days', 'details'],

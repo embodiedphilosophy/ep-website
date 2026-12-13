@@ -346,7 +346,7 @@
   .replay-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .replay-note{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
   /* Cropped player (one tile of a Zoom recording): the iframe is enlarged and shifted so only the crop shows; our own controls */
-  .replay-cropped iframe{right:auto;bottom:auto;pointer-events:none}
+  .replay-cropped iframe{right:auto;bottom:auto;max-width:none;max-height:none;pointer-events:none}
   .replay-cropped:fullscreen{aspect-ratio:auto;display:flex;align-items:center}
   .replay-hit{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
   .replay-big{width:68px;height:68px;border-radius:50%;background:rgba(26,22,19,.72);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:5px}

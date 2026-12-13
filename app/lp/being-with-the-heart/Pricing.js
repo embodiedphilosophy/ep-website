@@ -9,7 +9,7 @@ const RETREAT = 'being-with-the-heart';
 // Room types (Akera): dorm = a glamping tent, one guest each; dorm and the private rooms are one guest per place; the shared room can be booked whole by two
 // (lib/retreat/rules.js GROUP_SIZES).
 const COPY = {
-  dorm: { tag: 'Closest to the land', text: 'A furnished glamping tent of your own out on the land, near the meadow and the fire pits, with shared bathrooms.', cta: 'Reserve a tent' },
+  dorm: { tag: 'Simplest', text: 'A furnished glamping tent of your own out on the land, near the meadow and the fire pits, with shared bathrooms.', cta: 'Reserve a tent' },
   shared: { tag: 'Most popular', text: 'A room with two separate beds in one of Akera’s houses. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
   private: { tag: '', text: 'A bedroom to yourself in one of Akera’s houses, with a bathroom shared with the house.', cta: 'Reserve a private room' },
   ensuite: { tag: 'Limited', text: 'A private room with its own bathroom, in the Grand Chalet or the secluded Carriage House. Only a few are available.', cta: 'Reserve a private room with bath' },

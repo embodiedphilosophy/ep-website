@@ -34,6 +34,8 @@ export default function EmailFirstCheckout({ href, className, children }) {
       const j = await r.json().catch(() => ({}));
       if (r.status === 400 && j.error && /email/i.test(j.error)) { setErr(j.error); setBusy(false); return; }
       trackCheckout('checkout_email', href);   // went on past the email step (Vercel Analytics, no person)
+      // Leaving the page at once cancelled this event's request: none was ever recorded (Dec 2026). A short wait lets it go out.
+      await new Promise(res => setTimeout(res, 350));
       window.location.href = r.ok && j.url ? j.url : href;
     } catch { window.location.href = href; }
   }

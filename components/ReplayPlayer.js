@@ -14,8 +14,10 @@ const loadVimeo = () => apiPromise ||= new Promise(res => {
   document.head.appendChild(s);
 });
 
-export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer }) {
+export default function ReplayPlayer({ videoId, title, previewMinutes = 15, formId, offer, storageKey = KEY, renderGate, onPlay }) {
   // offer = { href, label, heading, text } → the gate links to an offer instead of asking for an email
+  // renderGate(unlock) → your own email step in the gate (e.g. a course's free lesson); storageKey keeps its unlock separate
+  // onPlay() → called once, the first time the video starts
   const frame = useRef(null);
   const player = useRef(null);
   const [unlocked, setUnlocked] = useState(false);
@@ -30,8 +32,12 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
 
   useEffect(() => {
     if (offer) return; // offer-gated replays never unlock by email
-    try { setUnlocked(localStorage.getItem(KEY) === '1'); } catch {}
-  }, [offer]);
+    try {
+      // ?lesson=open (the link in the free-lesson email) unlocks it on this device too
+      if (renderGate && new URLSearchParams(window.location.search).get('lesson') === 'open') localStorage.setItem(storageKey, '1');
+      setUnlocked(localStorage.getItem(storageKey) === '1');
+    } catch {}
+  }, [offer, storageKey, !!renderGate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let p;
@@ -40,7 +46,7 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
       p = player.current = new Vimeo.Player(frame.current);
       const check = ({ seconds }) => {
         let open = false;
-        if (!offer) { try { open = localStorage.getItem(KEY) === '1'; } catch {} }
+        if (!offer) { try { open = localStorage.getItem(storageKey) === '1'; } catch {} }
         if (!open && seconds >= limit) {
           p.pause(); p.setCurrentTime(limit - 1).catch(() => {});
           setGated(true);
@@ -48,12 +54,13 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
       };
       p.on('timeupdate', check);
       p.on('seeked', check);
+      if (onPlay) { let once = false; p.on('play', () => { if (!once) { once = true; onPlay(); } }); }
     });
-    return () => { p?.off('timeupdate'); p?.off('seeked'); };
+    return () => { p?.off('timeupdate'); p?.off('seeked'); p?.off('play'); };
   }, [limit]);
 
   const unlock = () => {
-    try { localStorage.setItem(KEY, '1'); } catch {}
+    try { localStorage.setItem(storageKey, '1'); } catch {}
     setUnlocked(true);
     setTimeout(() => { setGated(false); player.current?.play().catch(() => {}); }, 1200);
   };
@@ -71,6 +78,8 @@ export default function ReplayPlayer({ videoId, title, previewMinutes = 15, form
               <a className="btn btn-primary" href={offer.href}>{offer.label}</a>
               <button className="gate-back" type="button" onClick={() => { setGated(false); player.current?.setCurrentTime(0); }}>Watch the preview again</button>
             </div>
+            ) : renderGate ? (
+            <div className="gate-card">{renderGate(unlock)}</div>
             ) : (
             <div className="gate-card">
               <h3>Keep watching the full lecture</h3>

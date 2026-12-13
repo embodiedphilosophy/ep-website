@@ -6,13 +6,13 @@ import { planChoices, stripePlans, todayInNewYork } from '@/lib/retreat/rules';
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
 // the Kit deposit checkout. See lib/retreat/bookings.js.
 const RETREAT = 'being-with-the-heart';
-// Room types: dorm and the private rooms are one guest per place; the shared room can be booked whole by two
+// Room types (Akera): dorm = a glamping tent, one guest each; dorm and the private rooms are one guest per place; the shared room can be booked whole by two
 // (lib/retreat/rules.js GROUP_SIZES).
 const COPY = {
-  dorm: { tag: 'Simplest', text: 'A bunk in a shared dormitory of 4–6 twin beds with its own bathroom (women’s, men’s or all-gender).', cta: 'Reserve a dorm bed' },
-  shared: { tag: 'Most popular', text: 'A room with two separate beds. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
-  private: { tag: '', text: 'A room to yourself, with a bathroom shared with one neighbouring room or a short walk away.', cta: 'Reserve a private room' },
-  ensuite: { tag: 'Limited', text: 'A private room with its own bathroom. Only a few are available.', cta: 'Reserve a private ensuite' },
+  dorm: { tag: 'Closest to the land', text: 'A furnished glamping tent of your own out on the land, near the meadow and the fire pits, with shared bathrooms.', cta: 'Reserve a tent' },
+  shared: { tag: 'Most popular', text: 'A room with two separate beds in one of Akera’s houses. Book the whole room for you and a friend or partner (each of you pays per person), or come on your own and we’ll match you with a fellow retreatant.', cta: 'Reserve a shared room', feature: true },
+  private: { tag: '', text: 'A bedroom to yourself in one of Akera’s houses, with a bathroom shared with the house.', cta: 'Reserve a private room' },
+  ensuite: { tag: 'Limited', text: 'A private room with its own bathroom, in the Grand Chalet or the secluded Carriage House. Only a few are available.', cta: 'Reserve a private room with bath' },
 };
 const usd = n => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 })}`;
 const shortDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
@@ -21,7 +21,7 @@ const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isF
 function placesLine(r) {
   if (!r.places) return '';
   if (r.left <= 0) return 'Full';
-  if (r.room_type === 'dorm') return `${r.left} of ${r.places} ${r.places === 1 ? 'bed' : 'beds'} left`; // dorm beds, not rooms
+  if (r.room_type === 'dorm') return `${r.left} of ${r.places} ${r.places === 1 ? 'tent' : 'tents'} left`; // glamping tents, one guest each
   const rooms = n => `${n} ${n === 1 ? 'room' : 'rooms'}`;
   if (!r.groupSize) return r.places === r.rooms ? `${r.left} of ${rooms(r.places)} left` : `${r.left} of ${r.places} places left`;
   return `${r.left} of ${r.places} places left · ${rooms(r.rooms)}`;
@@ -49,7 +49,7 @@ export default function Pricing({ initial, online }) {
         <p className="bh-eyebrow">Reserve</p>
         <h2>Join the <em>retreat</em></h2>
         <p className="bh-lede" style={{ marginTop: 16 }}>
-          Join us in person at Hollyhock, or from home. In-person prices include six nights’ lodging, all meals, Hollyhock’s campus fee and taxes, and the retreat itself.
+          Join us in person at Akera, or from home. In-person prices include six nights’ lodging, all meals and the retreat itself.
           {early ? ` Early rates apply until ${early}.` : ''}
         </p>
         <div className="bh-rooms">
@@ -84,7 +84,7 @@ export default function Pricing({ initial, online }) {
               <span className="bh-tag">From anywhere</span>
               <h3>Online</h3>
               <p className="bh-price">{usd(online.price)}<span>per person</span></p>
-              <p>Every teaching session live on Zoom (Pacific and Eastern times on the schedule), recordings to keep, and the Circle community. Included for full-year Sādhana School students.</p>
+              <p>Every teaching session live on Zoom (on Eastern time), recordings to keep, and the Circle community. Included for full-year Sādhana School students.</p>
               <a className="bh-btn" href={online.url}>Join online</a>
             </article>
           )}
@@ -92,7 +92,7 @@ export default function Pricing({ initial, online }) {
         <div className="bh-terms">
           <div><b>Deposit</b>A {usd(any?.deposit || 500)} non-refundable deposit holds your place in person.</div>
           <div><b>Balance</b>{due ? `Pay the rest in up to 3 monthly payments finishing by ${due}, or in 6 finishing by July 15, set up in the same checkout as your deposit and taken automatically from your card. Or pay in full when you book.` : 'Pay the rest in monthly payments set up in the same checkout as your deposit, or in full when you book.'}</div>
-          <div><b>Travel</b>Travel to Cortes Island isn’t included. We recommend travel insurance.</div>
+          <div><b>Travel</b>Travel to Akera isn’t included. We recommend travel insurance.</div>
         </div>
       </div>
     </section>

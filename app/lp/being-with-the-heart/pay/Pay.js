@@ -38,7 +38,7 @@ export default function Pay() {
   return (
     <section className="bh-booked">
       <div className="bh-wrap">
-        <p className="bh-eyebrow">Being With the Heart · July 10–16, 2027</p>
+        <p className="bh-eyebrow">Being With the Heart · August 20–26, 2027</p>
         {state === 'loading' && <h2>One moment…</h2>}
         {(state === 'missing' || state === 'error') && <><h2>We couldn’t find this place</h2><p className="bh-lede">Please check the link in your email, or write to <a href="mailto:hello@embodiedphilosophy.com">hello@embodiedphilosophy.com</a>.</p></>}
         {state === 'ready' && b && (b.status !== 'held' ? (

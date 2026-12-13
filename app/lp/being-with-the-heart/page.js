@@ -7,15 +7,15 @@ import './being-with-the-heart.css';
 
 export const revalidate = 60;
 export const metadata = {
-  title: 'Being With the Heart: The Sādhana School Summer Retreat at Hollyhock — Embodied Philosophy',
-  description: 'Seven days of Sahṛdaya Meditation, haṃsa practice and study with Jacob Kyle and Nataraj Chaitanya at Hollyhock on Cortes Island, BC, or online. July 10–16, 2027.',
-  openGraph: { images: ['/yogi-shiva.webp'] },
+  title: 'Being With the Heart: The Sādhana School Summer Retreat at Akera — Embodied Philosophy',
+  description: 'Seven days of Sahṛdaya Meditation, haṃsa practice and study with Jacob Kyle and Nataraj Chaitanya at Akera in the Catskills, New York, or online. August 20–26, 2027.',
+  openGraph: { images: ['https://akera.us/the-land/2026/02/the-dome-5.jpg'] },
 };
 
 // Same shape as the Way of the Waves page: static markup (content.js) around one live section, Pricing.js, which
 // shows the places left per room type and takes deposits (lib/retreat/bookings.js; set up in Settings → Retreats,
-// bookings on Ops → Retreats). Room prices are Hollyhock's published 2026 rates for 6 nights (meals included),
-// plus their 10% campus fee and taxes, in US dollars, plus about $500 for the retreat itself.
+// bookings on Ops → Retreats). The retreat moved from Hollyhock to Akera (Catskills, NY) in Dec 2026; the room types kept
+// their keys (dorm = glamping tent, shared, private, ensuite = private room with its own bath) so the checkouts still work.
 const RETREAT = 'being-with-the-heart';
 const ONLINE_CHECKOUT = 'https://ss.embodiedphilosophy.com/checkout/sadhana-school-summer';
 

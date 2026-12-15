@@ -1,7 +1,7 @@
 import { photoKey } from '@/lib/content';
 import { Rich, paras } from './SeasonPage';
 import EmailFirstCheckout from '@/components/EmailFirstCheckout';
-import MedresPay from '@/components/MedresPay';
+import { PayButton, PayDialog } from '@/components/MedresPay';
 
 // The symposium landing page layout (first made for Meditation Resolution 2027): days that each pair a meditation and a
 // lecture, the idea panel, teachers, the source texts, a quotation, pay-what-you-can tiers, where next, questions and a close,
@@ -21,6 +21,7 @@ function Rings() {
 }
 
 const list = x => Array.isArray(x) ? x : [];
+const tierAmount = p => { const n = Number(String(p || '').replace(/[^0-9.]/g, '')); return /\d/.test(String(p || '')) && Number.isFinite(n) ? n : null; };
 
 // The program's sessions (Ops: "Meditation: …" and "Lecture: …" on each day) over the page's own words: by day, in date order
 export function withSessions(days, rows) {
@@ -38,16 +39,17 @@ export function withSessions(days, rows) {
 }
 
 // c: content (see app/lp/meditation-resolution/content.js); site: getSite() (teacher photos); checkout: the main link.
-// pay: when sold through our own Stripe checkout (lib/purchases/stripecourse.js EVENTS), { slug, bumps }: the amount and any additions are
-// chosen in the join section (components/MedresPay.js) and every other button goes there.
+// pay: when sold through our own Stripe checkout (lib/purchases/stripecourse.js EVENTS), { slug, addons }: every "save your place" button
+// and every tier opens one popup (components/MedresPay.js) for the amount and the email; Stripe's checkout then offers the add-ons.
 export default function SymposiumPage({ c, site = {}, checkout = '', pay = null }) {
   const h = c.hero || {}, intro = c.intro || {}, days = c.days || {}, limbs = c.limbs || {}, te = c.teachers || {}, src = c.source || {}, q = c.quote || {}, join = c.join || {}, next = c.next || {}, faq = c.faq || {}, end = c.closing || {};
   const medTime = c.times?.meditation || '', lecTime = d => d.lecture_time || c.times?.lecture || '';
-  const cta = (cls, label) => pay ? <a className={cls} href="#join">{label}</a>
+  const cta = (cls, label) => pay ? <PayButton className={cls}>{label}</PayButton>
     : <EmailFirstCheckout className={cls} href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{label}</EmailFirstCheckout>;
   return (
     <div className="mr">
       <style>{CSS}</style>
+      {pay && <PayDialog slug={pay.slug} tiers={list(c.join?.tiers).filter(t => t?.name)} addons={pay.addons || []} />}
 
       <section className="mr-sec mr-indigo mr-hero"><div className="wrap mr-split">
         <div>
@@ -158,10 +160,12 @@ export default function SymposiumPage({ c, site = {}, checkout = '', pay = null 
         {join.label && <span className="mr-label mr-label-ink">{join.label}</span>}
         {join.heading && <h2 className="mr-h2">{join.heading}</h2>}
         {join.intro && <p className="mr-intro"><Rich text={join.intro} /></p>}
-        {pay ? <MedresPay slug={pay.slug} tiers={list(join.tiers).filter(t => t?.name)} bumps={pay.bumps} /> : <>
         <div className="mr-tiers">
           {list(join.tiers).filter(t => t?.name).map(t => (
-            <article key={t.name} className={`mr-tier${t.suggested ? ' on' : ''}`}>
+            pay ? <PayButton key={t.name} amount={tierAmount(t.price) ?? 'other'} className={`mr-tier mrp-tier${t.suggested ? ' on' : ''}`}>
+              {t.suggested && <span className="mr-label mr-badge">Suggested</span>}
+              <h3>{t.name}</h3><div className="amt">{t.price}</div><p>{t.text}</p>
+            </PayButton> : <article key={t.name} className={`mr-tier${t.suggested ? ' on' : ''}`}>
               {t.suggested && <span className="mr-label mr-badge">Suggested</span>}
               <h3>{t.name}</h3><div className="amt">{t.price}</div><p>{t.text}</p>
             </article>
@@ -171,7 +175,6 @@ export default function SymposiumPage({ c, site = {}, checkout = '', pay = null 
           {join.cta_label && cta('mr-btn mr-btn-indigo', join.cta_label)}
           {join.note && <p><Rich text={join.note} /></p>}
         </div>
-        </>}
       </div></section>}
 
       {list(next.list).length > 0 && <section className="mr-sec mr-blue"><div className="wrap">
@@ -319,23 +322,35 @@ const CSS = `
 .mr-tier.on .amt{color:var(--gold)}.mr-tier.on p{color:rgba(251,248,241,.85)}
 .mr-badge{position:absolute;top:-12px;left:22px}
 .mr-center{text-align:center;margin-top:42px}
-/* our own checkout (components/MedresPay.js) */
-.mrp button.mr-tier{font:inherit;text-align:left;border:0;cursor:pointer}
-.mrp-pick{cursor:pointer;outline:2px solid transparent;transition:outline-color .15s}
-.mrp-pick:not(.on):hover{outline-color:var(--indigo)}
-.mrp-amt{display:flex;align-items:baseline;gap:4px}.mrp-amt span{font-size:1em}
-.mrp-amt input{width:100%;max-width:140px;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px solid currentColor;outline:none;padding:0}
-.mrp-bumps{margin-top:36px;display:flex;flex-direction:column;gap:12px}
-.mrp-bumps-intro{margin:0;font-size:15px;color:#4B4469}
-.mrp-bump{display:flex;gap:14px;align-items:flex-start;background:var(--ivory);border:2px dashed var(--plum);padding:16px 18px;cursor:pointer}
-.mrp-bump.on{border-style:solid;border-color:var(--indigo);background:#fff}
-.mrp-bump input{width:22px;height:22px;margin-top:2px;accent-color:var(--indigo);flex:none}
-.mrp-bump b{font-size:17px}.mrp-bump s{margin-left:6px;color:#7B7397}.mrp-bump em{display:block;font-style:normal;font-size:15px;color:#4B4469;margin-top:4px}
-.mrp-email{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-top:28px;max-width:560px}
+/* our own checkout: the popup (components/MedresPay.js) */
+button.mrp-tier{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;outline:2px solid transparent;transition:outline-color .15s,transform .15s}
+button.mrp-tier:hover{outline-color:var(--indigo);transform:translateY(-2px)}
+.mrp-dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 32px);overflow:auto;border:none;padding:0;background:transparent;max-width:min(560px,calc(100vw - 24px));width:100%;color:var(--indigo)}
+.mrp-dlg::backdrop{background:rgba(22,21,27,.62)}
+.mrp-box{position:relative;background:var(--paper);padding:30px 28px 24px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--pink)}
+.mrp-box>.mr-label{align-self:flex-start}
+.mrp-amt span{font-size:1em}
+.mrp-box h2{font-family:var(--font-serif),serif;font-size:38px;line-height:1.05;margin:0;font-weight:600}
+.mrp-x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:30px;line-height:1;color:var(--indigo);cursor:pointer;padding:4px 8px}
+.mrp-amts{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mrp-amts legend{font-weight:600;margin-bottom:8px;padding:0}
+.mrp-chip{display:flex;flex-direction:column;gap:2px;background:var(--ivory);border:2px solid transparent;padding:12px 14px;cursor:pointer}
+.mrp-chip input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.mrp-chip b{font-family:var(--font-serif),serif;font-size:30px;line-height:1;color:var(--plum)}
+.mrp-chip span{font-size:13px;color:#4B4469}
+.mrp-chip.on{border-color:var(--indigo);background:#fff}
+.mrp-chip:focus-within{outline:2px solid var(--gold)}
+.mrp-chip-other{grid-column:1 / -1}
+.mrp-amt{display:flex;align-items:baseline;gap:4px}
+.mrp-amt input{width:120px;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px solid currentColor;outline:none;padding:0}
+.mrp-email{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .mrp-email input{font:inherit;font-weight:400;font-size:17px;padding:12px 14px;border:2px solid var(--indigo);background:#fff;color:var(--indigo)}
 .mrp-email small{font-weight:400;font-size:13px}
-.mrp-err{margin:14px 0 0;font-weight:600;color:var(--plum)}
-.mrp-go[disabled]{opacity:.7;cursor:wait}
+.mrp-next{margin:0;font-size:14px;background:var(--cream);padding:10px 12px}
+.mrp-err{margin:0;font-weight:600;color:var(--plum)}
+.mrp-go{align-self:stretch;justify-content:center}.mrp-go[disabled]{opacity:.7;cursor:wait}
+.mrp-fine{margin:0;font-size:12.5px;text-align:center;color:#4B4469}
+@media (max-width:520px){.mrp-amts{grid-template-columns:1fr}.mrp-box{padding:26px 18px 20px}}
 .mr-center p{font-size:14px;margin:14px 0 0}
 
 /* next */

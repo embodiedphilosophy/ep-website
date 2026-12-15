@@ -360,12 +360,13 @@ function loadData() {
     var out = '<section class="ept-card ept-wide" aria-labelledby="ept-wt"><div class="ept-ch"><h2 id="ept-wt" class="ept-h2">Waiting for you</h2><a class="ept-l" href="/c/mentorship?view=mentor">Open the review queue →</a></div>';
     if (!w) return out + '<span class="' + (state.waitErr ? 'ept-err' : 'ept-s') + '">' + esc(state.waitErr || 'Loading…') + '</span></section>';
     if (state.waitMsg) out += '<span class="ept-err">' + esc(state.waitMsg) + '</span>';
-    if (!w.handins.length && !w.hours.length) return out + '<span class="ept-s">Nothing waiting. New hand-ins and logged hours appear here.</span></section>';
-    out += w.hours.map(function (x) {
+    var hrs = w.hours || [], hins = w.handins || []; // a partial answer never breaks the page
+    if (!hins.length && !hrs.length) return out + '<span class="ept-s">Nothing waiting. New hand-ins and logged hours appear here.</span></section>';
+    out += hrs.map(function (x) {
       return '<div class="ept-fr"><span><span class="ept-t">' + who(x.email) + ' · ' + esc(x.component) + ' · ' + fmtH(x.hours) + ' hrs</span><span class="ept-s">' + esc(niceDate(x.day)) + (x.detail ? ' · ' + esc(x.detail) : '') + (x.note ? ' · ' + esc(x.note) : '') + ((x.competencies || []).length ? ' · ' + esc(x.competencies.join(', ')) : '') + (x.cosigned ? ' · partner confirmed' : '') + '</span></span>' +
         '<span><button type="button" class="ept-btn" data-wait="confirm:' + esc(x.id) + '">Confirm</button> <button type="button" class="ept-q" data-wait="return-hours:' + esc(x.id) + '">Return</button> <button type="button" class="ept-q" data-wait="decline:' + esc(x.id) + '">Decline</button></span></div>';
     }).join('');
-    out += w.handins.map(function (x) {
+    out += hins.map(function (x) {
       return '<div class="ept-fr" style="align-items:flex-start"><span><span class="ept-t">' + who(x.email) + ' · ' + esc(x.title) + '</span><span class="ept-s">' + esc(niceDate(String(x.at).slice(0, 10))) + (x.fileLink ? ' · <a href="' + esc(API + x.fileLink) + '" target="_blank" rel="noopener">' + esc(x.fileName || 'Attached file') + '</a>' : '') + '</span>' +
         (x.text ? '<span class="ept-s" style="white-space:pre-wrap;display:block;margin-top:4px">' + esc(x.text) + '</span>' : '') + '</span>' +
         '<button type="button" class="ept-q" data-wait="return:' + esc(x.id) + '">Mark returned</button></div>';
@@ -491,9 +492,7 @@ function loadData() {
       '.etd-wev.lk{background:transparent;color:#6B6152;box-shadow:inset 0 0 0 1px var(--c);border-left:3px solid var(--c)}.etd-wev.lk:hover{background:#F4EDE0;filter:none}.etd-wev .etd-wg{font-size:10.5px;color:#A5432A}',
       '.etd-wl{display:flex;flex-direction:column;gap:6px}.etd-wn{color:#B5AA98;font:400 12px "IBM Plex Sans",system-ui,sans-serif}',
       '@media (max-width:760px){.etd-wkg{grid-template-columns:1fr}.etd-wd{min-height:0;flex-direction:row;align-items:flex-start;gap:10px}.etd-wdh{flex-direction:column;gap:2px;width:44px;flex:none}.etd-wd>.etd-wl{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.etd-wd.none{opacity:.75}}',
-      '.etd-cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}',
       '.etd-main{min-width:0;display:flex;flex-direction:column;gap:18px}',
-      '.etd-rail{min-width:0;display:flex;flex-direction:column;gap:14px}',
       '.etd-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
       '.etd-card{padding:20px 22px}',
       '.etd-div{display:flex;align-items:center;gap:10px}.etd-rule{flex:1;height:1px;background:#D8C9AE}',
@@ -514,14 +513,12 @@ function loadData() {
       '.etd-formwrap{background:#FBF6EE;color:#1E1A14;border-radius:6px;padding:4px}',
       '.etd-row{display:flex;align-items:baseline;gap:10px}.etd-big{font:500 52px/1 "IBM Plex Mono",ui-monospace,monospace;color:#D2A65A}',
       '.etd-between{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}',
-      '.etd-beads{display:flex;flex-wrap:wrap;gap:4px}.etd-bead{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #5B6E64}.etd-bead.on{background:#D2A65A;box-shadow:inset 0 0 0 1px #D2A65A}',
       '.etd-ms{border:1px solid #D2A65A;border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#D2A65A}.etd-ms .etd-link{color:#F4EDE0;min-height:36px;padding:0}',
       '.etd-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.etd-week>div{display:flex;flex-direction:column;align-items:center;gap:6px}',
       '.etd-day{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#16140F;box-shadow:inset 0 0 0 1.5px #5B6E64}',
       '.etd-daybtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;margin:-4px -2px;cursor:pointer;color:inherit;font:inherit;border-radius:6px;min-height:44px}.etd-daybtn:hover .etd-day{box-shadow:inset 0 0 0 1.5px #D2A65A}',
       '.ept-date{width:auto;min-width:150px}.etd-lognote{margin:8px 0 0;font-size:13px}',
       '.etd-day.done{background:#D2A65A;box-shadow:inset 0 0 0 1.5px #D2A65A}.etd-day.today{box-shadow:inset 0 0 0 1.5px #F4EDE0}',
-      '.etd-pills{display:flex;flex-wrap:wrap;gap:6px}.etd-pill{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;padding:3px 8px;border-radius:999px;border:1px solid #5B6E64;color:#C8BEAC}.etd-pill.on{background:#D2A65A;border-color:#D2A65A;color:#16140F}',
       '.etd-wp{color:#F4EDE0;font-size:12.5px;margin-top:auto}',
       '.etd-skt{margin:0;font:italic 500 24px/1.25 "Cormorant Garamond",Georgia,serif}.etd-tr{margin:0;color:#3A342B}',
       '.etd-q{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #E3D8C6}.etd-qt{font:19px/1.3 "Cormorant Garamond",Georgia,serif}',
@@ -532,7 +529,7 @@ function loadData() {
       '.etd-sdp{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding-top:8px;border-top:1px solid #E3D8C6}',
       '.etd-sdn{display:flex;flex-direction:column}.etd-away{font-size:12px;color:#A5432A;white-space:nowrap}',
       '.etd-none{margin:0;color:#3A342B;font-size:14px}',
-      '.etd-next{font-size:14px}.etd-subl{color:#3A342B}.etd-links{display:flex;flex-wrap:wrap;gap:8px}',
+      '.etd-nexts{font-size:14px}.etd-subl{color:#3A342B}.etd-links{display:flex;flex-wrap:wrap;gap:8px}',
       '.etd-ws3{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px;color:#5A5346}.etd-ws3 b{color:#1E1A14;font-weight:600}',
       '.etd-b{min-height:44px;padding:0 16px}',
       '.etd-morel{margin:0 0 8px}.etd-lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}',
@@ -554,7 +551,7 @@ function loadData() {
     '.etd-tx{width:100%;margin-top:4px}',
     '.etd-gl{min-height:0;font-size:inherit;padding:0}',
       '.etd-sk{display:block;background:#EADDC6;border-radius:6px}.etd-sk-b{border-radius:8px;background:#EFE4D0}',
-      '.etd-pnb{margin-top:18px;padding:0;overflow:hidden;gap:0}.etd-pnb.etd-pn-phone{display:none}',
+      '.etd-pnb{margin-top:0;padding:0;overflow:hidden;gap:0}',
       '.etd-pnb-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid #E3D8C6}',
       '.etd-pnb-t{flex:1 1 220px;min-width:0}.etd-pnb-eye{font:500 10.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A5432A}',
       '.etd-pnb-t h2{margin:2px 0 0;font:600 26px/1.15 "Cormorant Garamond",Georgia,serif}.etd-pnb-t h2 em{font-weight:500;color:#6B6152}',
@@ -569,15 +566,32 @@ function loadData() {
       '.etd-pnb-name{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif}.etd-pnb-desc{font-size:12.5px;color:#3A342B}',
       '.etd-pnb-when{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:11.5px;color:#6B6152}',
       '.etd-pnb-foot{margin:0;padding:12px 22px;border-top:1px solid #E3D8C6;font-size:11.5px;color:#6B6152}',
-      '.etd-pnb-sac{display:none;flex-direction:column;gap:2px;padding:14px 18px;border-top:1px solid #E3D8C6}',
+      '.etd-pnb-sac{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-top:1px solid #E3D8C6}',
       '.etd-about{position:fixed;inset:0;z-index:2147483000;background:rgba(22,20,15,.55);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif}',
       '.etd-about-c{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#FBF6EE;color:#1E1A14;border-radius:8px;padding:26px 28px;display:flex;flex-direction:column;gap:10px;outline:0}',
       '.etd-about-c h2{margin:0;font:600 30px/1.1 "Cormorant Garamond",Georgia,serif}.etd-about-c h3{margin:8px 0 0;font:500 11px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A5432A}',
       '.etd-about-c p,.etd-about-c dd,.etd-about-c dt{margin:0}.etd-about-c dt{font-weight:600;margin-top:6px}.etd-about-c dl{margin:0}',
       '.etd-about-x{align-self:flex-start;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#1E1A14;color:#F4EDE0;font:600 14px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;margin-top:8px}',
-      '.etd .ept-x{width:44px;height:44px}.etd .ept-q{min-height:44px}.etd .ept-why,.etd-rail>.etd-card>a,.etd-wp,.etd-ev a{min-height:44px;display:inline-flex;align-items:center}.etd-ev a{min-height:44px;margin:-8px 0}',
+      '.etd .ept-x{width:44px;height:44px}.etd .ept-q{min-height:44px}.etd .ept-why,.etd-wp,.etd-ev a{min-height:44px;display:inline-flex;align-items:center}.etd-ev a{min-height:44px;margin:-8px 0}',
       '.etd :focus-visible,.etd-timer :focus-visible{outline:2px solid #D2A65A;outline-offset:2px}',
-      '@container etd (max-width:760px){.etd-cols{grid-template-columns:minmax(0,1fr)}.etd-pn-desk,.etd-rail-sacred{display:none}.etd-pnb.etd-pn-phone{display:block;margin-top:0}.etd-pnb-grid{grid-template-columns:minmax(0,1fr)}.etd-pnb-cell{flex-direction:row;gap:14px;border-left:0;border-top:1px solid #E3D8C6}.etd-pnb-cell:first-child{border-top:0}.etd-pnb-sac{display:flex}.etd-pnb-head{padding:16px}.etd-pnb-t h2{font-size:22px}}',
+      // Dec 2026 three bands: Now, This week, More for you; the pañcāṅga folded; one offer at the foot
+      '.etd-band{display:flex;align-items:center;gap:10px;margin:34px 0 12px}.etd-main>.etd-band:first-child{margin-top:4px}.etd-bandh{margin:0}.etd-bandl{color:#A5432A;text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}',
+      '.etd-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.etd-now.solo{grid-template-columns:minmax(0,1fr)}',
+      '.etd-next{background:#20302A;color:#F4EDE0;border-radius:8px;padding:26px 28px;display:flex;flex-direction:column;gap:10px;min-width:0}.etd-nxw{color:#C8BEAC;font-size:15px}',
+      '.etd-nxl{padding-top:8px}.etd-next .ept-btn{background:#D2A65A;border-color:#D2A65A;color:#16140F}.etd-next .ept-q{color:#F4EDE0;border-color:#5B6E64;background:transparent}',
+      '.etd-now:not(.solo) .etd-hero .etd-rec{flex-basis:100%}.etd-tonext{font-size:14px}',
+      '.etd-list{display:flex;flex-direction:column}.etd-li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid #E3D8C6;text-decoration:none;color:inherit;min-height:44px}',
+      '.etd-li:hover .etd-lit{color:#A5432A}.etd-lid b{display:block;color:#1E1A14;font-weight:600}.etd-lid span,.etd-lis{display:block;font-size:13px;color:#6B6152}.etd-lit{display:block;color:#1E1A14;font-weight:500}',
+      '.etd-tagin{font-size:12.5px;padding:3px 10px;border-radius:99px;background:#E8EEE9;color:#20302A;white-space:nowrap}.etd-tagfree{background:#EFE6D6;color:#5A5346}',
+      '.etd-linote{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #E3D8C6;font-size:14px;color:#6B6152}.etd-linote a{color:#A5432A;min-height:44px;display:inline-flex;align-items:center}.etd-linote{align-items:center}.etd-list>:last-child{border-bottom:1px solid #E3D8C6}',
+      '.etd-pw{margin:0;padding:12px 0;font-size:13px;color:#6B6152}',
+      '.etd-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;align-items:start}.etd-more>section{background:transparent;border:0;padding:0;box-shadow:none;margin:0;grid-column:auto}',
+      '.etd-cl a{display:block;padding:10px 0;border-top:1px solid #E3D8C6;color:#3A342B;text-decoration:none;min-height:24px}.etd-cl a:hover{color:#A5432A}.etd-cl .etd-yc-all{color:#A5432A;font-size:14px}',
+      '.etd-pnf{margin-top:34px;border-top:1px solid #D8C9AE;border-bottom:1px solid #D8C9AE}.etd-pnf>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none}',
+      '.etd-pnf>summary::-webkit-details-marker{display:none}.etd-pnl{color:#1E1A14}.etd-pnn{font-size:14px;color:#6B6152}.etd-pno{margin-left:auto;color:#A5432A;font-size:14px}.etd-pnf[open]>summary{border-bottom:1px solid #E3D8C6}.etd-pnf .etd-pnb{margin:0 0 16px;border:0}.etd-pnf .etd-pnb-eye{display:none}',
+      '.etd-foot{margin-top:28px;display:flex;flex-direction:column;gap:14px}.etd-explore{margin:0;font-size:14px;color:#6B6152;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}',
+      '.etd-explore .etd-lock{border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;color:#5A5346}.etd-explore .etd-lt{font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}',
+      '@container etd (max-width:760px){.etd-li{grid-template-columns:72px minmax(0,1fr)}.etd-li .etd-tagin{grid-column:2;justify-self:start}.etd-pnb-grid{grid-template-columns:minmax(0,1fr)}.etd-pnb-cell{flex-direction:row;gap:14px;border-left:0;border-top:1px solid #E3D8C6}.etd-pnb-cell:first-child{border-top:0}.etd-pnb-sac{display:flex}.etd-pnb-head{padding:16px}.etd-pnb-t h2{font-size:22px}}',
       '.etd-yc{margin:0 0 22px}.etd-yc .etd-div{margin-bottom:12px}.etd-yc-h{margin:0;font-size:10.5px}.etd-yc-all{color:#A5432A;text-decoration:none;white-space:nowrap}',
       '.etd-yc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}',
       '.etd-yc-card{display:flex;flex-direction:column;gap:6px;background:#FBF6EE;border:1px solid #E3D8C6;border-radius:6px;overflow:hidden;text-decoration:none;color:#1E1A14;padding-bottom:12px;min-height:44px}',
@@ -644,15 +658,13 @@ function formHtml(p) {
     if (state.form && p) out += '<div class="etd-formwrap">' + formHtml(p) + '</div>';
     out += '</div><div class="etd-rec">';
     if (!p) return out + '<span class="etd-mut">' + esc(state.error || 'Loading…') + '</span></div></section>';
-    var target = p.reached || p.nextMilestone || 108, beads = '';
-    for (var i = 0; i < target; i++) beads += '<span class="etd-bead' + (i < p.streak ? ' on' : '') + '"></span>';
+    var target = p.reached || p.nextMilestone || 108;
     var left = target - p.streak;
     out += '<div class="etd-row"><span class="etd-big">' + p.streak + '</span><span class="etd-mut">day' + (p.streak === 1 ? '' : 's') + ' in a row</span></div>';
     if (p.reached && MS_TEXT[p.reached]) {
       out += '<div class="etd-ms" role="status"><strong>' + MS_TEXT[p.reached] + '</strong>' + (ssDiary() ? '<a class="etd-link" href="/c/daily-practice#diary">Write in your diary</a>' : '<button type="button" class="etd-link" data-act="line-open">Write to the Travelogue</button>') + '</div>';
-    } else {
-      out += '<div class="etd-col2"><div class="etd-between"><span>' + left + (left === 1 ? ' day' : ' days') + ' to ' + target + '</span><span class="etd-mono etd-mut">' + Math.min(p.streak, target) + ' / ' + target + '</span></div>' +
-        '<div class="etd-beads" role="img" aria-label="' + p.streak + ' of ' + target + ' days toward the next milestone">' + beads + '</div></div>';
+    } else if (left > 0 && p.streak > 0) {
+      out += '<span class="etd-mut etd-tonext">' + left + (left === 1 ? ' day' : ' days') + ' to ' + target + '</span>';
     }
     var wk = (p.grid && p.grid[p.grid.length - 1]) || [], L = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     out += '<div class="etd-col2"><span class="etd-mono etd-mut">This week</span><div class="etd-week" role="list">' + wk.map(function (c, i) {
@@ -663,42 +675,15 @@ function formHtml(p) {
       // A past day (or today) opens the log for that day, so a missed sit can be added afterwards
       return '<div role="listitem"><button type="button" class="etd-daybtn" data-act="logday" data-day="' + esc(c.day) + '" aria-label="' + esc(niceDate(c.day)) + ', ' + said + '. ' + (c.state === 'done' ? 'Change it' : 'Log it') + '">' + inner + '</button></div>';
     }).join('') + '</div></div>';
-    out += '<div class="etd-pills">' + [7, 21, 40, 108].map(function (m) { return '<span class="etd-pill' + (p.streak >= m ? ' on' : '') + '">' + m + '</span>'; }).join('') + '</div>';
     if (PORTFOLIO_FOR.indexOf(tierName()) >= 0) out += '<a class="etd-wp" href="/c/daily-practice">Your whole practice →</a>';
     return out + '</div></section>';
   }
 
-  // ---- The week ahead: the next seven days for everyone, in the member's own time zone. Sessions their membership
-  // doesn't open are shown locked and go to that programme's page to enrol.
-  var WK_COLOR = { ss: '#20302A', mondays: '#B98A3E', wisdom: '#5B6343', mentor: '#8F7843', open: '#2E5A4B' };
+  // Date helpers for the This week list
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function hm(iso) { try { return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
   function dayGap(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
-  function weekHtml() {
-    var list = (state.data && state.data.week) || [], days = [], base = new Date();
-    for (var i = 0; i < 7; i++) { var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i); days.push({ key: ymd(d), d: d, items: [] }); }
-    list.forEach(function (e) {
-      days.forEach(function (day) {
-        if (e.start) { if (ymd(new Date(e.start)) === day.key) day.items.push(e); }
-        else if (e.date <= day.key && (e.end_date || e.date) >= day.key) day.items.push(e);
-      });
-    });
-    var out = '<section class="ept-card etd-card etd-wk" aria-labelledby="etd-wkt"><div class="etd-wkh"><h2 id="etd-wkt" class="ept-h2">The week ahead</h2><span class="ept-l">In your time zone · <a class="ept-pf" href="/c/schedule">Full calendar →</a></span></div><div class="etd-wkg">';
-    out += days.map(function (day, i) {
-      var name = day.d.toLocaleDateString(undefined, { weekday: 'short' });
-      var ev = day.items.map(function (e) {
-        var c = WK_COLOR[e.key] || '#A5432A', st = e.start || (e.starts && e.starts[day.key]), when = (e.end_date ? 'Day ' + (dayGap(e.date, day.key) + 1) + ' of ' + (dayGap(e.date, e.end_date) + 1) + (st ? ' · ' : '') : '') + (st ? hm(st) : e.end_date ? '' : 'All day');
-        var ext = /^https?:/.test(e.href || '') && e.href.indexOf(location.host) < 0;
-        return '<a class="etd-wev' + (e.locked ? ' lk' : '') + '" style="--c:' + c + '" href="' + esc(e.href || '/c/schedule') + '"' + (ext ? ' data-pop target="_blank" rel="noopener"' : '') +
-          ' aria-label="' + esc(e.title + ', ' + when + (e.locked ? '. Locked: part of ' + e.programme + '. Opens the enrolment page.' : '')) + '">' +
-          '<span class="ept-mono">' + (e.locked ? LOCK : '') + esc(e.programme) + '</span><span class="etd-wt">' + esc(e.title) + '</span><span class="ept-mono">' + esc(when) + '</span>' +
-          (e.locked ? '<span class="etd-wg">Enrol →</span>' : '') + '</a>';
-      }).join('');
-      return '<div class="etd-wd' + (i === 0 ? ' now' : '') + (day.items.length ? '' : ' none') + '"><div class="etd-wdh"><span class="ept-l">' + (i === 0 ? 'Today' : esc(name)) + '</span><b>' + day.d.getDate() + '</b></div>' +
-        '<div class="etd-wl">' + (ev || '<span class="etd-wn">—</span>') + '</div></div>';
-    }).join('');
-    return out + '</div></section>';
-  }
+
 
   function teachingHtml() {
     var t = state.data && state.data.teaching, out = '<section class="ept-card etd-card" aria-labelledby="etd-teach">';
@@ -717,17 +702,101 @@ function formHtml(p) {
     return out + '</div></section>';
   }
 
+
+  // ---- Now: the member's next live session (the soonest across their programmes), beside today's sit
+  function nextSession() {
+    var cards = (state.data && state.data.cards) || [], now = Date.now(), best = null;
+    cards.forEach(function (c) {
+      var n = c.next; if (!n || !n.start) return;
+      var st = new Date(n.start).getTime(), en = n.end ? new Date(n.end).getTime() : st + 3600000;
+      if (en < now) return;
+      if (!best || st < best.st) best = { c: c, n: n, st: st, live: now >= st - 600000 && now <= en };
+    });
+    return best;
+  }
+  function relDay(iso) {
+    try {
+      var d = new Date(iso), t = new Date(), a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      var n = Math.round((b - a) / 86400000);
+      return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 7 ? d.toLocaleDateString(undefined, { weekday: 'long' }) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    } catch (e) { return ''; }
+  }
+  function nextHtml(x) {
+    if (!x) return '';
+    var c = x.c.key === 'wisdom' ? wisdomCard(x.c) : x.c.key === 'mondays' ? mondaysCard(x.c) : x.c, n = x.n;
+    var title = n.title || c.title, second = title === c.title ? (c.sub || c.tag || '') : c.title + (c.tag && c.tag !== c.title ? ' · ' + c.tag : '');
+    var ext = c.primary.external ? ' target="_blank" rel="noopener"' : '';
+    var label = x.live && c.primary.liveLabel ? c.primary.liveLabel : c.primary.label;
+    return '<section class="etd-next" aria-labelledby="etd-nx"><span class="etd-mono etd-gold">' + (x.live ? 'Happening now' : 'Next live · ' + esc(relDay(n.start))) + '</span>' +
+      '<span class="etd-nxw">' + esc(dayLong(n.start)) + ' · ' + esc(clock(n.start)) + '</span>' +
+      '<h2 id="etd-nx" class="etd-h2l">' + esc(title) + '</h2>' + (second ? '<span class="etd-mut">' + esc(second) + '</span>' : '') +
+      '<div class="etd-links etd-nxl"><a class="ept-btn etd-b" href="' + esc(c.primary.href) + '"' + ext + '>' + esc(label) + '</a>' +
+      (c.links || []).slice(0, 2).map(function (l) { return '<a class="ept-q etd-b" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('') + '</div></section>';
+  }
+
+  // ---- This week: one list of the member's own sessions in the next seven days (open-to-everyone events too).
+  // Sessions in programmes they aren't in are counted on one quiet line instead of listed.
+  function listHtml() {
+    var d = state.data || {}, list = d.week || [], base = new Date(), last = ymd(new Date(base.getFullYear(), base.getMonth(), base.getDate() + 6));
+    var mine = [], locked = 0, lockedHref = '';
+    list.forEach(function (e) {
+      if (e.locked) { locked++; if (!lockedHref) lockedHref = e.href; return; }
+      if (e.end_date) { // a multi-day event: one row, from its first day this week
+        var from = e.date < ymd(base) ? ymd(base) : e.date, st = e.starts && e.starts[from];
+        mine.push({ e: e, day: from, start: st, when: 'Day ' + (dayGap(e.date, from) + 1) + ' of ' + (dayGap(e.date, e.end_date) + 1) + (st ? ' · ' + hm(st) : '') });
+      } else mine.push({ e: e, day: e.start ? ymd(new Date(e.start)) : e.date, start: e.start, when: e.start ? hm(e.start) : 'All day' });
+    });
+    var out = '<section class="etd-wk2" aria-labelledby="etd-wkt"><div class="etd-band"><h2 id="etd-wkt" class="ept-l etd-bandh">This week · in your time zone</h2><span class="etd-rule"></span><a class="ept-l etd-bandl" href="/c/schedule">Full calendar</a></div><div class="etd-list">';
+    out += mine.map(function (m) {
+      var e = m.e, dd = new Date(m.day + 'T12:00:00'), ext = /^https?:/.test(e.href || '') && e.href.indexOf(location.host) < 0;
+      var dayName = m.day === ymd(base) ? 'Today' : dd.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + dd.getDate();
+      var tag = e.key === 'open' ? '<span class="etd-tagin etd-tagfree">Free · open to everyone</span>' : '<span></span>'; // everything listed is theirs; only free events say so
+      return '<a class="etd-li" href="' + esc(e.href || '/c/schedule') + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="etd-lid"><b>' + esc(dayName) + '</b><span>' + esc(m.when) + '</span></span>' +
+        '<span class="etd-lix"><span class="etd-lit">' + esc(e.title) + '</span>' + (e.programme && e.programme !== e.title ? '<span class="etd-lis">' + esc(e.programme) + '</span>' : '') + '</span>' + tag + '</a>';
+    }).join('');
+    if (!mine.length) {
+      var later = (d.comingUp || []).filter(function (e) { return !e.open && (e.start ? ymd(new Date(e.start)) : e.date) > last; })[0];
+      out += '<div class="etd-linote"><span>' + ((d.cards || []).length ? 'Nothing of yours this week.' : 'Join a programme and its sessions appear here.') + (later ? ' Next: <b>' + esc(later.title) + '</b>, ' + esc(later.start ? dayLong(later.start) : niceDate(later.date)) + '.' : '') + '</span></div>';
+    }
+    if (locked) out += '<div class="etd-linote"><span>' + locked + ' more session' + (locked === 1 ? '' : 's') + ' this week in programmes you’re not in</span><a href="/c/schedule">See them in the calendar</a></div>';
+    if (d.practisingToday) out += '<p class="etd-pw">' + d.practisingToday + ' people logged a sit today.</p>';
+    return out + '</div></section>';
+  }
+
+  // ---- More for you: your courses as a short list (the rest are in the Library)
+  function coursesList() {
+    var r = state.courses, list = (r && r.courses) || [];
+    if (!list.length) return '';
+    return '<section class="etd-yc" aria-labelledby="etd-yc-h"><h2 id="etd-yc-h" class="ept-h2">Your courses</h2><div class="etd-cl">' + list.slice(0, 3).map(function (c) {
+      return '<a href="' + esc(c.url) + '" target="_top">' + esc(c.title) + '</a>'; }).join('') +
+      '<a class="etd-yc-all" href="/c/library" target="_top">' + (list.length > 3 ? 'All ' + list.length + ' in your Library' : 'Your Library') + '</a></div></section>';
+  }
+
+  // ---- The pañcāṅga, folded to one line; opening it shows the five limbs and the sacred days
+  function pnFold() {
+    var P = window.EPPanchanga, s = state.pn, sa = sacredList(), line = '';
+    if (P && s) { var dd = s.day; line = dd.tithi.name + ' · ' + dd.nakshatra.name + ' · ' + dd.vara.name; }
+    var next = sa[0] ? 'Next sacred day: ' + sa[0].name + ', ' + sacredWhen(sa[0].date) : '';
+    if (!line && !next && state.pnTried) return '';
+    return '<details class="etd-pnf"' + (state.pnOpen ? ' open' : '') + '><summary data-act="pn-fold">' +
+      (P && s ? '<svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true" style="flex:none"><circle cx="50" cy="50" r="44" fill="#2C3F37"/><path d="' + P.moonPath(s.day.elongation, 50, 50, 44) + '" fill="#E9D3A4"/></svg>' : '') +
+      '<span class="ept-l ept-red">Today’s pañcāṅga</span>' + (line ? '<span class="etd-pnl">' + esc(line) + '</span>' : '') + (next ? '<span class="etd-pnn">' + esc(next) + '</span>' : '') +
+      '<span class="etd-pno">' + (state.pnOpen ? 'Close' : 'Open') + '</span></summary>' + (state.pnOpen ? pnBand('etd-pn-all') : '') + '</details>';
+  }
+
+  // ---- The foot: one offer (or suggestion) at most, then the other programmes on one line
+  function footHtml() {
+    var d = state.data || {}, locked = d.locked || [], out = '<div class="etd-foot">' + nudgeBlock();
+    if (locked.length) out += '<p class="etd-explore"><span>Also at Embodied Philosophy:</span>' + locked.map(function (c) {
+      return '<a class="etd-lock" href="' + esc(c.href) + '" data-pop target="_blank" rel="noopener" title="' + esc(c.line + ' Opens with ' + c.opens + '.') + '"><span class="etd-lt">' + LOCK + esc(c.title) + '</span></a>'; }).join('') + '</p>';
+    return out + '</div>';
+  }
+
   // ---- Today's pañcāṅga band and the sacred days ----
   function enDate(ms, o) { try { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(ms)); } catch (e) { return ''; } }
   function sacredWhen(iso) { return enDate(iso + 'T12:00:00Z', { weekday: 'short', day: 'numeric', month: 'short' }); }
   function sacredList() { return (state.data && state.data.sacred) || []; }
-  // "Sacred days ahead" as its own card in the right-hand column
-  function sacredCard() {
-    var sa = sacredList(); if (!sa.length) return '';
-    return '<section class="ept-card etd-card etd-rail-sacred" aria-labelledby="etd-sac"><h2 id="etd-sac" class="ept-h2 etd-h20">Sacred days ahead</h2>' + sa.map(function (x) {
-      return '<div class="etd-sdr"><span class="etd-sdl"><span class="ept-mono">' + esc(sacredWhen(x.date)) + '</span><b>' + esc(x.name) + '</b><span class="ept-s">' + esc(x.note) + '</span></span><span class="etd-away">' + away(x.inDays) + '</span></div>'; }).join('') +
-      '<span class="ept-s">Festival dates are reckoned for the US. Where you are, one may fall a day earlier or later; the pañcāṅga on this page is worked out for your own city.</span></section>';
-  }
+
   // The five limbs across the bottom of the page (down the page on a phone, where the sacred days sit inside it)
   function pnBand(cls) {
     var P = window.EPPanchanga, s = state.pn;
@@ -811,17 +880,24 @@ function openGloss(from) {
     if (n) return niceDate(n.date);
     return c.nextLine || '';
   }
-  function cardHtml(c) {
+  function cardHtml(c, featured) {
     if (c.key === 'wisdom') c = wisdomCard(c);
     if (c.key === 'mondays') c = mondaysCard(c);
-    var live = false, n = c.next;
+    var live = false, n = featured ? null : c.next;
     if (c.primary.live && n && n.start) { var now = Date.now(), st = new Date(n.start).getTime(), en = n.end ? new Date(n.end).getTime() : st + 3600000; live = now >= st - 600000 && now <= en; }
     var ext = c.primary.external ? ' target="_blank" rel="noopener"' : '';
     return '<section class="ept-card etd-card" aria-label="' + esc(c.title) + '"><div class="ept-ch"><h2 class="ept-h2">' + esc(c.title) + '</h2><span class="ept-l">' + esc(c.tag || '') + '</span></div>' +
-      (n ? '<span class="ept-l">' + (live ? 'Happening now' : 'Next session') + '</span>' : '') + '<strong class="etd-next">' + (live ? 'Live now · ' : '') + esc(nextText(c)) + '</strong>' + (c.sub ? '<span class="etd-subl">' + esc(c.sub) + '</span>' : '') +
-      (c.upNext && c.upNext.length ? '<ul class="etd-ws3" aria-label="Up next">' + c.upNext.map(function (e) { return '<li><b>' + esc(dayLong(e.startsAt)) + ' · ' + esc(clock(e.startsAt)) + '</b> ' + esc(e.title) + '</li>'; }).join('') + '</ul>' : '') +
-      '<div class="etd-links"><a class="ept-btn etd-b" href="' + esc(c.primary.href) + '"' + ext + '>' + esc(live && c.primary.liveLabel ? c.primary.liveLabel : c.primary.label) + '</a>' +
-      (c.links || []).map(function (l) { return '<a class="ept-q etd-b" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('') + '</div></section>';
+      (featured ? '<span class="ept-s">Next session: see Now, above.</span>' : (n ? '<span class="ept-l">' + (live ? 'Happening now' : 'Next session') + '</span>' : '') + '<strong class="etd-nexts">' + (live ? 'Live now · ' : '') + esc(nextText(c)) + '</strong>' + (c.sub ? '<span class="etd-subl">' + esc(c.sub) + '</span>' : '')) +
+      (!featured && c.upNext && c.upNext.length ? '<ul class="etd-ws3" aria-label="Up next">' + c.upNext.map(function (e) { return '<li><b>' + esc(dayLong(e.startsAt)) + ' · ' + esc(clock(e.startsAt)) + '</b> ' + esc(e.title) + '</li>'; }).join('') + '</ul>' : '') +
+      linksHtml(c, live, ext, featured) + '</section>';
+  }
+  // A card's buttons. The card featured in Now drops the buttons Now already shows (its main button and first two links).
+  function linksHtml(c, live, ext, featured) {
+    var rest = featured ? (c.links || []).slice(2) : c.links || [];
+    var main = featured && rest.length ? { href: rest[0].href, label: rest[0].label, ext: '' } : { href: c.primary.href, label: live && c.primary.liveLabel ? c.primary.liveLabel : c.primary.label, ext: ext };
+    if (featured && rest.length) rest = rest.slice(1);
+    return '<div class="etd-links"><a class="ept-btn etd-b" href="' + esc(main.href) + '"' + main.ext + '>' + esc(main.label) + '</a>' +
+      rest.map(function (l) { return '<a class="ept-q etd-b" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('') + '</div>';
   }
   function nudgeBlock() {
     var co = offer(), n = offer(true) ? null : nudge();
@@ -834,51 +910,22 @@ function openGloss(from) {
       (state.why ? '<span class="ept-s ept-whyt">' + esc(n.why || ('You’ve logged ' + n.at + ' days of practice.')) + ' You can hide it with ×, and we won’t show it again this season.</span>' : '') + '</div>';
     return state.hidNudge ? '<p class="ept-s ept-hid" role="status">Suggestion hidden. We won’t show it again this season.</p>' : '';
   }
-  // "Your courses": every course this member has been given in Circle, newest first, so a course bought while already
-  // being a member is right here on sign-in (Circle sends them no email, and courses stay out of the sidebar). Four at most (one row); the rest are in the Library.
-  var YC_MAX = 4;
-  function coursesHtml() {
-    var r = state.courses, list = (r && r.courses) || [];
-    if (!list.length) return '';
-    var more = list.length > YC_MAX ? '<a class="ept-l etd-yc-all" href="/c/library" target="_top">See all ' + list.length + ' in your Library →</a>' : '<a class="ept-l etd-yc-all" href="/c/library" target="_top">Your Library →</a>';
-    return '<section class="etd-yc" aria-labelledby="etd-yc-h"><div class="etd-div"><h2 id="etd-yc-h" class="ept-l etd-yc-h">Your courses</h2><span class="etd-rule"></span>' + more + '</div>' +
-      '<div class="etd-yc-grid">' + list.slice(0, YC_MAX).map(function (c) {
-        var pic = c.image ? '<span class="etd-yc-img" style="background-image:url(&quot;' + esc(c.image) + '&quot;)" aria-hidden="true"></span>' : '<span class="etd-yc-img etd-yc-plain" aria-hidden="true">' + esc(c.title.charAt(0)) + '</span>';
-        return '<a class="etd-yc-card" href="' + esc(c.url) + '" target="_top">' + pic + '<span class="etd-yc-t">' + esc(c.title) + '</span><span class="etd-yc-go">Open course →</span></a>';
-      }).join('') + '</div></section>';
-  }
-  function enrolHtml() {
-    var d = state.data || {}, cards = d.cards || [], locked = d.locked || [];
-    var out = '<div class="etd-div"><span class="ept-l">' + (cards.length ? 'Your enrolment' : 'When you’re ready') + '</span><span class="etd-rule"></span></div>';
-    if (!cards.length) out += '<p class="etd-none">Your practice, the daily teaching and the pañcāṅga are yours to keep, free. When you join a programme, its sessions and spaces appear here.</p>';
-    out += (cards.length ? '<div class="etd-cards">' + cards.map(cardHtml).join('') + '</div>' : '') + nudgeBlock();
-    if (locked.length) out += '<section aria-labelledby="etd-more"><h2 id="etd-more" class="ept-l etd-morel">Also at Embodied Philosophy</h2><div class="etd-lg">' + locked.map(function (c) {
-      return '<a class="etd-lock" href="' + esc(c.href) + '" data-pop target="_blank" rel="noopener"><span class="etd-lt">' + LOCK + esc(c.title) + '</span><span class="ept-s">' + esc(c.line) + '</span><span class="etd-op">Opens with ' + esc(c.opens) + ' →</span></a>'; }).join('') + '</div></section>';
-    return out;
+
+  function enrolHtml(featured) {
+    var d = state.data || {}, cards = d.cards || [];
+    var out = '<div class="etd-band"><h2 class="ept-l etd-bandh">' + (cards.length ? 'Your programmes' : 'When you’re ready') + '</h2><span class="etd-rule"></span></div>';
+    if (!cards.length) return out + '<p class="etd-none">Your practice, the daily teaching and the pañcāṅga are yours to keep, free. When you join a programme, its sessions and spaces appear here.</p>';
+    return out + '<div class="etd-cards">' + cards.map(function (c) { return cardHtml(c, featured && featured.c === c); }).join('') + '</div>';
   }
 
-  // ---- the right-hand rail ----
-  function railHtml() {
-    var d = state.data || {}, cu = d.comingUp || [], cards = d.cards || [];
-    var out = '<aside class="etd-rail" aria-label="Coming up"><section class="ept-card etd-card" aria-labelledby="etd-cu"><h2 id="etd-cu" class="ept-h2">Coming up</h2>';
-    if (!cu.length) out += '<span class="ept-s">Nothing scheduled just yet.</span>';
-    out += cu.map(function (e) {
-      var when = e.start ? dayShort(e.start) : e.end_date ? (e.date.slice(8).replace(/^0/, '') + '–' + e.end_date.slice(8).replace(/^0/, '')) : dayShort(e.date + 'T12:00:00');
-      var sub = e.open ? '<span class="etd-green">Free · open to everyone</span>' : e.book ? '<a class="etd-red" href="' + esc(e.book) + '" target="_blank" rel="noopener">Book a time</a>' : '<span class="ept-s">' + (e.start ? esc(clock(e.start)) + ' · you’re enrolled' : 'You’re enrolled') + '</span>';
-      return '<div class="etd-ev"><span class="ept-mono">' + esc(when) + '</span><span class="etd-evt"><b>' + esc(e.title) + '</b>' + sub + '</span></div>'; }).join('');
-    out += '<a class="ept-pf" href="' + (cards.length ? '/c/schedule' : SITE + '/events') + '">' + (cards.length ? 'Your full schedule' : 'All events') + '</a></section>';
-    out += sacredCard();
-    if (d.practisingToday) out += '<section class="ept-card etd-card" aria-labelledby="etd-pw"><h2 id="etd-pw" class="ept-h2">Practising with you</h2><span class="ept-s">' + d.practisingToday + ' people logged a sit today.</span></section>';
-    return out + '</aside>';
-  }
+
 
   // Shown the moment the page opens, in the shape of the real one, so nothing of Circle's own page shows through while the data arrives
   function skeletonHtml() {
     var bar = function (w, h) { return '<span class="etd-sk" style="width:' + w + ';height:' + h + 'px"></span>'; };
     return '<div class="etd-top" role="status" aria-label="Loading Today">' + bar('160px', 12) + bar('min(420px,80%)', 44) + bar('min(300px,60%)', 16) + '</div>' +
-      '<div class="etd-cols"><div class="etd-main"><div class="etd-div"><span class="ept-l">Your daily practice</span><span class="etd-rule"></span></div>' +
-      '<div class="etd-sk etd-sk-b" style="height:300px"></div><div class="etd-sk etd-sk-b" style="height:210px"></div><div class="etd-sk etd-sk-b" style="height:260px"></div></div>' +
-      '<aside class="etd-rail"><div class="etd-sk etd-sk-b" style="height:220px"></div></aside></div>';
+      '<div class="etd-main"><div class="etd-band"><span class="ept-l">Now</span><span class="etd-rule"></span></div>' +
+      '<div class="etd-now"><div class="etd-sk etd-sk-b" style="height:300px"></div><div class="etd-sk etd-sk-b" style="height:300px"></div></div><div class="etd-sk etd-sk-b" style="height:180px"></div></div>';
   }
 
   function pageHtml() {
@@ -888,9 +935,13 @@ function openGloss(from) {
     var out = '<header class="etd-top"><span class="ept-l ept-red">' + esc(eyebrow()) + '</span><h1 class="etd-h1">Good ' + greet() + ', <em>' + esc(first) + '</em>.</h1>' +
       '<span class="etd-sub">' + esc(date) + (tithi ? ' · ' + esc(tithi) : '') + ' · <button type="button" class="etd-pnb-guide etd-gl" data-act="gloss">New here? What the words mean</button></span></header>';
     if (!d) return state.failed ? out + '<p class="ept-err" role="status">We couldn’t load Today just now. Please refresh the page.</p>' : skeletonHtml();
-    out += coursesHtml();
-    out += '<div class="etd-cols"><div class="etd-main"><div class="etd-div"><span class="ept-l">Your daily practice</span><span class="etd-rule"></span></div>' +
-      heroHtml() + weekHtml() + podsHtml() + teachingHtml() + pnBand('etd-pn-phone') + enrolHtml() + '</div>' + railHtml() + '</div>' + pnBand('etd-pn-desk');
+    // Three bands (Dec 2026, from the team's review): Now (the next live session and today's sit), This week (one list),
+    // then More for you, your programmes, the pañcāṅga folded to a line, and one offer at the foot.
+    var nx = nextSession(), more = coursesList() + podsHtml() + teachingHtml();
+    out += '<div class="etd-main"><div class="etd-band"><h2 class="ept-l etd-bandh">Now</h2><span class="etd-rule"></span></div>' +
+      '<div class="etd-now' + (nx ? '' : ' solo') + '">' + nextHtml(nx) + heroHtml() + '</div>' + listHtml() +
+      (more ? '<div class="etd-band"><h2 class="ept-l etd-bandh">More for you</h2><span class="etd-rule"></span></div><div class="etd-more">' + more + '</div>' : '') +
+      enrolHtml(nx) + pnFold() + footHtml() + '</div>';
     // Circle admins: the Sahṛdaya Upāya cohort, below the student's page so it never crowds it
     if (mentorView()) out += '<div class="etd-div etd-mentor"><span class="ept-l">Mentor view · only Circle admins see this</span><span class="etd-rule"></span></div><div class="ept-pg">' + waitingHtml() + cohortHtml() + '</div>';
     return out;
@@ -1022,6 +1073,7 @@ var root = null, pageRoot = null;
     if (t.dataset.x) { var xs = state.extras || []; var i0 = xs.indexOf(t.dataset.x); state.extras = i0 >= 0 ? xs.filter(function (z) { return z !== t.dataset.x; }) : xs.concat([t.dataset.x]); render(); return; }
     if (t.dataset.q) { state.quality = state.quality === t.dataset.q ? '' : t.dataset.q; render(); return; }
     var a = t.dataset.act;
+    if (a === 'pn-fold') { e.preventDefault(); state.pnOpen = !state.pnOpen; render(); return; }
     if (a === 'pn-about') { openAbout(t); return; }
     if (a === 'gloss') { openGloss(t); return; }
     if (a === 'len') { state.len = parseInt(t.dataset.len, 10) || 20; local('ep_timer_len', String(state.len)); render(); }

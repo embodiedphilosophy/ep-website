@@ -82,6 +82,7 @@ const schedule = [H,
   ev('2027-01-04', 'MM', 'Meditation Monday'),
   ev('2027-01-05', 'WSML', 'Wisdom School Monthly Lecture', { ...T('Abha Rajbhandari'), Time: '7pm ET', 'Public Title': 'The Scattered Mind', 'Public Note': 'Why does the mind scatter, and how have the traditions gathered it back? The opening lecture of The Attention Project.', 'Registration URL': 'https://tickets.example.com/scattered-mind', ID: 'E201' }),
   ev('2027-02-02', 'WSML', 'Wisdom School Monthly Lecture', { Time: '7pm ET', 'Public Title': 'The Attention Economy', ID: 'E202' }),
+  ev('2027-06-01', 'WSML', 'Wisdom School Monthly Lecture', { Time: '7pm ET', 'Public Title': 'The Quiet Mind', ID: 'E203' }),
 ];
 const templates = [
   ['track', 'task', 'assign_to', 'offset_days', 'details'],

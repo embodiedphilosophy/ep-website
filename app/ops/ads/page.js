@@ -37,14 +37,16 @@ export default async function AdsPage({ searchParams }) {
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
   const started = cs.filter(c => c.status === 'running' && c.started && c.started >= since);
   const askRow = Number(sp?.stop) || 0, askFor = cs.find(c => c.row === askRow && c.status === 'running');
+  const drafts = cs.filter(c => c.status === 'planned' && /Draft made/.test(c.note));
   const waiting = data ? dueToday(data.rows, today) : [];
   const t = data ? timeline(data.rows, RANGE[0], RANGE[1], todayET()) : null;
   return (
     <Shell user={user} current="ads" eyebrow="Dec 2026 to May 2027" title="Ads">
       {pending.length > 0 && <section className="ops-ads-now" id="proposals" aria-label="Needs your yes"><h2 className="ops-sub">Needs your yes</h2><ul>{pending.map(p => <ProposalCard key={p.id} {...p} />)}</ul></section>}
-      {(started.length > 0 || askFor || waiting.length > 0) && <section className="ops-ads-now" id="started" aria-label="This morning">
+      {(started.length > 0 || askFor || waiting.length > 0 || drafts.length > 0) && <section className="ops-ads-now" id="started" aria-label="This morning">
         {askFor && <p className="ops-stop-ask"><StopButton row={askFor.row} name={askFor.campaign} ask /></p>}
         {started.length > 0 && <><h2 className="ops-sub">Started this morning</h2><ul>{started.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>Started {new Date(c.started).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</small></span><StopButton row={c.row} name={c.campaign} /></li>)}</ul></>}
+        {drafts.length > 0 && <><h2 className="ops-sub">Drafts to check</h2><ul>{drafts.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>{c.starts} to {c.ends}. {c.metaId ? 'A paused copy is in Meta.' : 'No Meta draft yet.'} Check the ads, then set it to built on the schedule.</small></span><a className="chip" href={`#r${c.row}`}>Open</a></li>)}</ul></>}
         {waiting.length > 0 && <><h2 className="ops-sub">Waiting for the morning check</h2><ul>{waiting.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>Due {c.starts}. Stays paused until the landing page, checkout, pixel and spending ceiling all check out. Reasons come in the 8:30 digest.</small></span></li>)}</ul></>}
       </section>}
       {t && <section className="ops-ads-tl" aria-label="Campaign timeline">

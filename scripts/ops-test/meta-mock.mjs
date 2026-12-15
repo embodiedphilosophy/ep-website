@@ -11,7 +11,7 @@ const hoursAgo = h => new Date((S.clock ? Date.parse(S.clock) : Date.now()) - h 
 let S = reset();
 function reset() {
   return {
-    pixelAgeHours: 2, month: 1200, today: 40,
+    pixelAgeHours: 2, month: 1200, today: 40, copies: 0,
     insights: {}, // campaign id → { spend, value } over the last 7 days
     // id → { name, status, adsets: [{ id, status, daily (cents) }] }
     campaigns: {
@@ -28,10 +28,18 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/^\/+/, '');
   if (req.method === 'POST' && p === '_set') { const b = JSON.parse(await body(req)); if (b.reset) S = reset(); S = { ...S, ...b.state }; log('SET', JSON.stringify(b)); return send(res, 200, {}); }
   if (req.method === 'GET' && p === '_state') return send(res, 200, S);
+  let cm = req.method === 'POST' && p.match(/^(C_\w+)\/copies$/);
+  if (cm && S.campaigns[cm[1]]) { // a paused deep copy of a template
+    const id = `C_COPY${++S.copies}`, src = S.campaigns[cm[1]];
+    S.campaigns[id] = { name: src.name + ' (copy)', status: 'PAUSED', copiedFrom: cm[1], adsets: src.adsets.map((a, i) => ({ ...a, id: `${id}_${i}`, status: 'PAUSED' })) };
+    log('COPY', cm[1], '→', id); return send(res, 200, { copied_campaign_id: id });
+  }
   if (req.method === 'POST' && S.campaigns[p]) {
     const f = new URLSearchParams(await body(req)), st = f.get('status');
-    if (f.get('stop_time')) { S.campaigns[p].stop_time = f.get('stop_time'); log('SET STOP_TIME', p, f.get('stop_time')); return send(res, 200, { success: true }); }
+    if (f.get('name')) { S.campaigns[p].name = f.get('name'); log('SET NAME', p, f.get('name')); }
+    if (f.get('stop_time') && !st) { S.campaigns[p].stop_time = f.get('stop_time'); log('SET STOP_TIME', p, f.get('stop_time')); return send(res, 200, { success: true }); }
     if (!['ACTIVE', 'PAUSED'].includes(st)) return send(res, 400, { error: 'bad status' });
+    if (f.get('stop_time')) S.campaigns[p].stop_time = f.get('stop_time');
     S.campaigns[p].status = st; S.campaigns[p].adsets.forEach(a => a.status = st); log('SET STATUS', p, st); return send(res, 200, { success: true });
   }
   if (req.method !== 'GET') { log('REFUSED', req.method, p); return send(res, 405, {}); }

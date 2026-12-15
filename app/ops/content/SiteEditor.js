@@ -57,6 +57,7 @@ export default function SiteEditor({ initial = 'links', scope = 'site', base = '
       <p className="ops-empty">{t.help}</p>
       {!data ? <p className="ops-empty">Loading…</p> : data.error ? <p className="ops-empty">{data.error} {data.canCreate && <button className="chip" onClick={() => create()}>Create it</button>}
         {data.canImport && <button className="chip primary" onClick={() => create('import')}>Bring it over from the old EP Website sheet</button>}</p> : (<>
+        {data.canEdit && data.missingSeed > 0 && <p><button className="chip primary" onClick={() => create('topup')}>Add {data.missingSeed} new setting{data.missingSeed === 1 ? '' : 's'}</button></p>}
         {data.canEdit && t.add && sel !== 'new' && <p><button className="chip" onClick={() => setSel('new')}>Add a row</button></p>}
         {sel === 'new' && <RowForm t={t} head={data.head} locked={data.locked} row={null} values={{}} onDone={() => { setSel(null); load(); }} />}
         <ul className="ops-site-rows">

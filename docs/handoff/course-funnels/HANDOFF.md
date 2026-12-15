@@ -187,11 +187,17 @@ Not an offer path (no row, no template): a fixed page whose words live in `app/m
 that page, prices from `site.prices`.
 - Order: confirmation first ("Welcome to the Meditation Pass", the next Monday's sit at 12pm ET with its stream and teacher from
   the Master Schedule, **Go to the Meditation Pass**, "Add Mondays to my calendar", the plan line: free week end date, or the
-  year paid) → divider → "Included in Wisdom School" heading and line → two cards, **Wisdom School** (white) and **Wisdom School
-  Plus** (pine, "The whole library") with their lists and **Switch to … · $X today** → the three-step "what switching does"
-  panel → "No thanks, I'll keep the Meditation Pass". No countdown: this is not a time-limited price.
-- Monthly or free-week buyers see monthly prices; yearly buyers see yearly. "$X today" is the membership price minus what they
-  have paid for the Pass (free week: nothing; yearly: $99).
+  year paid) → divider → "Included in Wisdom School" heading and line → **how the year works** (four cards: Meditation Mondays,
+  monthly lecture, weekend seminars, all on demand) → **this year's theme** (from the themes data: 2027 The Attention Project,
+  its tagline, and the months with their questions, current month underlined in terra) → **faculty and numbers** (core faculty
+  from the teachers data, guest line, `site.stats`) → "Choose your membership": two cards, **Wisdom School** (white) and
+  **Wisdom School Plus** (pine, "The whole library"), each with a **Monthly / Yearly** choice (two selectable tiles: price, and
+  "Cancel any time" or "Save $X a year" = 12 × monthly − yearly), their lists and **Switch to … · $X today** → the three-step
+  "what switching does" panel → four questions → "No thanks, I'll keep the Meditation Pass". No countdown: this is not a
+  time-limited price.
+- Each card opens on the cycle they chose for the Pass (free week or monthly: Monthly; yearly: Yearly). "$X today" follows the
+  chosen tile: the membership price minus what they have paid for the Pass (free week: nothing; yearly: $99). If the Pass
+  payment is more than the chosen price, today is $0 and the remainder is a credit that carries forward (confirm with Jake).
 - After switching (`-Switched`): "Welcome to Wisdom School (Plus)", the "What changed" panel (Pass cancelled today, the credit,
   the new membership, charged today, next renewal).
 - **How the switch happens: in Circle, not Stripe.** These memberships are Circle paywall subscriptions (`lib/site.js` links).

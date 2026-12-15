@@ -53,7 +53,6 @@ const DEFAULTS = {
     eyebrow: 'This year’s journey',
     text: 'Twelve months, twelve lectures, one question to live with each month. Join in any month: every session you’ve missed is waiting on demand.',
     past_note: 'Missed last year? Every month of it is in the library for Plus members.',
-    past_link: 'Browse the library →',
   },
   plans: {
     eyebrow: 'Membership', heading: 'Choose how deep you go',

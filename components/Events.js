@@ -136,7 +136,7 @@ export default function Events({ events, limit = 6, hideFilters = false, links =
   return (
     <>
       {!hideFilters && <div className="filters" role="group" aria-label="Filter events">
-        {FILTERS.map(([k, label]) => (
+        {FILTERS.filter(([k]) => k === 'all' || k === filter || events.some(e => k === 'free' ? isFree(e) : e.program === k)).map(([k, label]) => (
           <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>}

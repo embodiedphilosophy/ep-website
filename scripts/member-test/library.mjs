@@ -130,7 +130,9 @@ console.log('library: ok');
   const shaped = L.shapeLibrary(lib, 'wisdom', false, ['tantra']);
   assert.equal(shaped.items.find(i => i.title === 'Tantra I').id, L.itemId('Courses', 'Tantra I'));
   assert.equal(shaped.departments[0].name, 'Tantra', 'the topic order comes first');
-  assert.equal(L.shapeLibrary(lib, 'none', false).items.some(i => i.title === 'Tantra I'), false, 'a Wisdom School item stays hidden from someone without it');
+  assert.equal(L.shapeLibrary(lib, 'none', false).items.find(i => i.title === 'Tantra I').locked, true, 'a Wisdom School item shows locked to someone without it');
+  assert.equal(L.shapeLibrary(lib, 'wisdom', false).items.find(i => i.title === 'Tantra I').locked, false, '…and open to a Wisdom School member');
+  assert.equal(L.shapeLibrary(lib, 'none', false).items.find(i => i.title === 'Tantra Pathway').kind, 'pathway', 'a pathway from the catalog sits on the Learning Pathways shelf');
   console.log('library one source: ok');
 }
 {

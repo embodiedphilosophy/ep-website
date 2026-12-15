@@ -3,6 +3,22 @@ import { useEffect, useRef, useState } from 'react';
 import { planChoices, stripePlans, todayInNewYork, flightFor } from '@/lib/retreat/rules';
 import { track as pixel } from '@/lib/track';
 import { trackCheckout } from '@/components/Tracking';
+import { getUtm, getFirstTouch } from '@/lib/utm';
+
+// Meta's browser ids go with the hold when the visitor may be tracked (consent given, or a region that doesn't ask for it), so the
+// Purchase sent after the Stripe payment (lib/retreat/bookings.js) can be matched to the ad. Same rules as components/EmailFirstCheckout.js.
+const cookie = n => { try { return document.cookie.split('; ').find(c => c.startsWith(`${n}=`))?.slice(n.length + 1) || ''; } catch { return ''; } };
+function mayTrack() {
+  try { const c = localStorage.getItem('ep-consent'); if (c === 'granted') return true; if (c === 'denied') return false; } catch {}
+  return typeof window !== 'undefined' && !!window.fbq;
+}
+function adIds() {
+  const u = { ...getFirstTouch(), ...getUtm() };
+  const utm = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(k => [k, u[k] || '']).filter(([, v]) => v));
+  if (!mayTrack()) return { utm };
+  const fbc = cookie('_fbc') || (u.fbclid ? `fb.1.${Date.now()}.${u.fbclid}` : '');
+  return { utm, track: true, fbc, fbp: cookie('_fbp'), landing: window.location.pathname };
+}
 
 // The live "Choose your room" section: places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -158,7 +174,7 @@ function ReserveForm({ room, code, onClose, onFull }) {
     try {
       const res = await fetch('/api/retreat/hold', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, flight: !!(flight && flightAddon), ...(code ? { code } : {}), ...(group ? { friends } : {}) }),
+        body: JSON.stringify({ retreat: RETREAT, room_type: room.room_type, name, email, hp_trap: !!e.target.hp_trap?.checked, payments, flight: !!(flight && flightAddon), ...(code ? { code } : {}), ...(group ? { friends } : {}), ...adIds() }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.url) {

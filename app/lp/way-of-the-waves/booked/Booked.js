@@ -22,6 +22,18 @@ export default function Booked() {
       if (!r || !r.ok) { setState(r && r.status === 404 ? 'missing' : 'error'); return; }
       const j = await r.json();
       setB(j);
+      // Back from a Stripe checkout and the payment is recorded: Meta's Purchase from the browser, with the same event id as the one the
+      // server sends (lib/retreat/bookings.js metaPurchase), so Meta counts it once. Once per checkout in this browser.
+      if (session && j.status && j.status !== 'held') {
+        try {
+          const k = `ww-purchase-${session}`;
+          if (window.fbq && !sessionStorage.getItem(k)) {
+            sessionStorage.setItem(k, '1');
+            const value = j.status === 'paid in full' ? Number(j.total) || undefined : Number(j.deposit) || undefined;
+            window.fbq('track', 'Purchase', { currency: 'USD', content_name: 'Way of the Waves', ...(value ? { value } : {}) }, { eventID: `retreat-${session}` });
+          }
+        } catch {}
+      }
       // The deposit is recorded when Kit tells the site, usually within a few seconds of paying
       if (j.status === 'held' && tries < 20) { setState('waiting'); setTimeout(load, 3000); return; }
       setState('ready');

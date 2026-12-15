@@ -73,7 +73,7 @@ const edit = async (tab, found, changes) => { const r = await api('/api/ops/site
       // phone: the "Started this morning" list shows a Stop button for a campaign started in the last 3 days
       const found = await rowOf('ads', v => /^PWYC 3/.test(v.campaign)); await edit('ads', found, { status: 'running', started: new Date().toISOString() });
       await p.goto(`${A}/ops/ads`, { waitUntil: 'networkidle' });
-      assert.match(await p.locator('.ops-ads-now').innerText(), /started this morning/i);
+      assert.match(await p.locator('#started').innerText(), /started this morning/i);
       await p.screenshot({ path: `${__dirname}/out/ads-stop-phone.png` });
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'sideways scroll');
     }

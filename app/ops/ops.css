@@ -520,3 +520,7 @@
 .ops-shell .ops-ads-now li small { display: block; color: var(--soft); font-size: 12.5px }
 .ops-shell .ops-stop { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap }
 .ops-shell .ops-stop-ask { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-panel); background: var(--tag) }
+.ops-shell .ops-ads-now li.ops-proposal { align-items: flex-start; flex-wrap: wrap; padding: 12px 0 }
+.ops-shell .ops-ads-now li.ops-proposal small { display: block }
+.ops-shell .ops-ads-now .moves { border: 0; margin: 6px 0 0; font-size: 12.5px; color: var(--soft) }
+.ops-shell .ops-ads-now .moves li { min-height: 0; padding: 2px 0; border: 0; display: block }

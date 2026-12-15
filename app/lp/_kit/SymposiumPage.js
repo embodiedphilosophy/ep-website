@@ -1,5 +1,6 @@
 import { photoKey } from '@/lib/content';
 import { Rich, paras } from './SeasonPage';
+import EmailFirstCheckout from '@/components/EmailFirstCheckout';
 
 // The symposium landing page layout (first made for Meditation Resolution 2027): days that each pair a meditation and a
 // lecture, the idea panel, teachers, the source texts, a quotation, pay-what-you-can tiers, where next, questions and a close,
@@ -51,7 +52,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
           {h.lede && <p className="mr-lede"><Rich text={h.lede} /></p>}
           {list(h.facts).length > 0 && <ul className="mr-facts">{list(h.facts).filter(Boolean).map(f => <li key={f}>{f}</li>)}</ul>}
           <div className="mr-btns">
-            {h.cta_label && <a className="mr-btn mr-btn-gold" href={checkout}>{h.cta_label}</a>}
+            {h.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-gold" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{h.cta_label}</EmailFirstCheckout>}
             {h.cta2_label && <a className="mr-btn mr-btn-line" href={h.cta2_href || '#days'}>{h.cta2_label}</a>}
           </div>
         </div>
@@ -161,7 +162,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
           ))}
         </div>
         <div className="mr-center">
-          {join.cta_label && <a className="mr-btn mr-btn-indigo" href={checkout}>{join.cta_label}</a>}
+          {join.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-indigo" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{join.cta_label}</EmailFirstCheckout>}
           {join.note && <p><Rich text={join.note} /></p>}
         </div>
       </div></section>}
@@ -185,7 +186,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
         <Rings />
         {end.sanskrit && <p className="mr-skt">{end.sanskrit}</p>}
         {end.heading && <h2>{end.heading}</h2>}
-        {end.cta_label && <a className="mr-btn mr-btn-gold" href={checkout}>{end.cta_label}</a>}
+        {end.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-gold" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{end.cta_label}</EmailFirstCheckout>}
       </div></section>}
     </div>
   );
@@ -194,6 +195,20 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
 
 // Palette sampled from the MR27 campaign images.
 const CSS = `
+/* the email step before checkout (components/EmailFirstCheckout.js), as on the course pages */
+.efc{position:fixed;inset:0;margin:auto;height:fit-content;border:none;padding:0;background:transparent;max-width:min(440px,calc(100vw - 32px));width:100%}
+.efc::backdrop{background:rgba(30,26,20,.55)}
+.efc-box{position:relative;background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:28px 26px 22px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+.efc-box h3{font-size:26px;margin:0 28px 0 0}
+.efc-box p{margin:0;color:var(--ink-soft);font-size:15px}
+.efc-label{font-size:14px;font-weight:600;margin-top:4px}
+.efc-box input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.efc-box input:focus{outline:2px solid var(--pine);outline-offset:1px}
+.efc-box .btn{width:100%;justify-content:center;margin-top:4px}
+.efc-err{color:var(--terra-deep)!important;font-size:14px!important}
+.efc-small{font-size:13px!important;text-align:center}
+.efc-x{position:absolute;top:10px;right:12px;border:none;background:none;font-size:26px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:4px 8px}
+
 .mr{--indigo:#2A234F;--pink:#E790BB;--peach:#EFB399;--sky:#93BADB;--black:#16151B;--orange:#E8603A;--teal:#78B5B0;--cream:#F2ECE0;--paper:#F8F5EE;--plum:#582550;--gold:#D9A93A;--ivory:#FBF8F1;--ink:var(--indigo);color:var(--ink);background:var(--paper)}
 .mr p{line-height:1.6}
 .mr i{font-style:italic}

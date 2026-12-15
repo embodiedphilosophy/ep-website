@@ -60,7 +60,7 @@ const edit = async (tab, found, changes) => { const r = await api('/api/ops/site
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   await edit('ads', (await rows('ads')).find(x => x.values.campaign === 'Wisdom School: Jun 1 lecture'), { note: 'Draft made from the template 2027-05-04. Check the ads, then set it to built.' });
   await p.goto(A + '/ops/ads', { waitUntil: 'networkidle' });
-  assert.match(await p.locator('.ops-ads-now').innerText(), /Drafts to check[\s\S]*Wisdom School: Jun 1 lecture/i);
+  assert.match(await p.locator('#started').innerText(), /Drafts to check[\s\S]*Wisdom School: Jun 1 lecture/i);
   await p.screenshot({ path: D + 'ads-drafts-phone.png' });
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'sideways scroll');
   await b.close();

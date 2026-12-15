@@ -11,7 +11,7 @@ const hoursAgo = h => new Date((S.clock ? Date.parse(S.clock) : Date.now()) - h 
 let S = reset();
 function reset() {
   return {
-    pixelAgeHours: 2, month: 1200, today: 40, copies: 0,
+    pixelAgeHours: 2, month: 1200, today: 40, copies: 0, ads: { A_TPL: { name: 'Template', status: 'PAUSED' } }, adCopies: 0,
     insights: {}, // campaign id → { spend, value } over the last 7 days
     // id → { name, status, adsets: [{ id, status, daily (cents) }] }
     campaigns: {
@@ -34,6 +34,13 @@ http.createServer(async (req, res) => {
     S.campaigns[id] = { name: src.name + ' (copy)', status: 'PAUSED', copiedFrom: cm[1], adsets: src.adsets.map((a, i) => ({ ...a, id: `${id}_${i}`, status: 'PAUSED' })) };
     log('COPY', cm[1], '→', id); return send(res, 200, { copied_campaign_id: id });
   }
+  let am = req.method === 'POST' && p.match(/^(A_\w+)\/copies$/);
+  if (am && S.ads[am[1]]) { // a paused copy of a template ad, put in the ad set named
+    const f = new URLSearchParams(await body(req)), id = `A_COPY${++S.adCopies}`;
+    S.ads[id] = { name: S.ads[am[1]].name + ' (copy)', status: f.get('status_option') || 'PAUSED', adset: f.get('adset_id'), copiedFrom: am[1] };
+    log('COPY AD', am[1], '→', id, 'in', f.get('adset_id')); return send(res, 200, { copied_ad_id: id });
+  }
+  if (req.method === 'POST' && S.ads[p]) { const f = new URLSearchParams(await body(req)); if (f.get('name')) S.ads[p].name = f.get('name'); if (f.get('status')) S.ads[p].status = f.get('status'); log('SET AD', p, f.get('name') || '', f.get('status') || ''); return send(res, 200, { success: true }); }
   if (req.method === 'POST' && S.campaigns[p]) {
     const f = new URLSearchParams(await body(req)), st = f.get('status');
     if (f.get('name')) { S.campaigns[p].name = f.get('name'); log('SET NAME', p, f.get('name')); }
@@ -46,7 +53,7 @@ http.createServer(async (req, res) => {
   const m = p.match(/^(C_\w+)(\/adsets|\/insights)?$/);
   if (m && S.campaigns[m[1]]) {
     const c = S.campaigns[m[1]];
-    if (m[2] === '/insights') { const i = S.insights[m[1]]; return send(res, 200, { data: i ? [{ spend: String(i.spend), action_values: [{ action_type: 'omni_purchase', value: String(i.value) }] }] : [] }); }
+    if (m[2] === '/insights') { const i = S.insights[m[1]]; return send(res, 200, { data: i ? [{ spend: String(i.spend), action_values: [{ action_type: 'omni_purchase', value: String(i.value || 0) }], actions: [...(i.trials ? [{ action_type: 'start_trial_total', value: String(i.trials) }] : []), ...(i.purchases ? [{ action_type: 'omni_purchase', value: String(i.purchases) }] : [])] }] : [] }); }
     return send(res, 200, m[2] ? { data: c.adsets.map(a => ({ id: a.id, effective_status: a.status, daily_budget: String(a.daily) })) } : { id: m[1], name: c.name, status: c.status, stop_time: c.stop_time });
   }
   if (p === 'PIXEL1') return send(res, 200, { id: 'PIXEL1', last_fired_time: S.pixelAgeHours == null ? undefined : hoursAgo(S.pixelAgeHours) });

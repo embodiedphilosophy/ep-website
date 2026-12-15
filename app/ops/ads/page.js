@@ -26,10 +26,12 @@ export default async function AdsPage({ searchParams }) {
   // Day-8 proposals waiting for a yes, each with exactly what approving would change
   const windowRows = (await readPlain('Site PWYC Windows').catch(() => null))?.rows || [];
   const pending = (await readProposals().catch(() => [])).filter(p => ['pending', 'applying'].includes(p.status)).map(p => {
+    if (p.kind === 'monday-ad') { let ad = {}; try { ad = JSON.parse(p.plan || '{}'); } catch {} return { id: p.id, kind: p.kind, title: `Monday ad: ${ad.headline || p.campaign}`, why: ad.text || p.why, error: '', summary: ad.warning || 'Approving puts a paused copy of your template ad in the Meditation Pass ad set. You switch it on after a last look in Meta.', moves: [] }; }
+    if (p.kind === 'pass-cost') return { id: p.id, kind: p.kind, title: `${p.campaign}: drop-ins and trials cost too much`, why: p.why, error: '', summary: 'Approving pauses the campaign in Meta and marks it stopped on the schedule.', moves: [] };
     let plan = null, error = '';
     try { plan = p.status === 'applying' ? JSON.parse(p.plan) : planShift(data?.rows || [], Number(p.campaign_row), today, windowRows); } catch (e) { error = e.message; }
     const f = s => s.replace(/^\d{4}-/, '');
-    return { id: p.id, title: `${p.campaign} has failed its day-8 check`, why: p.why, error,
+    return { id: p.id, kind: p.kind, title: `${p.campaign} has failed its day-8 check`, why: p.why, error,
       summary: error ? error : windowRows.length ? `Approving pauses it and moves ${plan.shifts.length} later course${plan.shifts.length === 1 ? '' : 's'} a week earlier, on the schedule and on the site.` : 'The site’s pay-what-you-can windows aren’t in the sheet yet (Settings › Pay-what-you-can windows › Create it), so this can’t be approved yet.',
       moves: plan ? plan.shifts.map(s => `${s.campaign}: ${f(s.from.starts)} → ${f(s.to.starts)}`) : [] };
   });

@@ -33,7 +33,7 @@ const edit = async (tab, found, changes) => { const r = await api('/api/ops/site
   assert.equal((await metaState()).campaigns.C_PWYC2.status, 'ACTIVE', 'proposing pauses nothing');
   // the next morning does not propose it again
   assert.deepEqual((await morning('2027-01-03')).dayEight, []);
-  assert.equal((await rows('adsproposals')).length, 1);
+  assert.equal((await rows('adsproposals')).filter(x => x.values.kind === 'fail-early').length, 1);
 
   const b = await chromium.launch(); const errs = [];
   // 2. Not approvable until the site's windows exist in the sheet (the site must follow the ads)

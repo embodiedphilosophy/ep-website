@@ -122,7 +122,7 @@ export default async function WisdomSchool() {
               );
             })}
           </div>
-          {year.past_note && <p className="evg-yearnote">{year.past_note} <a href={site.links.wisdomCatalog || '#pricing'}>{year.past_link}</a></p>}
+          {year.past_note && <p className="evg-yearnote">{year.past_note}</p>}
         </div></section>
       )}
 

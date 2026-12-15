@@ -14,6 +14,8 @@ const isMM = e => e.series === 'meditation-mondays';
 const isSeminar = e => e.track === 'WSQ' || /workshop|seminar|book club|quarterly/i.test(e.title || '');
 const longDay = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(d + 'T12:00:00Z'));
 
+// The dashboard button goes to Circle (ss.), where the MedRes Zoom links, replays and any add-ons live; not the sheet's sign-in link,
+// which still points at the legacy platform.
 export default async function Page() {
   const [site, events] = await Promise.all([getSite(), getEvents().catch(() => [])]);
   // January's Wisdom School lecture (The Attention Project opens), from the Master Schedule once it's in Ops
@@ -21,5 +23,5 @@ export default async function Page() {
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   const lecture = lec ? { when: `${longDay(lec.date)}${lec.time ? `, ${lec.time}` : ''}`, title: lec.title } : null;
   return <MedresThanks base={medresPlans({ site, gift: 0, today: todayET() })} lecture={lecture}
-    passMonthly={site.prices.meditationMonthly} dashboard={site.links.signIn} />;
+    passMonthly={site.prices.meditationMonthly} dashboard="https://ss.embodiedphilosophy.com/" />;
 }

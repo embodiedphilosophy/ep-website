@@ -27,7 +27,7 @@ async function payload(tier, streakDays = days) {
   const free = await freeToday({ uid: 'u1', today: TODAY, tz: 'America/New_York' });
   const practice = { ...summarise(streakDays, TODAY), qualities: ['Calm', 'Focused'], extras: [] };
   const { locked } = P.programmesFor(tier);
-  return { ...free, today: TODAY, practice, practisingToday: tier === 'none' ? null : 12, tier, firstName: 'Maya',
+  return { ...free, teaching: free.teaching || { sanskrit: 'citiḥ svatantrā viśvasiddhihetuḥ', translation: 'Free consciousness is the cause of the world’s accomplishment.', question: 'Where do you meet that freedom today?', source: 'Pratyabhijñāhṛdayam 1' }, today: TODAY, practice, practisingToday: tier === 'none' ? null : 12, tier, firstName: 'Maya',
     cards: P.openCards({ events, tier, today: TODAY, ce: { cycle: { hours: 6, need: 30 } }, formation: { total: 12.5, target: 100 } }),
     locked: locked.map(P.lockedCard), comingUp: P.comingUp(events, tier, TODAY), week: P.weekAhead(events, tier, TODAY) };
 }
@@ -70,6 +70,8 @@ async function open(tier, { vw = 1366, h = 900, data, seasons = [], admin = fals
   return { p, ctx, calls, urls, frameSrcs, todayHeaders, scripts };
 }
 const text = (p, sel) => p.locator(sel).allInnerTexts();
+// the pañcāṅga is folded to one line; this opens it
+const openPn = async p => { await p.locator('.etd-pnf > summary').click(); await p.waitForSelector('.etd-pn-all .etd-pnb-foot'); };
 
 // ---- what each enrolment sees
 const WANT = {
@@ -89,23 +91,30 @@ for (const [tier, w] of Object.entries(WANT)) {
   assert.match(await p.locator('.etd-h1').innerText(), /Good morning, Maya\./);
   assert.match(await p.locator('.etd-sub').innerText(), /Saturday,? (October 17|17 October) · (Śukla|Kṛṣṇa) \S+ · (waxing|waning) moon|· (Pūrṇimā · full|Amāvāsyā · new) moon/);
   assert.equal(await p.locator('.etd-moons').count(), 0, 'no week of moons');
-  assert.equal(await p.locator('.etd-pn-desk .etd-pnb-cell').count(), 5, 'five limbs');
-  assert.equal(await p.locator('.etd-rail-sacred .etd-sdr').count(), 4);
+  // three bands, nothing in a side rail, no seven-day grid, the pañcāṅga folded to one line
+  assert.deepEqual((await text(p, '.etd-main > .etd-band .etd-bandh, .etd-wk2 .etd-bandh')).map(x => x.toUpperCase()).slice(0, 2), ['NOW', 'THIS WEEK · IN YOUR TIME ZONE']);
+  assert.equal(await p.locator('.etd-rail, .etd-wd, .etd-cols').count(), 0, 'no rail, no week grid');
+  assert.equal(await p.locator('.etd-pnf[open]').count(), 0, 'pañcāṅga folded'); assert.match(await p.locator('.etd-pnf > summary').innerText(), /Today’s pañcāṅga[\s\S]*Next sacred day/i);
+  await openPn(p); assert.equal(await p.locator('.etd-pn-all .etd-pnb-cell').count(), 5, 'five limbs'); assert.equal(await p.locator('.etd-pn-all .etd-sdp').count(), 4, 'sacred days inside');
+  assert.equal(await p.locator('.etd-pnb').count(), 1, 'one pañcāṅga, not two');
   assert.match(await p.locator('.etd-skt').innerText(), /citiḥ svatantrā/);
   assert.equal(await p.locator('.etd-card[aria-label] .ept-btn').count(), w.open.length);
   assert.equal(await p.locator('button:has-text("Copy page structure")').count(), 0);
-  if (tier === 'none') { assert.match(await p.locator('.etd-none').innerText(), /yours to keep, free/); assert.equal(await p.locator('.etd-rail .etd-ev').count(), 2); }
+  // Now: the next live session beside the sit (none for a member with no programme)
+  assert.equal(await p.locator('.etd-next').count(), tier === 'none' ? 0 : 1, `${tier} next session`); assert.equal(await p.locator('.etd-now.solo').count(), tier === 'none' ? 1 : 0);
+  if (tier === 'ss_season') assert.match(await p.locator('.etd-next').innerText(), /NEXT LIVE[\s\S]*Session 1[\s\S]*Sādhana School/i);
+  if (tier === 'meditation') assert.match(await p.locator('.etd-next h2').innerText(), /Meditation Mondays/);
+  // This week: one list right under Now, only what's theirs; the rest counted on one quiet line
+  assert.ok(await p.evaluate(() => document.querySelector('.etd-now').nextElementSibling.classList.contains('etd-wk2')), 'the week sits under Now');
+  const rows = (await text(p, '.etd-li .etd-lit')).map(x => x.trim());
+  assert.equal(rows.includes('Meditation Mondays'), w.open.includes('Meditation Mondays'), `${tier} Mondays row`);
+  assert.equal(rows.some(r => /Session 1/.test(r)), w.open.includes('Sādhana School'), `${tier} session row`);
+  assert.ok(!rows.some(r => /Navarātri/.test(r)), 'a seasonal sādhana they didn’t buy is not listed');
+  assert.match(await p.locator('.etd-wk2').innerText(), /\d+ more sessions? this week in programmes you’re not in/);
+  if (tier === 'none') { assert.match(await p.locator('.etd-none').innerText(), /yours to keep, free/); assert.match(await p.locator('.etd-wk2').innerText(), /Join a programme/); }
   assert.equal(await p.locator('text=Join a practice circle').count(), 0);
-  const dates = await text(p, '.etd-rail .etd-ev > .ept-mono'); assert.ok(dates.every(d => /^(\w{3} \d{1,2}|\d{1,2}–\d{1,2})$/.test(d.trim())), `short dates: ${dates}`);
-  assert.ok(await p.evaluate(() => [...document.querySelectorAll('.etd-ev')].every(e => { const a = e.children[0].getBoundingClientRect(), b = e.children[1].getBoundingClientRect(); return a.right <= b.left + 0.5; })), 'dates never run into titles');
-  // the week ahead: seven days from today, right under the sit; outside the membership → locked, to the enrol page
-  assert.equal(await p.locator('.etd-wd').count(), 7); assert.equal(await p.locator('.etd-wd.now .etd-wdh .ept-l').innerText(), 'TODAY');
-  assert.ok(await p.evaluate(() => document.querySelector('.etd-hero').nextElementSibling.classList.contains('etd-wk')), 'week sits under the sit');
-  const wk = await p.$$eval('.etd-wev', a => a.map(x => [x.querySelector('.etd-wt').textContent, x.classList.contains('lk'), x.getAttribute('href')]));
-  const nav = wk.filter(x => /Navarātri/.test(x[0])); assert.equal(nav.length, 4, 'Navarātri 17–20'); assert.ok(nav.every(x => x[1] && /navaratri-2026/.test(x[2])));
-  const mm = wk.find(x => x[0] === 'Meditation Mondays'), s1 = wk.find(x => /Session 1/.test(x[0]));
-  assert.equal(mm[1], !w.open.includes('Meditation Mondays'), `${tier} Mondays lock`); assert.equal(s1[1], !w.open.includes('Sādhana School'), `${tier} session lock`);
-  if (s1[1]) assert.match(s1[2], /programmes\/sadhana-school\/preview/);
+  // the other programmes: one line at the foot
+  assert.ok(await p.evaluate(() => { const f = document.querySelector('.etd-foot'), m = document.querySelector('.etd-main'); return f && m.lastElementChild === f; }), 'offer and other programmes at the foot');
   await p.screenshot({ path: `${OUT}/today-${tier}.png`, fullPage: true });
   await ctx.close();
 }
@@ -115,9 +124,10 @@ console.log('enrolments: ok');
 {
   const { p, ctx } = await open('mentee');
   const t = await p.locator('.etd-main').innerText();
-  assert.match(t, /Monday,? (October 19|19 October) · 12:00 PM EDT/); assert.match(t, /Wednesday,? (October 21|21 October)/); assert.match(t, /October one-to-one · book a time 25–31 October/);
+  assert.match(t, /Monday,? (October 19|19 October) · 12:00 PM EDT/); assert.match(t, /Wednesday,? (October 21|21 October)/); assert.match(t, /October one-to-one( with Jacob)? · book a time 25–31 October/);
   assert.match(t, /Formation: 12.5 of 100 hours/);
-  assert.match(await p.locator('.etd-rail').innerText(), /25–31[\s\S]*October one-to-one with Jacob[\s\S]*Book a time/);
+  assert.match(t, /Book a time/); assert.match(await p.locator('.etd-next').innerText(), /Meditation Mondays/);
+  assert.match(await p.locator('section[aria-label="Meditation Mondays"]').innerText(), /see Now, above/, 'the featured card doesn’t repeat the session');
   assert.equal(await p.locator('.etd-nudge, .ept-nudge').count(), 0, 'mentees get no suggestion');
   await ctx.close();
   const y = await open('ss_year', { data: await payload('ss_year', [...days, TODAY]) }); assert.equal(await y.p.locator('.ept-nudge').count(), 1, 'annual student: one suggestion');
@@ -289,42 +299,44 @@ console.log('upgrade pop-up: ok');
 }
 console.log('space banner: ok');
 
-// ---- the pañcāṅga band: native, full width at the bottom on desktop; the rail holds Coming up, Sacred days, Practising
+// ---- the pañcāṅga: one line at the foot of the page; opened, the five limbs side by side on desktop, with the sacred days
 {
   const { p, ctx } = await open('wisdom');
-  await p.waitForSelector('.etd-pn-desk .etd-pnb-grid');
-  assert.deepEqual(await p.locator('.etd-rail > section h2').allInnerTexts(), ['Coming up', 'Sacred days ahead', 'Practising with you']);
-  const g = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const cells = [...document.querySelectorAll('.etd-pn-desk .etd-pnb-cell')].map(c => c.getBoundingClientRect());
-    return { band: r('.etd-pn-desk'), cols: r('.etd-cols'), rail: r('.etd-rail'), ys: cells.map(c => Math.round(c.top)), phoneShown: getComputedStyle(document.querySelector('.etd-pn-phone')).display }; });
-  assert.ok(g.band.top >= g.cols.bottom - 1, 'band below both columns'); assert.ok(g.band.width >= g.cols.width - 2, 'full width');
-  assert.ok(Math.abs(g.rail.width - 270) < 2, 'rail 270px'); assert.equal(new Set(g.ys).size, 1, 'limbs side by side'); assert.equal(g.phoneShown, 'none');
-  assert.equal(await p.locator('.etd-pn-desk iframe, .etd iframe').count(), 0, 'not an iframe');
-  const names = await p.locator('.etd-pn-desk .etd-pnb-lab').allTextContents(); assert.deepEqual(names, ['Tithi (lunar day)', 'Vāra (weekday)', 'Nakṣatra (lunar mansion)', 'Yoga (Sun and Moon together)', 'Karaṇa (half lunar day)']);
-  assert.match(await p.locator('.etd-pn-desk .etd-pnb-foot').innerText(), /Read at sunrise in New York/);
+  await p.waitForSelector('.etd-pnf > summary .etd-pnl');
+  assert.match(await p.locator('.etd-pnf > summary').innerText(), /Ṣaṣṭhī|\S+ · \S+ · \S+vāra/);
+  await openPn(p);
+  const g = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const cells = [...document.querySelectorAll('.etd-pn-all .etd-pnb-cell')].map(c => c.getBoundingClientRect());
+    return { band: r('.etd-pn-all'), main: r('.etd-main'), ys: cells.map(c => Math.round(c.top)) }; });
+  assert.ok(g.band.width >= g.main.width - 2, 'full width'); assert.equal(new Set(g.ys).size, 1, 'limbs side by side');
+  assert.equal(await p.locator('.etd iframe').count(), 0, 'not an iframe');
+  const names = await p.locator('.etd-pn-all .etd-pnb-lab').allTextContents(); assert.deepEqual(names, ['Tithi (lunar day)', 'Vāra (weekday)', 'Nakṣatra (lunar mansion)', 'Yoga (Sun and Moon together)', 'Karaṇa (half lunar day)']);
+  assert.match(await p.locator('.etd-pn-all .etd-pnb-foot').innerText(), /Read at sunrise in New York/);
   assert.equal(await p.locator('.etd-cards').evaluate(e => getComputedStyle(e).gridTemplateColumns.split(' ').length), 2, 'cards two across');
   // explainer: button, Esc and backdrop all close it
-  const guide = p.locator('.etd-pn-desk [data-act=pn-about]');
+  const guide = p.locator('.etd-pn-all [data-act=pn-about]');
   await guide.click(); assert.match(await p.locator('.etd-about').innerText(), /The day’s five limbs[\s\S]*Tithi[\s\S]*Karaṇa[\s\S]*How to read it/i);
   await p.keyboard.press('Escape'); assert.equal(await p.locator('.etd-about').count(), 0);
   await guide.click(); await p.locator('.etd-about-x').click(); assert.equal(await p.locator('.etd-about').count(), 0);
   await guide.click(); await p.mouse.click(5, 5); assert.equal(await p.locator('.etd-about').count(), 0);
-  // place: tz city first; choosing another is remembered and moves the times
-  const before = await p.locator('.etd-pn-desk .etd-pnb-when').first().innerText();
-  await p.selectOption('.etd-pn-desk select[data-pn-place]', 'Asia/Kolkata');
-  assert.match(await p.locator('.etd-pn-desk .etd-pnb-foot').innerText(), /Read at sunrise in (Mumbai|Delhi|Kolkata|Chennai|India)|Read at sunrise in/);
-  assert.notEqual(await p.locator('.etd-pn-desk .etd-pnb-when').first().innerText(), before);
+  // place: tz city first; choosing another is remembered and moves the times (and the band stays open)
+  const before = await p.locator('.etd-pn-all .etd-pnb-when').first().innerText();
+  await p.selectOption('.etd-pn-all select[data-pn-place]', 'Asia/Kolkata');
+  assert.match(await p.locator('.etd-pn-all .etd-pnb-foot').innerText(), /Read at sunrise in/);
+  assert.notEqual(await p.locator('.etd-pn-all .etd-pnb-when').first().innerText(), before);
   assert.match(await p.evaluate(() => localStorage.getItem('ep-panchanga-place')), /Asia\/Kolkata/);
+  // folding it again
+  await p.locator('.etd-pnf > summary').click(); assert.equal(await p.locator('.etd-pn-all').count(), 0);
   await p.screenshot({ path: `${OUT}/today-layout2.png`, fullPage: true });
   await ctx.close();
   // saved place beats the time zone; the address beats the saved place
   const sv = await open('none', { wait: false });
   await sv.p.addInitScript(() => localStorage.setItem('ep-panchanga-place', JSON.stringify({ label: 'Reykjavik', lat: 64.1, lon: -21.9, tz: 'Atlantic/Reykjavik', key: 'x' })));
-  await sv.p.reload(); await sv.p.waitForSelector('.etd-pn-desk .etd-pnb-foot');
-  assert.match(await sv.p.locator('.etd-pn-desk .etd-pnb-foot').innerText(), /in Reykjavik/); await sv.ctx.close();
-  const q = await open('none', { query: '?lat=51.5&lon=-0.1&tz=Europe%2FLondon&place=London' }); await q.p.waitForSelector('.etd-pn-desk .etd-pnb-foot');
-  assert.match(await q.p.locator('.etd-pn-desk .etd-pnb-foot').innerText(), /in London/); await q.ctx.close();
-  // everyone gets the band
-  for (const t of ['mentee', 'none']) { const x = await open(t); assert.equal(await x.p.locator('.etd-pn-desk .etd-pnb-cell').count(), 5, t); await x.ctx.close(); }
+  await sv.p.reload(); await sv.p.waitForSelector('.etd-pnf > summary'); await openPn(sv.p);
+  assert.match(await sv.p.locator('.etd-pn-all .etd-pnb-foot').innerText(), /in Reykjavik/); await sv.ctx.close();
+  const q = await open('none', { query: '?lat=51.5&lon=-0.1&tz=Europe%2FLondon&place=London' }); await q.p.waitForSelector('.etd-pnf > summary'); await openPn(q.p);
+  assert.match(await q.p.locator('.etd-pn-all .etd-pnb-foot').innerText(), /in London/); await q.ctx.close();
+  // everyone gets it
+  for (const t of ['mentee', 'none']) { const x = await open(t); await openPn(x.p); assert.equal(await x.p.locator('.etd-pn-all .etd-pnb-cell').count(), 5, t); await x.ctx.close(); }
 }
 console.log('panchanga band: ok');
 
@@ -349,30 +361,30 @@ console.log('admin mentor view: ok');
 {
   const { p, ctx } = await open('none');
   await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 51.5074, longitude: -0.1278 });
-  await p.selectOption('.etd-pn-desk select[data-pn-place]', 'geo'); await p.waitForFunction(() => /your location/.test(document.querySelector('.etd-pn-desk .etd-pnb-foot').textContent));
+  await openPn(p); await p.selectOption('.etd-pn-all select[data-pn-place]', 'geo'); await p.waitForFunction(() => /your location/.test(document.querySelector('.etd-pn-all .etd-pnb-foot').textContent));
   await ctx.close();
   const d = await open('none');
   await d.p.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, no) => no({ code: 1, message: 'denied' }); });
-  await d.p.selectOption('.etd-pn-desk select[data-pn-place]', 'geo');
-  await d.p.waitForSelector('.etd-pn-desk .etd-pnb-err'); assert.match(await d.p.locator('.etd-pn-desk .etd-pnb-err').innerText(), /Choose a city/);
+  await openPn(d.p); await d.p.selectOption('.etd-pn-all select[data-pn-place]', 'geo');
+  await d.p.waitForSelector('.etd-pn-all .etd-pnb-err'); assert.match(await d.p.locator('.etd-pn-all .etd-pnb-err').innerText(), /Choose a city/);
   await d.ctx.close();
 }
 console.log('location: ok');
 
-// ---- Your courses: what the member has been given in Circle, above the daily practice; four at most, the rest in the Library
+// ---- Your courses: a short list under More for you (three at most), the rest in the Library
 {
   const mk = n => Array.from({ length: n }, (_, i) => ({ id: String(100 - i), title: i === 0 ? 'The Inner Saboteur: A Tantric Approach to Shadow Work' : 'Course ' + (i + 1), url: HOST + '/c/course-' + i, image: i % 2 ? '' : 'https://example.test/cover.jpg', group: 'Courses' }));
   let { p, ctx } = await open('none', { courses: mk(8) });
-  await p.waitForSelector('.etd-yc-card');
-  assert.equal(await p.locator('.etd-yc-card').count(), 4, 'four cards at most');
-  assert.match(await p.locator('.etd-yc-all').innerText(), /See all 8 in your Library/i);
-  assert.match(await p.locator('.etd-yc-card').first().innerText(), /Inner Saboteur/);
-  assert.equal(await p.locator('.etd-yc-card').first().getAttribute('href'), HOST + '/c/course-0');
-  assert.ok(await p.evaluate(() => document.querySelector('.etd-yc').getBoundingClientRect().top < document.querySelector('.etd-cols').getBoundingClientRect().top), 'above the daily practice');
+  await p.waitForSelector('.etd-cl');
+  assert.equal(await p.locator('.etd-cl a:not(.etd-yc-all)').count(), 3, 'three at most');
+  assert.match(await p.locator('.etd-yc-all').innerText(), /All 8 in your Library/i);
+  assert.match(await p.locator('.etd-cl a').first().innerText(), /Inner Saboteur/);
+  assert.equal(await p.locator('.etd-cl a').first().getAttribute('href'), HOST + '/c/course-0');
+  assert.ok(await p.evaluate(() => document.querySelector('.etd-yc').getBoundingClientRect().top > document.querySelector('.etd-now').getBoundingClientRect().bottom), 'below Now');
   await p.screenshot({ path: `${OUT}/today-courses-desk.png` });
   await ctx.close();
   ({ p, ctx } = await open('none', { courses: mk(2), vw: 390, h: 844 }));
-  await p.waitForSelector('.etd-yc-card');
+  await p.waitForSelector('.etd-cl');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'courses: no sideways scroll on a phone');
   assert.match(await p.locator('.etd-yc-all').innerText(), /Your Library/i);
   await p.screenshot({ path: `${OUT}/today-courses-phone.png` });
@@ -386,8 +398,10 @@ console.log('location: ok');
 for (const tier of ['none', 'mentee']) {
   const { p, ctx } = await open(tier, { vw: 390, h: 844 });
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${tier}: sideways scroll ${await p.evaluate(() => [...document.querySelectorAll('.etd *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent).slice(0, 6).map(e => e.className + ':' + Math.round(e.getBoundingClientRect().right)).join(' '))}`);
-  const ph = await p.evaluate(() => { const t = s => document.querySelector(s); const top = s => t(s).getBoundingClientRect().top; return { desk: getComputedStyle(t('.etd-pn-desk')).display, rs: getComputedStyle(t('.etd-rail-sacred') || document.body).display, sacred: !!t('.etd-pn-phone .etd-sdp'), after: top('.etd-pn-phone') > top('#etd-teach'), rows: new Set([...document.querySelectorAll('.etd-pn-phone .etd-pnb-cell')].map(c => Math.round(c.getBoundingClientRect().top))).size }; });
-  assert.equal(ph.desk, 'none'); assert.ok(ph.sacred, 'sacred days inside the band on a phone'); assert.equal(ph.rows, 5, 'limbs as rows'); assert.ok(ph.after, 'band follows the teaching');
+  if (tier === 'mentee') assert.ok(await p.evaluate(() => document.querySelector('.etd-hero').getBoundingClientRect().top > document.querySelector('.etd-next').getBoundingClientRect().bottom - 1), 'Now stacks: session, then the sit');
+  await openPn(p);
+  const ph = await p.evaluate(() => ({ sacred: !!document.querySelector('.etd-pn-all .etd-sdp'), rows: new Set([...document.querySelectorAll('.etd-pn-all .etd-pnb-cell')].map(c => Math.round(c.getBoundingClientRect().top))).size, wide: document.documentElement.scrollWidth - innerWidth }));
+  assert.ok(ph.sacred, 'sacred days inside the band'); assert.equal(ph.rows, 5, 'limbs as rows'); assert.ok(ph.wide <= 0, 'opened band: no sideways scroll');
   const small = await p.evaluate(() => [...document.querySelectorAll('.etd a, .etd button')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 40 && !e.closest('.ept-chips')).map(e => e.textContent.trim().slice(0, 30) + ':' + Math.round(e.getBoundingClientRect().height)));
   console.log(tier, 'phone: small targets:', JSON.stringify(small));
   await p.screenshot({ path: `${OUT}/today-phone-${tier}.png`, fullPage: true });

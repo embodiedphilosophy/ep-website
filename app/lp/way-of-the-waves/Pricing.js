@@ -33,12 +33,15 @@ const usd = n => `$${Number(n || 0).toLocaleString('en-US', { maximumFractionDig
 const shortDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
 const longDate = d => { const t = Date.parse(`${d}T12:00:00`); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''; };
 
+// Only shown when it helps: "Full" once a room type has sold out, or "Only 2 places left" when two or fewer remain.
+// A room type with plenty of space shows nothing (Dec 2026: a page full of "6 of 6 left" made the retreat look empty).
+const FEW = 2;
 function placesLine(r) {
   if (!r.places) return '';
   if (r.left <= 0) return 'Full';
-  const rooms = n => `${n} ${n === 1 ? 'room' : 'rooms'}`;
-  if (!r.groupSize) return r.places === r.rooms ? `${r.left} of ${rooms(r.places)} left` : `${r.left} of ${r.places} places left`;
-  return `${r.left} of ${r.places} places left · ${rooms(r.rooms)}`;
+  if (r.left > FEW) return '';
+  const unit = !r.groupSize && r.places === r.rooms ? (r.left === 1 ? 'room' : 'rooms') : (r.left === 1 ? 'place' : 'places');
+  return r.left === 1 ? `Last ${unit === 'room' ? 'room' : 'place'} left` : `Only ${r.left} ${unit} left`;
 }
 
 export default function Pricing({ initial }) {
@@ -101,7 +104,7 @@ export default function Pricing({ initial }) {
                 {r.tier === 'early' && r.priceStandard > r.price && (
                   <p className="ww-early">Early rate{early ? ` · ${usd(r.priceStandard)} after ${early}` : ` · ${usd(r.priceStandard)} later`}</p>
                 )}
-                {line && <p className={`ww-left${full ? ' ww-full' : r.left <= 2 && r.left < r.places ? ' ww-few' : ''}`}><span aria-hidden="true" />{line}</p>}
+                {line && <p className={`ww-left${full ? ' ww-full' : ' ww-few'}`}><span aria-hidden="true" />{line}</p>}
                 <p>{c.text}</p>
                 {full ? (
                   <p className="ww-wait">This room type is full. Write to <a href="mailto:Patricia@lovesurfyoga.com?subject=Way%20of%20the%20Waves%20waitlist">Patricia@lovesurfyoga.com</a> to join the waitlist.</p>

@@ -9,7 +9,7 @@ import { useNow, LEAD_CSS, Icon } from './LeadParts';
 // It moves on by itself: before a season starts it says "Begins in …", during it "Week 3 of 8 · live in …", and once
 // the season's last session has started the page's own server render has already moved `season` on to the next one.
 // sessions: [{ date, at, ends }] for the featured season. Nothing upcoming → the plain hero passed as children.
-export default function SadhanaLead({ season, sessions, theme, year, blurb, teachers, img, ground, yearCta, seasonCta, pageHref, serverNow, children }) {
+export default function SadhanaLead({ season, sessions, theme, year, blurb, teachers, img, ground, photo, yearCta, seasonCta, pageHref, serverNow, children }) {
   const now = useNow(serverNow);
   const upcoming = sessions.filter(s => s.ends > now);
   const s = upcoming[0];
@@ -55,7 +55,7 @@ export default function SadhanaLead({ season, sessions, theme, year, blurb, teac
             <p className="fine">{season.key} is part of {theme}{year ? ` ${year}` : ''}, a year of study and daily practice in the non-dual Śākta-Śaiva tradition of Kashmir. Every season stands on its own; the year brings them together, with the summer retreat.</p>
           </div>
           <div className="hero-aside keep lead-aside">
-            <Collage img={img} ground={ground} className="hero-collage" />
+            {photo?.src ? <img className="ss-lead-photo-art" src={photo.src} alt={photo.alt || ''} /> : <Collage img={img} ground={ground} className="hero-collage" />}
             <div className="lead-count">
               {live ? <div className="n">Live</div> : <div className="n">{big[0]}</div>}
               <div>{!live && <div className="l">{big[1]}</div>}<div>{started ? 'until the next session' : `until ${season.key} begins`}</div></div>
@@ -68,5 +68,7 @@ export default function SadhanaLead({ season, sessions, theme, year, blurb, teac
 }
 
 const SS_LEAD_CSS = `
+.ss-lead-photo-art{width:100%;max-width:440px;display:block;margin:0 auto 60px;box-shadow:0 18px 40px rgba(30,26,20,.2)}
+@media(max-width:900px){.lead-hero .hero-aside.keep .ss-lead-photo-art{display:none}}
 .ss-lead-texts{font-family:var(--font-serif),serif;font-size:22px;font-style:italic;color:var(--ink-soft);margin:6px 0 0}
 `;

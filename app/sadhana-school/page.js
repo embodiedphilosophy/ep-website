@@ -16,7 +16,6 @@ import retreatPlaces from '@/data/retreat-places.json';
 import retreat from '@/data/retreat-taos-2026.json';
 import KALI from '@/app/lp/many-faces-of-kali/content';
 import KALI_LP from '@/app/lp/many-faces-of-kali/lp';
-import MEDRES_LP from '@/app/lp/meditation-resolution/lp';
 
 // /sadhana-school: the year's sales page, led by the season that's coming up next (like /wisdom-school leads with the
 // next lecture). The hero, strip and closing band count down to that season and move on by themselves; the main button
@@ -139,7 +138,6 @@ export default async function SadhanaSchool() {
 
   const intro = lp?.c?.intro;
   const introText = intro?.body ? String(intro.body).split(/\n\s*\n/)[0] : featured?.description;
-  const medresOn = featured?.status === 'upcoming' && today <= MEDRES_LP.endsAt;
 
   return (
     <>
@@ -149,6 +147,7 @@ export default async function SadhanaSchool() {
         <SadhanaLead season={season} sessions={sessions} theme={theme} year={year}
           blurb={lp?.c?.hero?.subtitle || featured.description} teachers={teacherLine}
           img={featured.image || 'mirror'} ground={featured.ground || 'slate'}
+          photo={lp?.c?.hero?.image ? { src: lp.c.hero.image, alt: lp.c.hero.image_alt } : null}
           yearCta={{ label: `${restOfYear ? 'Join for the rest of the year' : 'Enroll for the year'} — ${yearPrice}`, short: restOfYear ? 'Join for the year' : 'Enroll for the year', href: yearHref }}
           seasonCta={isSummer ? { label: 'Explore the retreat', href: RETREAT_PAGE } : { label: `${featured.key.split(' ')[0]} only — ${seasonPrice}`, href: seasonHref }}
           pageHref={page} serverNow={serverNow}>
@@ -159,8 +158,8 @@ export default async function SadhanaSchool() {
       {featured && (
         <section className="sec" id="season"><div className="wrap season-feature">
           <div className="season-art">
-            {lp?.c?.hero?.image
-              ? <img className="ss-season-img" src={lp.c.hero.image} alt={lp.c.hero.image_alt || ''} loading="lazy" />
+            {(lp?.c?.included?.image || lp?.c?.hero?.image)
+              ? <img className="ss-season-img" src={lp.c.included?.image || lp.c.hero.image} alt={(lp.c.included?.image ? lp.c.included.image_alt : lp.c.hero.image_alt) || ''} loading="lazy" />
               : <Collage img={featured.image || 'mirror'} ground={featured.ground || 'slate'} className="season-collage" />}
           </div>
           <div>
@@ -186,22 +185,6 @@ export default async function SadhanaSchool() {
               <a className={`btn ${page ? 'btn-ghost' : 'btn-primary'}`} href={seasonHref}>Join {featured.key.split(' ')[0]} — {seasonPrice}</a>
             </div>
             <p style={{ marginTop: 14, fontSize: 14, color: 'var(--ink-soft)' }}>Or <a href="#enroll">join for the {restOfYear ? 'rest of the' : 'full'} year — {yearPrice}</a>, with the summer retreat online included.</p>
-          </div>
-        </div></section>
-      )}
-
-      {medresOn && (
-        <section className="sec ss-before"><div className="wrap">
-          <div className="ss-before-card">
-            <div>
-              <span className="eyebrow">Before {featured.key.split(' ')[0]} begins</span>
-              <h3>Start the year sitting with us</h3>
-              <p>Meditation Resolution 2027 is our New Year symposium: five meditations and five lectures on saṃyama, {longDate(MEDRES_LP.startsAt)} – {longDate(MEDRES_LP.endsAt)}. Pay what you can.</p>
-            </div>
-            <div className="btns">
-              <a className="btn btn-primary" href="/lp/meditation-resolution">Reserve your place</a>
-              <a className="btn btn-ghost" href={site.links.quiz}>Take the free Practice Report</a>
-            </div>
           </div>
         </div></section>
       )}
@@ -384,11 +367,6 @@ const SS_CSS = `
 .ss-faces > div{display:flex;flex-direction:column;align-items:center;gap:8px;width:84px;text-align:center;font-size:13px;line-height:1.25}
 .ss-faces img,.ss-faces .mono-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover}
 .season-card.ss-next{border-top-color:var(--terra);box-shadow:0 10px 28px rgba(40,20,10,.08)}
-.ss-before{padding-top:0}
-.ss-before-card{display:flex;flex-wrap:wrap;gap:22px 40px;align-items:center;justify-content:space-between;background:var(--sand);border:1px solid var(--line);padding:30px 34px}
-.ss-before-card h3{font-family:var(--font-serif),serif;font-size:28px;margin:6px 0 8px}
-.ss-before-card p{margin:0;max-width:620px;color:var(--ink-soft)}
-.ss-before-card .btns{display:flex;flex-wrap:wrap;gap:12px}
 .ss-retreat{background:var(--cream)}
 .ss-retreat h2{font-family:var(--font-serif),serif;font-size:clamp(34px,4vw,48px);line-height:1.05;margin:8px 0 0}
 #season .btns,.ss-retreat .btns{display:flex;flex-wrap:wrap;gap:12px}

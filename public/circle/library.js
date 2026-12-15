@@ -15,6 +15,11 @@
   // /c/library?dept=Yoga%20philosophy opens that topic (the Wisdom School hub links here); names match without regard to case
   function urlDept() { var m = /[?&]dept=([^&]+)/.exec(location.search); try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch (e) { return ''; } }
   var state = { session: null, data: null, error: '', dept: urlDept() || store(DKEY) || '', all: false, msg: '', joined: null };
+  // "Your courses": the course spaces this member has joined in Circle. Course spaces are kept out of the sidebar (every purchase
+  // used to add a row), so this is where a member finds what they bought: the Library opens on it whenever they have any.
+  // /c/library?dept=yours opens it too (welcome emails and the banner can link straight here).
+  var MINE = '*mine*';
+  if (/^(yours|mine|your courses)$/i.test(state.dept)) state.dept = MINE;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
@@ -72,6 +77,12 @@
     }
     return page(1).then(function () { state.joined = out; }, function () { state.joined = null; });
   }
+  // A card is the member's own when it points at a Circle space they have joined
+  function joinedItem(i) {
+    if (!state.joined) return false;
+    var m = /^https:\/\/[^\/]+\/c\/([^\/?#]+)/.exec(i.url || '');
+    return !!(m && state.joined[m[1]] === true);
+  }
   // A card is locked when it points at a Circle space this member hasn't joined (admins see everything open)
   function lockedItem(i) {
     if (!state.joined || (state.data && state.data.admin)) return false;
@@ -88,6 +99,8 @@
       '.elb *{box-sizing:border-box}.elb a{text-decoration:none;color:inherit}.elb :focus-visible{outline:2px solid #A5432A;outline-offset:2px}',
       '.elb-eye{font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#A5432A;margin:0 0 4px}',
       '.elb-h1{margin:0 0 20px;font:600 52px/1.05 "Cormorant Garamond",Georgia,serif;color:#1E1A14}',
+      '.elb-intro{margin:-6px 0 18px;font-size:15px;line-height:1.5;color:#5A5346;max-width:60ch}',
+      '.elb-chip.elb-mine{border-color:#20302A;font-weight:600}',
       '.elb-chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:26px}',
       '.elb-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #D8C9AE;background:#FBF8F1;color:#1E1A14;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}',
       '.elb-chip small{font-size:13px;color:#5A5346;font-weight:500}.elb-chip:hover{border-color:#20302A}',
@@ -152,19 +165,22 @@
     if (!d) return head + '<h1 class="elb-h1">Library</h1><div class="elb-cols"><div class="elb-sk"></div><div class="elb-sk"></div><div class="elb-sk"></div></div>';
     var stars = {}; d.stars.forEach(function (id) { stars[id] = 1; });
     var starred = d.items.filter(function (i) { return stars[i.id]; });
+    var seenMine = {}, mine = d.items.filter(function (i) { if (!joinedItem(i) || seenMine[i.url]) return false; seenMine[i.url] = 1; return true; });
+    if (!state.dept && mine.length) state.dept = MINE; // nothing chosen yet: open on the member's own courses
     var depts = d.departments.slice();
     if (!d.items.length) return head + '<h1 class="elb-h1">Library</h1><p class="elb-none">The library is being filled in. Check back soon.</p>' + dbg(d);
     var want = String(state.dept).toLowerCase(), hit = depts.filter(function (x) { return x.name.toLowerCase() === want; })[0];
     if (hit) state.dept = hit.name;
-    var cur = state.dept === STARRED && starred.length ? STARRED : (depts.some(function (x) { return x.name === state.dept; }) ? state.dept : depts[0].name);
-    var items = cur === STARRED ? starred : d.items.filter(function (i) { return (i.topics || [i.department]).indexOf(cur) >= 0; });
+    var cur = state.dept === STARRED && starred.length ? STARRED : state.dept === MINE && mine.length ? MINE : (depts.some(function (x) { return x.name === state.dept; }) ? state.dept : depts[0].name);
+    var items = cur === STARRED ? starred : cur === MINE ? mine : d.items.filter(function (i) { return (i.topics || [i.department]).indexOf(cur) >= 0; });
     var q = String(state.q || '').trim();
     if (q) items = d.items.filter(function (i) { return matches(i, q); });
 
     // the selected department is always shown, even when it would fall under "+ N more"
     var show = state.all ? depts : depts.slice(0, SHOWN);
-    if (!state.all && cur !== STARRED && !show.some(function (x) { return x.name === cur; })) show = show.slice(0, SHOWN - 1).concat(depts.filter(function (x) { return x.name === cur; }));
-    var chips = (starred.length ? '<button type="button" class="elb-chip" data-act="dept" data-name="' + STARRED + '" aria-pressed="' + (cur === STARRED) + '">★ Starred <small>' + starred.length + '</small></button>' : '') +
+    if (!state.all && cur !== STARRED && cur !== MINE && !show.some(function (x) { return x.name === cur; })) show = show.slice(0, SHOWN - 1).concat(depts.filter(function (x) { return x.name === cur; }));
+    var chips = (mine.length ? '<button type="button" class="elb-chip elb-mine" data-act="dept" data-name="' + MINE + '" aria-pressed="' + (cur === MINE) + '">Your courses <small>' + mine.length + '</small></button>' : '') +
+      (starred.length ? '<button type="button" class="elb-chip" data-act="dept" data-name="' + STARRED + '" aria-pressed="' + (cur === STARRED) + '">★ Starred <small>' + starred.length + '</small></button>' : '') +
       show.map(function (x) { return '<button type="button" class="elb-chip" data-act="dept" data-name="' + esc(x.name) + '" aria-pressed="' + (x.name === cur) + '">' + esc(x.name) + ' <small>' + x.count + '</small></button>'; }).join('') +
       (depts.length > SHOWN ? '<button type="button" class="elb-more" data-act="more">' + (state.all ? 'Show fewer' : '+ ' + (depts.length - show.length) + ' more topic' + (depts.length - show.length === 1 ? '' : 's')) + '</button>' : '');
 
@@ -184,7 +200,9 @@
     if (q) return head + '<h1 class="elb-h1">Search</h1>' + searchBox() +
       '<p class="elb-none" role="status" style="margin-bottom:22px">' + (items.length ? items.length + ' result' + (items.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse by topic.') + '</p>' +
       (items.length ? '<div class="elb-cols"' + colStyle + '>' + cols + '</div>' : '');
-    return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : esc(cur)) + '</h1>' + searchBox() + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
+    if (cur === MINE) head = '<p class="elb-eye">Library · Yours</p>';
+    return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : cur === MINE ? 'Your courses' : esc(cur)) + '</h1>' +
+      (cur === MINE ? '<p class="elb-intro">Everything you’ve joined, in one place. To browse the rest of the Library, choose a topic below.</p>' : '') + searchBox() + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
       '<div class="elb-chips">' + chips + '</div><div class="elb-cols"' + colStyle + '>' + cols + '</div>';
   }
 

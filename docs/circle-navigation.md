@@ -13,6 +13,8 @@ From the design handoff of 17 Oct 2026 (Today · Calendar · Practice · Library
 
 **Meditation Pass hub (`/c/meditation-pass`):** built, see `docs/meditation-hub.md`. It also feeds the Meditation Mondays card on Today.
 
+**Your courses (in the Library, Dec 2026):** course spaces are kept out of Circle's sidebar, so a new course doesn't add a sidebar row for every buyer. A member finds what they bought in the Library: it opens on **Your courses** (the course spaces they have joined in Circle, read from Circle's own space list in their browser) whenever they have any, with the topics as chips beside it. `/c/library?dept=yours` opens it directly, for welcome emails and the Home banner. A member with no courses opens on the first topic. Test: `scripts/member-test/library-ui.mjs`. (Today's "Your courses" section was taken out on 15 Dec 2026.)
+
 ## Not built yet
 Programme pages (Sādhana School is one page per season, opened from `/school/sadhana-school`; Wisdom School is at `/school/wisdom-school`, Meditation Mondays at `/school/meditation-pass`; Sahṛdaya Upāya is `/c/mentorship`), Calendar, Practice, Library, and the shared plan call. Several of those pages already exist as pages drawn inside Circle spaces (`public/circle/*.js`).
 

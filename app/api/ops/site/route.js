@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { refreshSite } from '@/lib/ops/refresh';
 import { currentUser } from '@/lib/ops/auth';
-import { isStaff, canEditSite } from '@/lib/ops/nav';
+import { isStaff, canEditSite, canEditAds } from '@/lib/ops/nav';
+import { checkCampaign } from '@/lib/ops/ads';
 import { ensureColumns, createTab } from '@/lib/ops/store';
 import { readPlain, updatePlain, addPlain, ConflictError } from '@/lib/ops/store';
 import { tableOf, typeOf, checkCell, OLD_SITE_SHEET } from '@/lib/ops/sitetables';
@@ -10,8 +11,9 @@ import { copyTab } from '@/lib/google';
 export const dynamic = 'force-dynamic';
 
 // Website tabs: staff can look, the three editors can save. Settings tabs: directors only.
-const canSee = (t, u) => t.scope === 'admin' ? !!u?.director : isStaff(u);
-const canSave = (t, u) => t.scope === 'admin' ? !!u?.director : canEditSite(u);
+// Ads schedule: directors and the Ads role.
+const canSee = (t, u) => t.scope === 'ads' ? canEditAds(u) : t.scope === 'admin' ? !!u?.director : isStaff(u);
+const canSave = (t, u) => t.scope === 'ads' ? canEditAds(u) : t.scope === 'admin' ? !!u?.director : canEditSite(u);
 
 // GET ?tab=links → the tab's rows (columns the dashboard needs are listed even before the tab has them)
 export async function GET(req) {
@@ -38,7 +40,7 @@ export async function POST(req) {
   const { tab, row, changes = {}, before = {}, create, import: body_import } = await req.json().catch(() => ({}));
   const t = tableOf(tab);
   if (!t) return NextResponse.json({ error: 'Unknown tab' }, { status: 400 });
-  if (!canSave(t, user)) return NextResponse.json({ error: t.scope === 'admin' ? 'Only directors can change settings' : 'Only Jacob, Irene and Floss can edit the website' }, { status: 403 });
+  if (!canSave(t, user)) return NextResponse.json({ error: t.scope === 'ads' ? 'Only directors and the Ads role can change the ads schedule' : t.scope === 'admin' ? 'Only directors can change settings' : 'Only Jacob, Irene and Floss can edit the website' }, { status: 403 });
   if (body_import) {
     if (!t.importFrom) return NextResponse.json({ error: 'Nothing to bring over for this tab' }, { status: 400 });
     try {
@@ -66,6 +68,7 @@ export async function POST(req) {
     const r = checkCell(typeOf(t.key, col, ctx), raw);
     if (r.error) errors[col] = r.error; else clean[col] = r.value;
   }
+  if (t.key === 'ads' && !Object.keys(errors).length) Object.assign(errors, checkCampaign({ ...before, ...clean }) || {});
   if (Object.keys(errors).length) return NextResponse.json({ error: 'Some fields need fixing', errors }, { status: 400 });
   const who = user.name || user.email;
   try {

@@ -39,16 +39,17 @@ const SEASON_LP = {
 const seasonPage = s => s?.page_url || SEASON_LP[s?.key]?.page || null;
 const RETREAT_PAGE = '/lp/being-with-the-heart';
 
-// The faculty section. Bios and headshots come from the Teachers tab (matched by name); the short bios
-// below only show for anyone not yet on that tab, so adding a row there replaces them.
+// The faculty section: who teaches this year's sessions in Ops (the featured season's program, then the Sādhana School
+// events on the calendar), so adding or changing a teacher in Ops changes the page. GUESTS is only the backup for when
+// the calendar can't be read. Bios and headshots come from the Teachers tab (matched by name), then the season page's
+// own teacher list, then the short bios below.
 const LEAD = 'Jacob Kyle';
-const GUESTS = ['Nataraj Chaitanya', 'Tova Olsson', 'Bihani Sarkar', 'Tias Little', 'Mary Reilly Nichols'];
+const GUESTS = ['Tova Olsson', 'Nataraj Chaitanya', 'Bihani Sarkar', 'Mary Reilly Nichols'];
 const FACULTY_FALLBACK = {
   'Jacob Kyle': { role: 'Founding Director', bio: 'Doctoral candidate at the University of Oxford researching Utpaladeva and Abhinavagupta, and a scholar-practitioner in the lineage of Paul Muller-Ortega.' },
   'Nataraj Chaitanya': { role: 'Meditation teacher', bio: 'Has led retreats, kīrtans and teacher trainings for more than twenty years.' },
   'Tova Olsson': { role: 'Scholar-practitioner', bio: 'Scholar-practitioner of the Goddess traditions.' },
   'Bihani Sarkar': { role: 'Sanskritist', bio: 'Scholar of Sanskrit literature and Śākta religion, and author of Heroic Shāktism: The Cult of Durgā in Ancient Indian Kingship.' },
-  'Tias Little': { role: 'Yoga and meditation teacher', bio: 'Founder of Prajna Yoga in Santa Fe and author of Yoga of the Subtle Body, weaving āsana, meditation and the philosophy of the yoga and Buddhist traditions.' },
   'Mary Reilly Nichols': { role: 'Senior yoga and meditation teacher', bio: 'Yoga teacher and contemplative guide with decades of experience in the Bhagavad Gītā and meditation.' },
 };
 const initials = name => (([f, ...r]) => f[0] + (r.length ? r[r.length - 1][0] : ''))(String(name).split(' '));
@@ -58,6 +59,8 @@ const AKERA = [
   { src: 'https://akera.us/the-land/2026/02/the-dome-5.jpg', alt: 'The Mothership, Akera’s great geodesic dome, and its deck on a summer day in the Catskills' },
   { src: 'https://akera.us/__l5e/assets-v1/6a17678f-455d-412a-a811-4cad92174c64/the-land-hero-sunrise.jpg', alt: 'Sunrise over Akera’s meadow and the Catskill Mountains' },
 ];
+const splitNames = t => String(t || '').split(/\s*(?:,|&|\band\b)\s*/).map(n => n.trim()).filter(n => n && !/^\[/.test(n));
+const uniqueNames = list => { const seen = new Set(); return list.filter(n => { const k = photoKey(n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 const money = n => '$' + Number(n).toLocaleString('en-US');
 
 // A season's landing page content (Ops version over the page's own), or null
@@ -74,9 +77,6 @@ export default async function SadhanaSchool() {
   const events = (await getEvents()).filter(e => e.program === 'sadhana');
   const quotes = (await getTestimonials('sadhana')).slice(0, 3);
   const onTab = Object.fromEntries((await getTeachers().catch(() => [])).map(t => [photoKey(t.name), t]));
-  const person = name => ({ name, ...FACULTY_FALLBACK[name], ...onTab[photoKey(name)] });
-  const lead = person(LEAD);
-  const guests = GUESTS.map(person);
   const year = featured?.school_year || '';
   const theme = site.sadhanaTheme;
   const suOpen = Date.now() < SU_DEADLINE.getTime();
@@ -104,7 +104,14 @@ export default async function SadhanaSchool() {
   const yearName = restOfYear ? yearPlan.name : 'The full year';
   const yearPrice = restOfYear ? yearPlan.price : site.prices.sadhanaYear;
   const yearHref = restOfYear ? (yearPlan.cta_url || site.links.sadhanaYear) : site.links.sadhanaYear;
-  const seasonTeachers = lp?.c?.teachers?.list?.map(t => t.name) || [];
+  // The season's teachers, in session order, from Ops; the season page's own list if Ops can't be read
+  const fromOps = uniqueNames((lpSessions || []).flatMap(x => splitNames(x.teachers)));
+  const seasonTeachers = fromOps.length ? fromOps : (lp?.c?.teachers?.list?.map(t => t.name) || []);
+  const lpBios = Object.fromEntries((lp?.c?.teachers?.list || []).map(t => [photoKey(t.name), { role: t.role, bio: t.bio }]));
+  const person = name => ({ name, ...FACULTY_FALLBACK[name], ...lpBios[photoKey(name)], ...onTab[photoKey(name)] });
+  const lead = person(LEAD);
+  const yearTeachers = uniqueNames([...seasonTeachers, ...events.flatMap(e => splitNames(e.teachers))]).filter(n => photoKey(n) !== photoKey(LEAD));
+  const guests = (yearTeachers.length ? yearTeachers : GUESTS).map(person);
   const teacherLine = seasonTeachers.length ? withNames(seasonTeachers.join(',')) : featured?.teachers;
   const page = seasonPage(featured);
   const isSummer = /^summer/i.test(featured?.key || '');

@@ -128,7 +128,7 @@ export default async function Home({ searchParams }) {
             <li key={w.key}>
               <span className="k">{w.kind}</span>
               <span className="t">{w.title}{w.detail && <span> — {w.detail}</span>}</span>
-              {w.request ? <HoursDecide id={w.request.id} hours={w.request.hours} /> : <a className="chip primary" href={w.href}>{w.kind === 'Ad Agent' ? 'See it' : 'Review'}</a>}
+              {w.request ? <HoursDecide id={w.request.id} hours={w.request.hours} /> : <a className="chip primary" href={w.href}>{w.kind === 'Ad Agent' ? 'See it' : w.kind === 'Ads' ? 'Decide' : 'Review'}</a>}
             </li>))}</ul>)}
         </div>)}
         <h2 className={b.pastDue.length ? 'late' : ''}>Needs you <span>{needsYou.length}</span></h2>

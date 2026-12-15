@@ -14,11 +14,23 @@ const rows = [
   { department: 'Contemplative Practice', level: 'Deepening', title: 'Typo access', access: 'sadana' },
   { department: 'Śākta Tantra', title: 'Wisdom item', access: 'wisdom school', url: 'javascript:alert(1)' },
 ];
+// Every member sees every row (with a known access word); the ones their plan doesn't open come marked locked
 const titles = (tier, admin) => L.shapeLibrary(rows, tier, admin).items.map(i => i.title);
-assert.deepEqual(titles('none'), ['Non-Duality'], 'a free member sees open rows only');
-assert.deepEqual(titles('wisdom'), ['Non-Duality', 'Wisdom item']);
-assert.deepEqual(titles('ss_year'), ['Non-Duality', 'The Heart of Recognition', 'Wisdom item'], 'Sādhana School also sees Wisdom School rows');
-assert.deepEqual(titles('mentee'), ['Non-Duality', 'The Heart of Recognition', 'Mentees only thing', 'Wisdom item']);
+const open = (tier, admin) => L.shapeLibrary(rows, tier, admin).items.filter(i => !i.locked).map(i => i.title);
+assert.deepEqual(titles('none'), ['Non-Duality', 'The Heart of Recognition', 'Mentees only thing', 'Wisdom item'], 'a free member sees the whole shelf');
+assert.deepEqual(open('none'), ['Non-Duality'], '…with only the open rows unlocked');
+assert.deepEqual(open('wisdom'), ['Non-Duality', 'Wisdom item']);
+assert.deepEqual(open('ss_year'), ['Non-Duality', 'The Heart of Recognition', 'Wisdom item'], 'Sādhana School also opens Wisdom School rows');
+assert.deepEqual(open('mentee'), ['Non-Duality', 'The Heart of Recognition', 'Mentees only thing', 'Wisdom item']);
+assert.deepEqual(open('none', true), titles('none', true), 'admins see everything open');
+// kinds: Learning Pathways, Certificate Programs, and everything else a Course
+assert.equal(L.kindOf({ label: 'Learning pathway' }), 'pathway');
+assert.equal(L.kindOf({ group: 'Certificate Programs', label: 'Course' }), 'certificate');
+assert.equal(L.kindOf({ kind: 'Certificate' }), 'certificate');
+assert.equal(L.kindOf({ group: 'Learning Pathways' }), 'pathway');
+assert.equal(L.kindOf({ department: 'Kashmir Śaivism', label: 'Workshop' }), 'course');
+assert.equal(L.kindOf({ department: 'Pathways of the heart', id_department: 'Courses' }), 'course', 'the topic name never decides the kind once re-filed');
+assert.equal(L.shapeLibrary(rows, 'none', false).items[0].kind, 'pathway');
 assert.ok(!titles('mentee').includes('Typo access'), 'an access word we do not know opens nothing, even to a mentee');
 assert.ok(titles('none', true).includes('Typo access'), 'admins see it, so a typo can be found');
 assert.ok(!titles('mentee', true).includes('Hidden'), 'publish = FALSE hides a row from admins too');
@@ -40,7 +52,7 @@ console.log('library: ok');
 {
   const r = L.catalogRows([{ id: 'x1', programme: 'wisdom_school', depth: 'Deepen', label: 'Course', kind: 'Course', title: 'Tantra I', teachers: [{ name: 'A' }, { name: 'B' }], access: 'ws_plus' }, { id: 'x2', programme: 'meditation_mondays', depth: '', title: 'Sit', teachers: [], access: 'pwyc' }]);
   const m = L.shapeLibrary(r, 'wisdom', false);
-  if (m.items.length !== 1 || m.items[0].level !== 'Deepening' && false) throw new Error('catalog rows: wisdom sees only pwyc');
+  if (m.items.filter(i => !i.locked).length !== 1) throw new Error('catalog rows: wisdom opens only pwyc (the Plus course shows locked)');
   const w = L.shapeLibrary(r, 'wisdom_plus', false);
   if (w.items.length !== 2 || w.items.find(i => i.title === 'Tantra I').level !== 'Deepening' || w.items[0].teachers !== 'A, B') throw new Error('catalog rows mapping');
   console.log('library catalog rows: ok');

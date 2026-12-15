@@ -9,7 +9,7 @@ import './course-lp.css';
 const usd = n => `$${n}`;
 
 export default function FunnelLanding({ f, checkout, tiers }) {
-  const o = f.o, [community, suggested, supporter] = tiers;
+  const o = f.o, [community, suggested, supporter] = tiers, from = `$${f.min || 1}`;
   const enroll = label => <EmailFirstCheckout href={checkout} className="fn-btn fn-btn-p">{label}</EmailFirstCheckout>;
   return (
     <div className="fn">
@@ -19,7 +19,7 @@ export default function FunnelLanding({ f, checkout, tiers }) {
           <h1 className="fn-h1">{f.title}</h1>
           <p className="by">With {f.teacher}</p>
           <p className="lede">{f.lede}</p>
-          <div className="fn-btns"><a className="fn-btn fn-btn-p" href="#join">Enroll, from $1</a><a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
+          <div className="fn-btns"><a className="fn-btn fn-btn-p" href="#join">Enroll, from {from}</a><a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
         </div>
         <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>
       </section>
@@ -45,7 +45,7 @@ export default function FunnelLanding({ f, checkout, tiers }) {
           <div className="head">
             <span className="fn-eb">Pay what you can</span>
             <h2 className="fn-h2">Choose the offering that fits your life</h2>
-            <p>We offer this course by donation so anyone who wants to study it can. Offerings start from $1; everyone receives the same course.</p>
+            <p>We offer this course by donation so anyone who wants to study it can. Offerings start from {from}; everyone receives the same course.</p>
           </div>
           <div className="fn-tiers">
             <div className="fn-tier"><h3>Community</h3><div className="amt">{usd(community)}</div><p>A meaningful offering when money is tight.</p></div>
@@ -70,13 +70,13 @@ export default function FunnelLanding({ f, checkout, tiers }) {
 
       <section className="fn-faq">
         <h2 className="fn-h2" style={{ fontSize: 40 }}>Questions</h2>
-        <details open><summary>How does “pay what you can” work?</summary><p>Choose the amount that fits your situation at checkout, from $1. Everyone receives the same course.</p></details>
+        <details open><summary>How does “pay what you can” work?</summary><p>Choose the amount that fits your situation at checkout, from {from}. Everyone receives the same course.</p></details>
         <details><summary>How does the on-demand format work?</summary><p>The course lives in your Embodied Philosophy dashboard on Circle, and your invitation arrives by email right after purchase. Watch at your own pace; access does not expire.</p></details>
         <details><summary>What if it isn’t right for me?</summary><p>Refund requests made within 30 days of purchase are fully honored.</p></details>
       </section>
 
       <section className="fn-close">
-        <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll('Enroll, from $1')}</div>
+        <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(`Enroll, from ${from}`)}</div>
       </section>
     </div>
   );

@@ -1,0 +1,46 @@
+// Our own Stripe checkout for pay-what-you-can courses (lib/purchases/stripecourse.js): the switch, the amount rules, the session we
+// ask Stripe for, and reading a paid session back. Nothing real is contacted (no Stripe, Circle, Kit or database calls).
+// node --import ./scripts/ce-test/register.mjs scripts/lp-test/stripe-course.mjs
+process.env.REVALIDATE_SECRET ||= 'test-secret';
+const S = await import('../../lib/purchases/stripecourse.js'), F = await import('../../lib/learn/funnels.js');
+let bad = 0, good = 0;
+const ck = (n, c, extra = '') => { if (c) { good++; console.log('ok  ', n); } else { bad++; console.log('FAIL', n, extra); } };
+const f = F.funnel('embodied-anatomy');
+
+// The switch: only with a Stripe key AND the course named, and only for courses that know their Circle space and Kit name
+ck('off without the setting', !S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x' }));
+ck('off without a Stripe key', !S.usesStripeCheckout('embodied-anatomy', { STRIPE_COURSE_CHECKOUT: 'embodied-anatomy' }));
+ck('on when named', S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'dream-yoga, embodied-anatomy' }));
+ck('a course without its Circle space stays on Kit even if named', !S.usesStripeCheckout('dream-yoga', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'dream-yoga' }));
+
+// Amounts
+ck('$79 → 7900 cents', S.checkAmount(f, 79).cents === 7900);
+ck('"$27.50" → 2750', S.checkAmount(f, '$27.50').cents === 2750);
+ck('below the lowest is refused', !!S.checkAmount(f, 0.5).error && !!S.checkAmount(f, 0).error);
+ck('a $5-minimum course refuses $3', !!S.checkAmount({ ...f, min: 5 }, 3).error && S.checkAmount({ ...f, min: 5 }, 5).cents === 500);
+ck('nonsense is refused', !!S.checkAmount(f, 'abc').error && !!S.checkAmount(f, -4).error);
+ck('over $2000 is refused', !!S.checkAmount(f, 2500).error);
+
+// The session
+const b = S.sessionBody({ f, cents: 7900, bump: true, email: 'a@b.co', utm: { utm_campaign: 'EA-Ads', utm_source: 'facebook', utm_content: 'has spaces <x>' }, origin: 'https://www.embodiedphilosophy.com' });
+ck('two lines: the course at the chosen amount, the Toolkit at $147', b.line_items.length === 2 && b.line_items[0].price_data.unit_amount === 7900 && b.line_items[1].price_data.unit_amount === 14700);
+ck('one payment, the buyer’s email', b.mode === 'payment' && b.customer_email === 'a@b.co');
+ck('metadata says what was bought', b.metadata.kind === 'course' && b.metadata.course === 'embodied-anatomy' && b.metadata.amount === '79.00' && b.metadata.bump === '1' && b.metadata.bump_cents === '14700');
+ck('campaign tags kept only when tag-shaped (lower case)', b.metadata.utm_campaign === 'ea-ads' && b.metadata.utm_source === 'facebook' && !('utm_content' in b.metadata));
+ck('back to the thank-you page with the session id', b.success_url === 'https://www.embodiedphilosophy.com/welcome/embodied-anatomy?s={CHECKOUT_SESSION_ID}' && b.cancel_url.endsWith('/lp/embodied-anatomy#join'));
+const nb = S.sessionBody({ f, cents: 2700, bump: false, email: 'a@b.co' });
+ck('no tick: one line, bump 0', nb.line_items.length === 1 && nb.metadata.bump === '0' && nb.metadata.bump_cents === '0');
+
+// Reading a session back
+const sess = { id: 'cs_test_1', object: 'checkout.session', status: 'complete', payment_status: 'paid', amount_total: 22600, created: 1797400000, customer_details: { email: 'Buyer@Example.com', name: 'A B' }, metadata: b.metadata };
+const r = S.readSession(sess);
+ck('paid session read: course, email lower-cased, amounts, bump', r.f.slug === 'embodied-anatomy' && r.email === 'buyer@example.com' && r.cents === 7900 && r.bump && r.bumpCents === 14700 && r.total === 226);
+ck('isPaid', S.isPaid(sess) && !S.isPaid({ ...sess, payment_status: 'unpaid' }) && !S.isPaid({ ...sess, status: 'open' }));
+ck('a retreat session is not a course', S.readSession({ ...sess, metadata: { booking: 'B1' } }) === null);
+ck('fulfil skips what isn’t a paid course checkout, before touching anything', (await S.fulfil({ ...sess, metadata: { booking: 'B1' } })).skipped === 'not a course checkout' && (await S.fulfil({ ...sess, payment_status: 'unpaid' })).skipped === 'not paid');
+const k1 = S.numericKey('cs_test_1'), k2 = S.numericKey('cs_test_2');
+ck('purchase key: stable, distinct, a safe whole number above Kit’s ids', k1 === S.numericKey('cs_test_1') && k1 !== k2 && Number.isSafeInteger(k1) && k1 > 1e15);
+ck('the thank-you back-up ignores anything that isn’t a session id', (await S.sessionForThanks('embodied-anatomy', 'not-a-session')) === null);
+
+console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
+process.exit(bad ? 1 : 0);

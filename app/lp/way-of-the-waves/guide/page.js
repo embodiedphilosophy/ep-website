@@ -82,7 +82,7 @@ export default function Guide() {
 
           <div className="ww-gd-cta">
             <a className="ww-btn" href="/lp/way-of-the-waves#pricing">Choose your room</a>
-            <p>Questions? Write to Patricia at <a href="mailto:Patricia@lovesurfyoga.com">Patricia@lovesurfyoga.com</a>, or reply to any of our emails.</p>
+            <p><b>Rather talk it through?</b> Book a short discovery call with us: write to Patricia at <a href="mailto:Patricia@lovesurfyoga.com?subject=Way%20of%20the%20Waves%20discovery%20call">Patricia@lovesurfyoga.com</a> with a couple of times that suit you, and we’ll set it up.</p>
           </div>
         </div>
       </section>

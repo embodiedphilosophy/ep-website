@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { AD_KINDS, AD_GOALS, AD_STATUSES } from '@/lib/ops/ads';
-import { SITE_TABLES, SU_TABLES, RETREAT_TABLES, ADMIN_TABLES, ADS_SCHEDULE, ADS_SETTINGS, ADS_PROPOSALS, SCAFFOLDING, SCAFFOLDING_STATUSES, tableOf, typeOf, RULE_OPTIONS, TYPE_OPTIONS, NEWSLETTER_OPTIONS } from '@/lib/ops/sitetables';
+import { SITE_TABLES, SU_TABLES, RETREAT_TABLES, ADMIN_TABLES, SCAFFOLDING, SCAFFOLDING_STATUSES, tableOf, typeOf, RULE_OPTIONS, TYPE_OPTIONS, NEWSLETTER_OPTIONS } from '@/lib/ops/sitetables';
 
-const SELECTS = { bookkind: ['required', 'suggested'], rule: RULE_OPTIONS, teamtype: TYPE_OPTIONS, newsletter: NEWSLETTER_OPTIONS, scaffstatus: SCAFFOLDING_STATUSES, wsplan: ['ws', 'plus'], adkind: AD_KINDS.map(([v]) => v), adgoal: AD_GOALS, adstatus: AD_STATUSES, adswitch: ['yes', 'no'] };
+const SELECTS = { bookkind: ['required', 'suggested'], rule: RULE_OPTIONS, teamtype: TYPE_OPTIONS, newsletter: NEWSLETTER_OPTIONS, scaffstatus: SCAFFOLDING_STATUSES, wsplan: ['ws', 'plus'] };
 const RULE_LABEL = { '': 'Worked out from the wording', bio: 'Bio and headshot are in', title: 'Public title and summary are in', blurbs: 'Promo blurbs are in', readings: 'Readings shared up front', video_id: 'Replay link (or Vimeo ID) is in', manual: 'Only by hand' };
 
 // Plainer names for a few columns of the Today tabs (Settings → Today: teaching / sacred days)
@@ -19,7 +18,7 @@ const yes = v => String(v).toUpperCase() !== 'FALSE';
 // scope 'settings' (Settings): the operations tables (directors) and the website tables, in two groups.
 export default function SiteEditor({ initial = 'links', scope = 'site', base = '/ops/settings?', director = false }) {
   const GROUPS = scope === 'settings' ? [...(director ? [['Operations', ADMIN_TABLES]] : []), ['Website', SITE_TABLES], ['Sahṛdaya Upāya', SU_TABLES], ['Retreats', RETREAT_TABLES]] : null;
-  const TABLES = GROUPS ? GROUPS.flatMap(g => g[1]) : scope === 'admin' ? ADMIN_TABLES : scope === 'email' ? [SCAFFOLDING] : scope === 'ads' ? [ADS_SCHEDULE, ADS_SETTINGS, ADS_PROPOSALS] : SITE_TABLES;
+  const TABLES = GROUPS ? GROUPS.flatMap(g => g[1]) : scope === 'admin' ? ADMIN_TABLES : scope === 'email' ? [SCAFFOLDING] : SITE_TABLES;
   const [tab, setTab] = useState(initial);
   const [data, setData] = useState(null);     // { head, rows, locked, canEdit } | { error }
   const [sel, setSel] = useState(null);       // row number, 'new', or null
@@ -57,7 +56,6 @@ export default function SiteEditor({ initial = 'links', scope = 'site', base = '
       <p className="ops-empty">{t.help}</p>
       {!data ? <p className="ops-empty">Loading…</p> : data.error ? <p className="ops-empty">{data.error} {data.canCreate && <button className="chip" onClick={() => create()}>Create it</button>}
         {data.canImport && <button className="chip primary" onClick={() => create('import')}>Bring it over from the old EP Website sheet</button>}</p> : (<>
-        {data.canEdit && data.missingSeed > 0 && <p><button className="chip primary" onClick={() => create('topup')}>Add {data.missingSeed} new setting{data.missingSeed === 1 ? '' : 's'}</button></p>}
         {data.canEdit && t.add && sel !== 'new' && <p><button className="chip" onClick={() => setSel('new')}>Add a row</button></p>}
         {sel === 'new' && <RowForm t={t} head={data.head} locked={data.locked} row={null} values={{}} onDone={() => { setSel(null); load(); }} />}
         <ul className="ops-site-rows">
@@ -139,7 +137,7 @@ function RowForm({ t, head, locked = [], row, values, canEdit = true, onDone }) 
   };
   const input = h => {
     const v = vals[h] ?? '', type = typeOf(t.key, h, vals), id = `s-${h.replace(/\W+/g, '-')}`, set = x => setVals(s => ({ ...s, [h]: x }));
-    if (type === 'bool') return <select id={id} value={String(v).toUpperCase()} disabled={ro(h) || busy} onChange={e => set(e.target.value)}><option value="">{['website', 'teachers', 'proposed'].includes(h) ? 'No (blank)' : 'Yes (blank)'}</option><option value="TRUE">Yes</option><option value="FALSE">No</option></select>;
+    if (type === 'bool') return <select id={id} value={String(v).toUpperCase()} disabled={ro(h) || busy} onChange={e => set(e.target.value)}><option value="">{['website', 'teachers'].includes(h) ? 'No (blank)' : 'Yes (blank)'}</option><option value="TRUE">Yes</option><option value="FALSE">No</option></select>;
     if (SELECTS[type]) return <select id={id} value={v} disabled={ro(h) || busy} onChange={e => set(e.target.value)}>{[...new Set([...(type === 'rule' ? [] : ['']), ...SELECTS[type], v])].map(o => <option key={o} value={o}>{type === 'rule' ? RULE_LABEL[o] || o : o || '—'}</option>)}</select>;
     if (type === 'color') return <input id={id} value={v} disabled={ro(h) || busy} onChange={e => set(e.target.value)} placeholder="#1E4772" style={{ borderLeft: /^#[0-9a-f]{6}$/i.test(v) ? `14px solid ${v}` : undefined }} />;
     if (type === 'long') return <textarea id={id} rows={Math.min(8, Math.max(3, Math.ceil(String(v).length / 70)))} value={v} disabled={ro(h) || busy} onChange={e => set(e.target.value)} />;
@@ -153,7 +151,7 @@ function RowForm({ t, head, locked = [], row, values, canEdit = true, onDone }) 
           {g && <legend>{g}</legend>}
           {cols.map(h => (
             <div key={h} className={`row${errors[h] ? ' bad' : ''}${changed.includes(h) ? ' changed' : ''}`}>
-              <label htmlFor={`s-${h.replace(/\W+/g, '-')}`}>{h === 'proposed' ? 'Date still proposed' : h === 'publish' ? 'Show on the website' : h === 'done_when' ? 'Done when' : h === 'PS' ? 'P.S.' : label(h)}</label>
+              <label htmlFor={`s-${h.replace(/\W+/g, '-')}`}>{h === 'publish' ? 'Show on the website' : h === 'done_when' ? 'Done when' : h === 'PS' ? 'P.S.' : label(h)}</label>
               {input(h)}
               {errors[h] && <span className="hint">{errors[h]}</span>}
             </div>

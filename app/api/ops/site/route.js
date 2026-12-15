@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { refreshSite } from '@/lib/ops/refresh';
 import { currentUser } from '@/lib/ops/auth';
-import { isStaff, canEditSite, canEditAds } from '@/lib/ops/nav';
-import { checkCampaign } from '@/lib/ops/ads';
+import { isStaff, canEditSite } from '@/lib/ops/nav';
 import { ensureColumns, createTab } from '@/lib/ops/store';
 import { readPlain, updatePlain, addPlain, ConflictError } from '@/lib/ops/store';
 import { tableOf, typeOf, checkCell, OLD_SITE_SHEET } from '@/lib/ops/sitetables';
@@ -11,9 +10,8 @@ import { copyTab } from '@/lib/google';
 export const dynamic = 'force-dynamic';
 
 // Website tabs: staff can look, the three editors can save. Settings tabs: directors only.
-// Ads schedule: directors and the Ads role.
-const canSee = (t, u) => t.scope === 'ads' ? canEditAds(u) : t.scope === 'admin' ? !!u?.director : isStaff(u);
-const canSave = (t, u) => t.scope === 'ads' ? canEditAds(u) : t.scope === 'admin' ? !!u?.director : canEditSite(u);
+const canSee = (t, u) => t.scope === 'admin' ? !!u?.director : isStaff(u);
+const canSave = (t, u) => t.scope === 'admin' ? !!u?.director : canEditSite(u);
 
 // GET ?tab=links → the tab's rows (columns the dashboard needs are listed even before the tab has them)
 export async function GET(req) {
@@ -24,9 +22,7 @@ export async function GET(req) {
   try {
     const data = await readPlain(t.title, { light: true });
     const head = [...data.head, ...(t.columns || []).filter(c => !data.head.some(h => h.toLowerCase() === c.toLowerCase()))];
-    // A table with a starting set (seedKey) can gain settings added in later versions: say how many are missing
-    const missingSeed = t.seedKey ? (t.seed || []).filter(s => !data.rows.some(r => r.values[t.seedKey] === s[t.seedKey])).length : 0;
-    return NextResponse.json({ ...data, head, canEdit: canSave(t, user), missingSeed });
+    return NextResponse.json({ ...data, head, canEdit: canSave(t, user) });
   }
   catch (e) {
     const missing = /\(400\)|: 400/.test(e.message);
@@ -39,10 +35,10 @@ export async function GET(req) {
 //      { tab, import: true } copies a website tab over from the old EP Website sheet (once)
 export async function POST(req) {
   const user = await currentUser();
-  const { tab, row, changes = {}, before = {}, create, topup, import: body_import } = await req.json().catch(() => ({}));
+  const { tab, row, changes = {}, before = {}, create, import: body_import } = await req.json().catch(() => ({}));
   const t = tableOf(tab);
   if (!t) return NextResponse.json({ error: 'Unknown tab' }, { status: 400 });
-  if (!canSave(t, user)) return NextResponse.json({ error: t.scope === 'ads' ? 'Only directors and the Ads role can change the ads schedule' : t.scope === 'admin' ? 'Only directors can change settings' : 'Only Jacob, Irene and Floss can edit the website' }, { status: 403 });
+  if (!canSave(t, user)) return NextResponse.json({ error: t.scope === 'admin' ? 'Only directors can change settings' : 'Only Jacob, Irene and Floss can edit the website' }, { status: 403 });
   if (body_import) {
     if (!t.importFrom) return NextResponse.json({ error: 'Nothing to bring over for this tab' }, { status: 400 });
     try {
@@ -51,15 +47,6 @@ export async function POST(req) {
       refreshSite();
       return NextResponse.json({ ok: true });
     } catch (e) { return NextResponse.json({ error: /403/.test(e.message) ? 'The old EP Website sheet isn’t shared with the website.' : e.message }, { status: 502 }); }
-  }
-  if (topup) { // add the starting rows this table doesn't have yet (new settings from a later version); never touches existing rows
-    if (!t.seedKey) return NextResponse.json({ error: 'Nothing to add here' }, { status: 400 });
-    try {
-      const have = (await readPlain(t.title)).rows.map(r => r.values[t.seedKey]);
-      for (const s of (t.seed || []).filter(s => !have.includes(s[t.seedKey]))) await addPlain(t.title, s, { who: user.name || user.email });
-      refreshSite();
-      return NextResponse.json({ ok: true });
-    } catch (e) { return NextResponse.json({ error: e.message }, { status: 502 }); }
   }
   if (create) {
     if (!t.create) return NextResponse.json({ error: 'This tab can’t be created here' }, { status: 400 });
@@ -79,7 +66,6 @@ export async function POST(req) {
     const r = checkCell(typeOf(t.key, col, ctx), raw);
     if (r.error) errors[col] = r.error; else clean[col] = r.value;
   }
-  if (t.key === 'ads' && !Object.keys(errors).length) Object.assign(errors, checkCampaign({ ...before, ...clean }) || {});
   if (Object.keys(errors).length) return NextResponse.json({ error: 'Some fields need fixing', errors }, { status: 400 });
   const who = user.name || user.email;
   try {

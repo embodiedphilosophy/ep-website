@@ -1,8 +1,6 @@
 import { canEditAds } from '@/lib/ops/nav';
 import { readPlain } from '@/lib/ops/store';
-import { timeline, kindLabel, toCampaign } from '@/lib/ops/ads';
-import { dueToday } from '@/lib/ops/adstart';
-import StopButton from './StopButton';
+import { timeline, kindLabel } from '@/lib/ops/ads';
 import { todayET } from '@/lib/events';
 import Shell, { opsUser } from '../Shell';
 import SiteEditor from '../content/SiteEditor';
@@ -14,25 +12,12 @@ const RANGE = ['2026-12-01', '2027-06-05'];
 
 // Ads schedule: every paid campaign (start, end, kind, the program it feeds) on a timeline, and the table behind it.
 // Directors and the Ads role edit; every change is written to the Change Log tab.
-export default async function AdsPage({ searchParams }) {
-  const sp = await searchParams;
+export default async function AdsPage() {
   const user = await opsUser(canEditAds);
-  // A fresh read: Stop and the morning run change the sheet, and the 60-second copy each server keeps would show a stopped campaign as running
-  const data = await readPlain('Ads Schedule').catch(() => null);
-  const today = todayET();
-  const cs = data ? data.rows.map(r => toCampaign(r.values, r.row)) : [];
-  const since = new Date(Date.now() - 3 * 864e5).toISOString();
-  const started = cs.filter(c => c.status === 'running' && c.started && c.started >= since);
-  const askRow = Number(sp?.stop) || 0, askFor = cs.find(c => c.row === askRow && c.status === 'running');
-  const waiting = data ? dueToday(data.rows, today) : [];
+  const data = await readPlain('Ads Schedule', { light: true }).catch(() => null);
   const t = data ? timeline(data.rows, RANGE[0], RANGE[1], todayET()) : null;
   return (
     <Shell user={user} current="ads" eyebrow="Dec 2026 to May 2027" title="Ads">
-      {(started.length > 0 || askFor || waiting.length > 0) && <section className="ops-ads-now" id="started" aria-label="This morning">
-        {askFor && <p className="ops-stop-ask"><StopButton row={askFor.row} name={askFor.campaign} ask /></p>}
-        {started.length > 0 && <><h2 className="ops-sub">Started this morning</h2><ul>{started.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>Started {new Date(c.started).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</small></span><StopButton row={c.row} name={c.campaign} /></li>)}</ul></>}
-        {waiting.length > 0 && <><h2 className="ops-sub">Waiting for the morning check</h2><ul>{waiting.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>Due {c.starts}. Stays paused until the landing page, checkout, pixel and spending ceiling all check out. Reasons come in the 8:30 digest.</small></span></li>)}</ul></>}
-      </section>}
       {t && <section className="ops-ads-tl" aria-label="Campaign timeline">
         <div className="scroll"><div className="grid">
           <div className="months">{t.months.map(m => <span key={m.start} style={{ left: `${m.left}%` }}>{m.name}</span>)}</div>

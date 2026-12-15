@@ -1,4 +1,6 @@
-/* Embodied Philosophy · Library by topic for Circle (ss.embodiedphilosophy.com/c/library)
+/* Embodied Philosophy · My Course Library for Circle (ss.embodiedphilosophy.com/c/library): My Courses at the top (the course
+   spaces the member has joined; course spaces are kept out of Circle's sidebar), then Courses · Learning Pathways · Certificate
+   Programs, with a topic menu; what the member's plan doesn't open shows locked and links to where they can join.
    Loaded by public/circle/today.js (no extra Circle snippet needed). Draws the Library into the space, the same way as "This week"
    (no frame). Each member sees the rows their membership opens (the server decides), and can star items; stars are theirs alone.
    Removes itself when the member goes to another page. Data: /api/member/library (lib/library/load.js), /api/member/library/star.
@@ -8,18 +10,17 @@
 
   var API = 'https://www.embodiedphilosophy.com';
   var PAGE = /^\/c\/library(-[a-z0-9]{3,10})?\/?$/;
-  var SKEY = 'ep_library_session', DKEY = 'ep_library_dept';
+  var SKEY = 'ep_library_session';
   var HOST = '[data-testid="circle-ai-shell-workspace-body"]';
-  var LEVELS = ['Foundations', 'Deepening', 'Advanced'];
-  var SHOWN = 5; // topic chips before "+ N more topics"
-  // /c/library?dept=Yoga%20philosophy opens that topic (the Wisdom School hub links here); names match without regard to case
+  // /c/library?dept=Yoga%20philosophy opens with that topic chosen (the Wisdom School hub links here); ?kind=pathway opens a shelf
   function urlDept() { var m = /[?&]dept=([^&]+)/.exec(location.search); try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch (e) { return ''; } }
-  var state = { session: null, data: null, error: '', dept: urlDept() || store(DKEY) || '', all: false, msg: '', joined: null };
+  var state = { session: null, data: null, error: '', dept: urlDept(), kind: '', topic: '', msg: '', joined: null };
   // "Your courses": the course spaces this member has joined in Circle. Course spaces are kept out of the sidebar (every purchase
   // used to add a row), so this is where a member finds what they bought: the Library opens on it whenever they have any.
   // /c/library?dept=yours opens it too (welcome emails and the banner can link straight here).
-  var MINE = '*mine*';
-  if (/^(yours|mine|your courses)$/i.test(state.dept)) state.dept = MINE;
+  var KKEY = 'ep_library_kind';
+  state.kind = (/[?&]kind=([a-z]+)/.exec(location.search) || [])[1] || store(KKEY) || '';
+  state.topic = /^(yours|mine|your courses)$/i.test(state.dept) ? '' : state.dept;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
@@ -97,18 +98,19 @@
     s.textContent = [
       '.elb{font-family:Inter,system-ui,sans-serif;color:#1E1A14;max-width:1180px;margin:0 auto;padding:28px 28px 64px;line-height:1.5;font-size:15px}',
       '.elb *{box-sizing:border-box}.elb a{text-decoration:none;color:inherit}.elb :focus-visible{outline:2px solid #A5432A;outline-offset:2px}',
-      '.elb-eye{font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:#A5432A;margin:0 0 4px}',
       '.elb-h1{margin:0 0 20px;font:600 52px/1.05 "Cormorant Garamond",Georgia,serif;color:#1E1A14}',
-      '.elb-intro{margin:-6px 0 18px;font-size:15px;line-height:1.5;color:#5A5346;max-width:60ch}',
-      '.elb-chip.elb-mine{border-color:#20302A;font-weight:600}',
-      '.elb-chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:26px}',
-      '.elb-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #D8C9AE;background:#FBF8F1;color:#1E1A14;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}',
-      '.elb-chip small{font-size:13px;color:#5A5346;font-weight:500}.elb-chip:hover{border-color:#20302A}',
-      '.elb-chip[aria-pressed=true]{background:#20302A;border-color:#20302A;color:#fff}.elb-chip[aria-pressed=true] small{color:#D8C9AE}',
-      '.elb-more{background:none;border:0;min-height:44px;padding:0 6px;color:#5A5346;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}',
-      '.elb-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}',
-      '.elb-col h2{margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid #20302A;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase}',
-      '.elb-stack{display:grid;gap:14px}',
+      '.elb-sec{margin:0 0 44px}',
+      '.elb-h2{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;padding-bottom:8px;border-bottom:2px solid #20302A;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase}',
+      '.elb-h2 small{font-size:12px;letter-spacing:0;color:#5A5346}',
+      '.elb-h3{margin:22px 0 12px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5A5346}',
+      '.elb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;align-items:stretch}',
+      '.elb-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 20px}',
+      '.elb-seg{display:inline-flex;flex-wrap:wrap;border:1px solid #D8C9AE;border-radius:99px;background:#FBF8F1;padding:3px;gap:2px}',
+      '.elb-seg button{min-height:42px;padding:0 18px;border:0;border-radius:99px;background:none;color:#1E1A14;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}',
+      '.elb-seg button small{font-size:12px;color:#5A5346}.elb-seg button:hover{background:#F1E9DA}',
+      '.elb-seg button[aria-pressed=true]{background:#20302A;color:#fff}.elb-seg button[aria-pressed=true] small{color:#D8C9AE}',
+      '.elb-topic{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#5A5346}',
+      '.elb-topic select{min-height:44px;padding:0 12px;border:1px solid #D8C9AE;border-radius:10px;background:#FBF8F1;color:#1E1A14;font:500 14px Inter,system-ui,sans-serif;max-width:280px}',
       '.elb-card{position:relative;background:#FAF5EB;border:1px solid #E2D6BE;border-radius:12px;padding:18px 20px;min-height:128px;display:flex;flex-direction:column;gap:12px}',
       '.elb-card:hover{border-color:#A5432A}',
       '.elb-lab{padding-right:54px;min-height:24px}',
@@ -135,14 +137,12 @@
       '.elb-err{color:#9b2c16;font-size:14px;margin:0 0 12px}',
       '.elb-sk{height:128px;border-radius:12px;background:linear-gradient(90deg,#EADDC6 25%,#F3EADA 50%,#EADDC6 75%);background-size:200% 100%;animation:elbsh 1.4s ease-in-out infinite}',
       '@keyframes elbsh{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.elb-sk{animation:none}}',
-      '@media (max-width:900px){.elb-cols{grid-template-columns:minmax(0,1fr)!important}}',
-      '@media (max-width:600px){.elb{padding:20px 16px 48px}.elb-h1{font-size:40px}}'
+      '@media (max-width:600px){.elb{padding:20px 16px 48px}.elb-h1{font-size:40px}.elb-seg{border-radius:14px}}'
     ].join('\n');
     document.head.appendChild(s);
   }
 
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.7l6.1-.9z" stroke-linejoin="round"/></svg>';
-  var STARRED = '*starred*';
   var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
   var GLASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>';
@@ -157,53 +157,66 @@
       (state.q ? '<button type="button" class="elb-clear" data-act="clear">Clear</button>' : '') + '</label>';
   }
 
+  // ---- My Course Library: My Courses at the top, then the shelves (Courses · Learning Pathways · Certificate Programs) ----
+  var KINDS = [{ key: 'course', label: 'Courses' }, { key: 'pathway', label: 'Learning Pathways' }, { key: 'certificate', label: 'Certificate Programs' }];
+  function isLocked(i) { return !!i.locked || lockedItem(i); }
+  function card(i, stars, showTopics) {
+    var on = !!stars[i.id], locked = isLocked(i), href = locked ? (i.checkout || i.url) : i.url;
+    var sub = [showTopics ? (i.topics || [i.department]).join(' · ') : '', i.level].filter(Boolean).join(' · ');
+    return '<article class="elb-card' + (locked ? ' is-locked' : '') + '"><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
+      '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>' +
+      '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (sub ? '<div class="elb-tops">' + esc(sub) + '</div>' : '') + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') +
+      (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">See how to join</span>' : '') + '</article>';
+  }
+  function grid(list, stars, showTopics) { return '<div class="elb-grid">' + list.map(function (i) { return card(i, stars, showTopics); }).join('') + '</div>'; }
+
   function html() {
     function dbg(d) { return /epdebug=1/.test(location.search) ? '<p class="elb-none">Debug: ' + esc(JSON.stringify({ source: d.source, unavailable: d.unavailable })) + '</p>' : ''; }
-    var head = '<p class="elb-eye">Library · By topic</p>';
-    if (state.error && !state.data) return head + '<h1 class="elb-h1">Library</h1><p class="elb-none">' + esc(state.error) + '</p>';
+    var head = '<h1 class="elb-h1">My Course Library</h1>';
+    if (state.error && !state.data) return head + '<p class="elb-none">' + esc(state.error) + '</p>';
     var d = state.data;
-    if (!d) return head + '<h1 class="elb-h1">Library</h1><div class="elb-cols"><div class="elb-sk"></div><div class="elb-sk"></div><div class="elb-sk"></div></div>';
+    if (!d) return head + '<div class="elb-grid"><div class="elb-sk"></div><div class="elb-sk"></div><div class="elb-sk"></div></div>';
+    if (!d.items.length) return head + '<p class="elb-none">The library is being filled in. Check back soon.</p>' + dbg(d);
     var stars = {}; d.stars.forEach(function (id) { stars[id] = 1; });
-    var starred = d.items.filter(function (i) { return stars[i.id]; });
-    var seenMine = {}, mine = d.items.filter(function (i) { if (!joinedItem(i) || seenMine[i.url]) return false; seenMine[i.url] = 1; return true; });
-    if (!state.dept && mine.length) state.dept = MINE; // nothing chosen yet: open on the member's own courses
-    var depts = d.departments.slice();
-    if (!d.items.length) return head + '<h1 class="elb-h1">Library</h1><p class="elb-none">The library is being filled in. Check back soon.</p>' + dbg(d);
-    var want = String(state.dept).toLowerCase(), hit = depts.filter(function (x) { return x.name.toLowerCase() === want; })[0];
-    if (hit) state.dept = hit.name;
-    var cur = state.dept === STARRED && starred.length ? STARRED : state.dept === MINE && mine.length ? MINE : (depts.some(function (x) { return x.name === state.dept; }) ? state.dept : depts[0].name);
-    var items = cur === STARRED ? starred : cur === MINE ? mine : d.items.filter(function (i) { return (i.topics || [i.department]).indexOf(cur) >= 0; });
     var q = String(state.q || '').trim();
-    if (q) items = d.items.filter(function (i) { return matches(i, q); });
+    var msg = state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '';
 
-    // the selected department is always shown, even when it would fall under "+ N more"
-    var show = state.all ? depts : depts.slice(0, SHOWN);
-    if (!state.all && cur !== STARRED && cur !== MINE && !show.some(function (x) { return x.name === cur; })) show = show.slice(0, SHOWN - 1).concat(depts.filter(function (x) { return x.name === cur; }));
-    var chips = (mine.length ? '<button type="button" class="elb-chip elb-mine" data-act="dept" data-name="' + MINE + '" aria-pressed="' + (cur === MINE) + '">Your courses <small>' + mine.length + '</small></button>' : '') +
-      (starred.length ? '<button type="button" class="elb-chip" data-act="dept" data-name="' + STARRED + '" aria-pressed="' + (cur === STARRED) + '">★ Starred <small>' + starred.length + '</small></button>' : '') +
-      show.map(function (x) { return '<button type="button" class="elb-chip" data-act="dept" data-name="' + esc(x.name) + '" aria-pressed="' + (x.name === cur) + '">' + esc(x.name) + ' <small>' + x.count + '</small></button>'; }).join('') +
-      (depts.length > SHOWN ? '<button type="button" class="elb-more" data-act="more">' + (state.all ? 'Show fewer' : '+ ' + (depts.length - show.length) + ' more topic' + (depts.length - show.length === 1 ? '' : 's')) + '</button>' : '');
+    // Search: everything that matches, open ones first
+    if (q) {
+      var hits = d.items.filter(function (i) { return matches(i, q); }).sort(function (x, y) { return isLocked(x) - isLocked(y); });
+      return head + searchBox() + msg + '<p class="elb-none" role="status" style="margin-bottom:22px">' + (hits.length ? hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse below.') + '</p>' + (hits.length ? grid(hits, stars, true) : '');
+    }
 
-    // Only the levels this topic has (an empty "Deepening" or "Advanced" column read as "Nothing here yet")
-    var lvls = LEVELS.filter(function (lv) { return items.some(function (i) { return i.level === lv; }); });
-    if (!lvls.length) lvls = [LEVELS[0]];
-    var colStyle = ' style="grid-template-columns:repeat(' + lvls.length + ',minmax(0,1fr))"';
-    var cols = lvls.map(function (lv) {
-      var here = items.filter(function (i) { return i.level === lv; });
-      return '<div class="elb-col"><h2>' + lv + '</h2><div class="elb-stack">' + (here.length ? here.map(function (i) {
-        var on = !!stars[i.id], locked = lockedItem(i), href = locked ? (i.checkout || i.url) : i.url;
-        return '<article class="elb-card' + (locked ? ' is-locked' : '') + '"><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
-          '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>' +
-          '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (q ? '<div class="elb-tops">' + esc((i.topics || [i.department]).join(' · ')) + '</div>' : '') + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') + (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">Get access</span>' : '') + '</article>';
-      }).join('') : '<p class="elb-none">Nothing here yet.</p>') + '</div></div>';
-    }).join('');
-    if (q) return head + '<h1 class="elb-h1">Search</h1>' + searchBox() +
-      '<p class="elb-none" role="status" style="margin-bottom:22px">' + (items.length ? items.length + ' result' + (items.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse by topic.') + '</p>' +
-      (items.length ? '<div class="elb-cols"' + colStyle + '>' + cols + '</div>' : '');
-    if (cur === MINE) head = '<p class="elb-eye">Library · Yours</p>';
-    return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : cur === MINE ? 'Your courses' : esc(cur)) + '</h1>' +
-      (cur === MINE ? '<p class="elb-intro">Everything you’ve joined, in one place. To browse the rest of the Library, choose a topic below.</p>' : '') + searchBox() + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
-      '<div class="elb-chips">' + chips + '</div><div class="elb-cols"' + colStyle + '>' + cols + '</div>';
+    // My Courses: the course spaces this member has joined in Circle (course spaces stay out of Circle's sidebar)
+    var seen = {}, mine = d.items.filter(function (i) { if (!joinedItem(i) || seen[i.url]) return false; seen[i.url] = 1; return true; });
+    var starred = d.items.filter(function (i) { return stars[i.id]; });
+    var top = '<section class="elb-sec" id="elb-mine" aria-labelledby="elb-mine-h"><h2 class="elb-h2" id="elb-mine-h">My Courses' + (mine.length ? ' <small>' + mine.length + '</small>' : '') + '</h2>' +
+      (mine.length ? grid(mine, stars, false) : '<p class="elb-none">' + (d.admin ? 'Admins see every course open below.' : 'When you join a course, it appears here. Browse the library below to find one.') + '</p>') +
+      (starred.length ? '<h3 class="elb-h3">Starred</h3>' + grid(starred, stars, false) : '') + '</section>';
+
+    // The shelves, toggled like the website's course library; a member's plan decides what is open, the rest shows locked
+    var counts = {}; KINDS.forEach(function (k) { counts[k.key] = d.items.filter(function (i) { return (i.kind || 'course') === k.key; }).length; });
+    var kinds = KINDS.filter(function (k) { return counts[k.key]; });
+    var kind = kinds.some(function (k) { return k.key === state.kind; }) ? state.kind : (kinds[0] || KINDS[0]).key;
+    var shelf = d.items.filter(function (i) { return (i.kind || 'course') === kind; });
+    var topics = []; shelf.forEach(function (i) { (i.topics || [i.department]).forEach(function (t) { if (t && topics.indexOf(t) < 0) topics.push(t); }); });
+    var order = (d.departments || []).map(function (x) { return x.name; });
+    topics.sort(function (x, y) { return (order.indexOf(x) + 1 || 999) - (order.indexOf(y) + 1 || 999); });
+    var topic = topics.filter(function (t) { return t.toLowerCase() === String(state.topic || '').toLowerCase(); })[0] || '';
+    if (!topic && state.topic && !state.kindSet) { // a ?dept= topic: open the shelf that has it
+      var k2 = KINDS.filter(function (k) { return d.items.some(function (i) { return (i.kind || 'course') === k.key && (i.topics || [i.department]).some(function (t) { return t.toLowerCase() === state.topic.toLowerCase(); }); }); })[0];
+      if (k2 && k2.key !== kind) { state.kind = k2.key; state.kindSet = true; return html(); }
+    }
+    if (topic) shelf = shelf.filter(function (i) { return (i.topics || [i.department]).indexOf(topic) >= 0; });
+    var LV = { Foundations: 0, Deepening: 1, Advanced: 2 };
+    shelf.sort(function (x, y) { return (isLocked(x) - isLocked(y)) || ((LV[x.level] || 0) - (LV[y.level] || 0)); });
+    var seg = '<div class="elb-seg" role="group" aria-label="Show">' + kinds.map(function (k) {
+      return '<button type="button" data-act="kind" data-kind="' + k.key + '" aria-pressed="' + (k.key === kind) + '">' + k.label + ' <small>' + counts[k.key] + '</small></button>'; }).join('') + '</div>';
+    var pick = topics.length > 1 ? '<label class="elb-topic"><span>Topic</span><select data-act="topic"><option value="">All topics</option>' + topics.map(function (t) {
+      return '<option value="' + esc(t) + '"' + (t === topic ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' : '';
+    var browse = '<section class="elb-sec" aria-labelledby="elb-all-h"><h2 class="elb-h2" id="elb-all-h">Browse the library</h2><div class="elb-bar">' + seg + pick + '</div>' +
+      (shelf.length ? grid(shelf, stars, !topic) : '<p class="elb-none">Nothing here yet.</p>') + '</section>';
+    return head + searchBox() + msg + top + browse + dbg(d);
   }
 
   var root = null;
@@ -212,9 +225,8 @@
     var t = e.target.closest('[data-act]');
     if (!t || !root.contains(t)) return;
     var a = t.dataset.act;
-    if (a === 'dept') { state.dept = t.dataset.name; state.q = ''; store(DKEY, state.dept); render(); }
+    if (a === 'kind') { state.kind = t.dataset.kind; state.kindSet = true; state.topic = ''; store(KKEY, state.kind); render(); }
     else if (a === 'clear') { state.q = ''; render(); focusSearch(); }
-    else if (a === 'more') { state.all = !state.all; render(); }
     else if (a === 'star') {
       var id = t.dataset.id, d = state.data, was = d.stars.indexOf(id) >= 0;
       // the star changes at once; if saving fails it goes back and says so
@@ -231,7 +243,7 @@
     inp.focus(); var n = pos == null ? inp.value.length : pos; try { inp.setSelectionRange(n, n); } catch (e) {}
   }
   function onInput(e) {
-    var t = e.target; if (!t || t.dataset.act !== 'q') return;
+    var t = e.target; if (!t || t.dataset.act !== 'q') return; // the topic menu is handled on change
     var pos = t.selectionStart; state.q = t.value; render(); focusSearch(pos);
   }
 
@@ -245,6 +257,7 @@
     root.className = 'elb'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', 'Library');
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
+    root.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.act === 'topic') { state.topic = e.target.value; render(); } });
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && e.target.dataset && e.target.dataset.act === 'q' && state.q) { state.q = ''; render(); focusSearch(); } });
     box.insertBefore(root, box.firstChild);
     render();

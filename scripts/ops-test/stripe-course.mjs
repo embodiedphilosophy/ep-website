@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 const log = [];
+const stripeSessions = {};
 const server = http.createServer(async (req, res) => {
   let body = ''; for await (const c of req) body += c;
   const u = new URL(req.url, 'http://x');
@@ -19,11 +20,13 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/circle/community_members/search') return json({}, 404);
   if (u.pathname.startsWith('/circle/')) return json({ ok: true });
   if (u.pathname.startsWith('/meta/')) return json({ events_received: 1 });
+  // Stripe: the paid MedRes session read back with its line items (what was added on Stripe's page)
+  if (u.pathname === '/stripe/v1/checkout/sessions/cs_test_mr') return json({ ...stripeSessions.cs_test_mr, line_items: { data: [{ price: { lookup_key: null } }, { price: { lookup_key: 'ep_meditation_resolution_hamsa_4700' } }, { price: { lookup_key: 'ep_meditation_resolution_chakra_4700' } }] } });
   json({ error: 'unexpected' }, 500);
 });
 await new Promise(r => server.listen(4567, r));
 const WH = 'whsec_test';
-Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy,meditation-resolution' });
+Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_API_BASE: 'http://localhost:4567/stripe', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy,meditation-resolution' });
 delete process.env.DATABASE_URL; delete process.env.PURCHASE_PIPELINE;
 
 const db = new PGlite();
@@ -84,9 +87,11 @@ assert.equal(r.json.skipped, 'not paid');
 // chakra sādhanā in Circle (+ the Haṃsa tag), no course follow-up emails
 log.length = 0;
 const mr = S.itemFor('meditation-resolution');
-const s3 = { ...session, id: 'cs_test_mr', amount_total: 2700 + 4700 + 4700, metadata: S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa', 'chakra'], email: 'm@example.com' }).metadata, customer_details: { email: 'm@example.com' } };
+const s3 = { ...session, id: 'cs_test_mr', amount_total: 2700 + 4700 + 4700, metadata: S.sessionBody({ item: mr, cents: 2700, email: 'm@example.com' }).metadata, customer_details: { email: 'm@example.com' } };
+stripeSessions.cs_test_mr = s3;   // the webhook's copy has no line items: fulfil reads them from Stripe
 r = await send({ type: 'checkout.session.completed', data: { object: s3 } });
 assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+assert.ok(log.some(l => l.startsWith('GET /stripe/v1/checkout/sessions/cs_test_mr')), 'read the line items from Stripe');
 const w3 = log.filter(l => /^(POST|PUT)/.test(l));
 assert.ok(w3.some(l => l.startsWith('POST /kit/tags/26240079/subscribers') && l.includes('m@example.com')), 'MedRes registered tag');
 assert.ok(w3.some(l => /\/kit\/(subscribers|custom_fields)/.test(l) && l.includes('medres_credit') && l.includes('27')), 'medres_credit = 27');

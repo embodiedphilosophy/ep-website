@@ -512,3 +512,11 @@
 .ops-shell .ops-ads-list li { min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--hair); display: grid; gap: 2px; font-size: 13.5px }
 .ops-shell .ops-ads-list span, .ops-shell .ops-ads-list small { color: var(--soft) }
 @media (max-width: 700px) { .ops-shell .ops-ads-tl .scroll { display: none } .ops-shell .ops-ads-list { display: block } }
+
+/* Ads: this morning */
+.ops-shell .ops-ads-now { margin: 0 0 24px }
+.ops-shell .ops-ads-now ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair) }
+.ops-shell .ops-ads-now li { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 14px }
+.ops-shell .ops-ads-now li small { display: block; color: var(--soft); font-size: 12.5px }
+.ops-shell .ops-stop { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.ops-shell .ops-stop-ask { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-panel); background: var(--tag) }

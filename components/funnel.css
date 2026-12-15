@@ -80,3 +80,21 @@
   .fn-offer-sec{padding-left:20px;padding-right:20px}
   .fn-offer-body,.fn-ended{padding:28px 20px}
 }
+/* Our own checkout (components/StripePay.js) */
+.fn-pay{width:100%;max-width:880px;display:flex;flex-direction:column;gap:18px;text-align:left}
+.fn button.fn-tier{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fn-pick.on{border:2px solid #A5432A;box-shadow:0 0 0 3px rgba(165,67,42,.12)}
+.fn-other{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.fn-other-pick{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.fn-other-box{display:inline-flex;align-items:center;gap:6px;background:#FAF5EB;border:1px solid #D8C9AE;padding:8px 12px;border-radius:4px}
+.fn-other-box input{width:96px;border:0;background:transparent;font:inherit;font-size:18px;outline:none}
+.fn-bump{display:flex;gap:14px;align-items:flex-start;background:#FAF5EB;border:2px dashed #B98A3E;padding:18px 20px;border-radius:4px;cursor:pointer}
+.fn-bump.on{border-style:solid;border-color:#A5432A;background:#FFF9EF}
+.fn-bump input{width:22px;height:22px;margin-top:2px;accent-color:#A5432A;flex:none}
+.fn-bump-text{display:flex;flex-direction:column;gap:6px}.fn-bump-text b{font-size:17px}.fn-bump-text s{color:#8A8070;margin-left:6px}.fn-bump-text>span:not(.fn-bump-head){color:#5A5346;font-size:15px}
+.fn-email{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.fn-email input{font:inherit;font-weight:400;font-size:17px;padding:12px 14px;border:1px solid #D8C9AE;border-radius:4px;background:#fff}
+.fn-email small{font-weight:400;color:#5A5346;font-size:13px}
+.fn-err{margin:0;color:#A5432A;font-weight:600}
+.fn-paybtn{align-self:flex-start;font-size:17px;padding:16px 30px}.fn-paybtn[disabled]{opacity:.7;cursor:wait}
+@media (max-width:860px){.fn-paybtn{align-self:stretch}}

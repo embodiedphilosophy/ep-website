@@ -1,4 +1,5 @@
 import EmailFirstCheckout from './EmailFirstCheckout';
+import StripePay from './StripePay';
 import './funnel.css';
 import './course-lp.css';
 
@@ -8,9 +9,10 @@ import './course-lp.css';
 // Jake's Claude Design canvas.
 const usd = n => `$${n}`;
 
-export default function FunnelLanding({ f, checkout, tiers }) {
+// stripe: sold through our own Stripe checkout (lib/purchases/stripecourse.js): the amount and the offer are chosen right here.
+export default function FunnelLanding({ f, checkout, tiers, stripe = false }) {
   const o = f.o, [community, suggested, supporter] = tiers, from = `$${f.min || 1}`;
-  const enroll = label => <EmailFirstCheckout href={checkout} className="fn-btn fn-btn-p">{label}</EmailFirstCheckout>;
+  const enroll = label => stripe ? <a className="fn-btn fn-btn-p" href="#join">{label}</a> : <EmailFirstCheckout href={checkout} className="fn-btn fn-btn-p">{label}</EmailFirstCheckout>;
   return (
     <div className="fn">
       <section className="fn-wrap fn-hero">
@@ -47,13 +49,15 @@ export default function FunnelLanding({ f, checkout, tiers }) {
             <h2 className="fn-h2">Choose the offering that fits your life</h2>
             <p>We offer this course by donation so anyone who wants to study it can. Offerings start from {from}; everyone receives the same course.</p>
           </div>
+          {stripe ? <StripePay f={f} tiers={tiers} /> : <>
           <div className="fn-tiers">
-            <div className="fn-tier"><h3>Community</h3><div className="amt">{usd(community)}</div><p>A meaningful offering when money is tight.</p></div>
-            <div className="fn-tier on"><span className="tag">Suggested</span><h3>Your place</h3><div className="amt">{usd(suggested)}</div><p>What the course costs us to offer.</p></div>
-            <div className="fn-tier"><h3>Supporter</h3><div className="amt">{usd(supporter)}</div><p>Covers your place and helps fund a scholarship.</p></div>
-          </div>
-          {enroll('Enroll, choose your amount')}
-          <p className="fn-small">You’ll enter your amount at checkout. Refund requests within 30 days are fully honored.</p>
+              <div className="fn-tier"><h3>Community</h3><div className="amt">{usd(community)}</div><p>A meaningful offering when money is tight.</p></div>
+              <div className="fn-tier on"><span className="tag">Suggested</span><h3>Your place</h3><div className="amt">{usd(suggested)}</div><p>What the course costs us to offer.</p></div>
+              <div className="fn-tier"><h3>Supporter</h3><div className="amt">{usd(supporter)}</div><p>Covers your place and helps fund a scholarship.</p></div>
+            </div>
+            {enroll('Enroll, choose your amount')}
+            <p className="fn-small">You’ll enter your amount at checkout. Refund requests within 30 days are fully honored.</p>
+          </>}
         </div>
       </section>
 
@@ -62,7 +66,7 @@ export default function FunnelLanding({ f, checkout, tiers }) {
           <div>
             <span className="fn-eb">After you enroll</span>
             <span className="t">A new-student price on {o.shortCap}</span>
-            <span className="s">{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}. For 72 hours after you enroll, {o.price} instead of {o.usual}.{o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : ''}</span>
+            <span className="s">{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}. {stripe ? `Add it as you enroll, or within 72 hours after: ${o.price} instead of ${o.usual}.` : `For 72 hours after you enroll, ${o.price} instead of ${o.usual}.`}{o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : ''}</span>
           </div>
           <a className="fn-btn" href="#join">Enroll first</a>
         </div>

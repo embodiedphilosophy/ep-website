@@ -26,7 +26,20 @@ export default function Guide() {
         <div className="ww-wrap ww-gd-body">
           <p className="ww-eyebrow">Way of the Waves · March 27 – April 2, 2027</p>
           <h1>The retreat <em>guide</em></h1>
-          <p className="ww-lede">Six nights at Encanta La Vida, a beachfront jungle lodge at Cabo Matapalo on Costa Rica’s Osa Peninsula, with Patricia Pinto (Love Surf Yoga) and Jacob Kyle (Embodied Philosophy). Here is everything you need to decide, and to plan.</p>
+          <p className="ww-lede">Six nights at Encanta La Vida, a beachfront jungle lodge at Cabo Matapalo on Costa Rica’s Osa Peninsula, with Patricia Pinto (Love Surf Yoga) and Jacob Kyle (Embodied Philosophy). Here is a little about where we’re going, and everything you need to plan.</p>
+
+          <h2>Why Costa Rica</h2>
+          <p>Costa Rica is a small country, about the size of West Virginia, that holds around five percent of all the plant and animal species on Earth. Roughly a quarter of its land is protected as national parks, reserves and wildlife refuges, and almost all of its electricity comes from water, wind and the heat of its volcanoes.</p>
+          <p>It is also a country that chose a different path. In 1948, after a short civil war, Costa Rica abolished its army and put the money into schools, health care and, later, its forests. You hear the spirit of that everywhere in two words, <em>pura vida</em>, “pure life”: a greeting, a thank-you and a whole outlook on how to live, said a dozen times a day.</p>
+          <p>For a week given to practice, it is hard to think of a better setting: a culture that values ease and kindness, and a landscape that keeps reminding you how much life there is.</p>
+
+          <h2>The Osa Peninsula</h2>
+          <figure className="ww-gd-photo">
+            <img src="/lp/way-of-the-waves/encanta-shala.jpg" alt="The open-air shala at Encanta La Vida, with the jungle and Pan Dulce Bay beyond" />
+          </figure>
+          <p>The Osa, in Costa Rica’s far south-west, is wild even by Costa Rican standards. It covers a tiny fraction of the planet’s land yet holds an estimated 2.5 percent of its biodiversity, and National Geographic has called it the most biologically intense place on Earth. About a third of the peninsula is Corcovado National Park, the largest park in the country and one of the largest stretches of lowland rainforest left on the Pacific side of Central America.</p>
+          <p>That richness comes right up to the lodge. Expect howler and spider monkeys in the trees around the shala, sloths, toucans, flocks of scarlet macaws, and the electric-blue flash of morpho butterflies on the path to the beach. Cabo Matapalo sits at the very tip of the peninsula, where the rainforest meets the Pacific on one side and the calm waters of the Golfo Dulce on the other.</p>
+          <p>There is no town to speak of, no traffic and very little light at night. Days follow the sun and the tide: you wake to the howlers, practise as the light comes up over the bay, and fall asleep to the sound of the forest.</p>
 
           <h2>Getting there</h2>
           <ol className="ww-gd-steps">

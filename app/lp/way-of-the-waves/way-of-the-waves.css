@@ -72,3 +72,4 @@
 .ww-rts .ww-gd-note{background:var(--sand-2);padding:12px 14px;border-radius:6px;font-size:.95rem}
 .ww-rts .ww-gd-cta{margin-top:48px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .ww-rts .ww-gd-cta a:not(.ww-btn){color:var(--sea)}
+.ww-rts .ww-gd-photo{margin:16px 0 6px}.ww-rts .ww-gd-photo img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}

@@ -17,7 +17,38 @@ const DAY = [
   ['12:30', 'Lunch', ''],
   ['16:00', 'Afternoon practice', 'Movement, breathwork, meditation and contemplative teachings'],
 ];
-const PACK = ['Swimwear, and a rash guard if you plan to surf', 'Reef-safe sunscreen and insect repellent', 'Casual quick-dry clothes and a light layer for evenings', 'A headlamp or flashlight: the lodge is off the grid and dark by six', 'Sandals you can walk on trails in', 'A journal', 'Yoga mats and props are at the shala, so leave yours at home'];
+const PACK = ['Swimwear, and a rash guard if you plan to surf', 'Reef-safe sunscreen and insect repellent', 'Casual quick-dry clothes and a light layer for evenings', 'A headlamp or flashlight: the lodge is off the grid and dark by six', 'Sandals you can walk on trails in', 'A journal, and a book from the reading list', 'Yoga mats and props are at the shala, so leave yours at home'];
+
+// A reading list for before (or during) the retreat. Real books only; if one is swapped, keep the line short and true.
+const READING = [
+  ['Stillness and attention', [
+    ['The Art of Stillness', 'Pico Iyer', 'A short case for going nowhere, from a man who has spent his life travelling.'],
+    ['The Miracle of Mindfulness', 'Thich Nhat Hanh', 'A small classic on bringing meditation into walking, eating and washing the dishes.'],
+    ['A Field Guide to Getting Lost', 'Rebecca Solnit', 'Essays on wandering, uncertainty and the pleasure of not knowing where you are.'],
+    ['Be Here Now', 'Ram Dass', 'The 1971 book that brought a generation of Western seekers to yoga and meditation.'],
+  ]],
+  ['Travel as pilgrimage', [
+    ['The Narrow Road to the Deep North', 'Matsuo Bashō', 'A 17th-century poet’s walking journey through northern Japan, told in prose and haiku.'],
+    ['The Snow Leopard', 'Peter Matthiessen', 'A trek through the Himalaya that turns into a Zen pilgrimage and a meditation on grief.'],
+    ['The Old Ways', 'Robert Macfarlane', 'Walking ancient paths, and what they do to the mind of the walker.'],
+    ['The Art of Travel', 'Alain de Botton', 'Why we go away, and why what we find there so often surprises us.'],
+  ]],
+  ['The sea and the surf', [
+    ['Barbarian Days', 'William Finnegan', 'The Pulitzer Prize–winning memoir of a lifetime spent chasing waves.'],
+    ['Saltwater Buddha', 'Jaimal Yogis', 'A young runaway’s search for good surf and a quiet mind, from Hawaii to a Zen monastery.'],
+    ['Blue Mind', 'Wallace J. Nichols', 'What science says about why being near water makes us calmer and more open.'],
+    ['The Sea Around Us', 'Rachel Carson', 'The ocean’s life and history, written with a naturalist’s wonder.'],
+  ]],
+  ['Wonder and the living world', [
+    ['Braiding Sweetgrass', 'Robin Wall Kimmerer', 'A botanist and member of the Potawatomi Nation on gratitude, reciprocity and the land.'],
+    ['Pilgrim at Tinker Creek', 'Annie Dillard', 'A year of paying fierce attention to one small valley, and finding the whole world in it.'],
+    ['Devotions', 'Mary Oliver', 'Poems of birds, ponds and morning light: the ideal book for a hammock.'],
+  ]],
+  ['For Jacob’s sessions', [
+    ['The Triadic Heart of Śiva', 'Paul Muller-Ortega', 'A study of Abhinavagupta’s Kashmir Śaivism by the teacher in whose lineage Jacob trained.'],
+    ['The Heart of Recognition', 'Kṣemarāja', 'Jacob’s edition of the Pratyabhijñāhṛdayam, a short classic of the philosophy of recognition.'],
+  ]],
+];
 
 export default function Guide() {
   return (
@@ -63,6 +94,15 @@ export default function Guide() {
             <li>Pay the <b>balance</b> in full or in up to three monthly payments, all finished by <b>February 15, 2027</b>.</li>
             <li>Not included: international flights, surf lessons and board rental, excursions, spa treatments, drinks from the bar and gratuities. We strongly recommend travel insurance.</li>
           </ul>
+
+          <h2>A reading list</h2>
+          <p>Some books for the weeks before you leave, or for the hammock once you’re there. Nothing here is required reading: just good company, from books about stillness, travel and the sea to poems for the hammock.</p>
+          {READING.map(([group, books]) => (
+            <div key={group} className="ww-gd-books">
+              <h3>{group}</h3>
+              <ul>{books.map(([t, a, d]) => <li key={t}><b><em>{t}</em></b>, {a}. <span>{d}</span></li>)}</ul>
+            </div>
+          ))}
 
           <h2>What to pack</h2>
           <ul className="ww-gd-list">{PACK.map(p => <li key={p}>{p}</li>)}</ul>

@@ -72,3 +72,4 @@
 .ww-rts .ww-gd-note{background:var(--sand-2);padding:12px 14px;border-radius:6px;font-size:.95rem}
 .ww-rts .ww-gd-cta{margin-top:48px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .ww-rts .ww-gd-cta a:not(.ww-btn){color:var(--sea)}
+.ww-rts .ww-gd-books{margin-top:18px}.ww-rts .ww-gd-books h3{font-size:1.3rem;color:var(--sea)}.ww-rts .ww-gd-books ul{list-style:none;padding:0;margin:8px 0 0}.ww-rts .ww-gd-books li{padding:9px 0;border-top:1px solid var(--line);max-width:68ch}.ww-rts .ww-gd-books li span{color:var(--ink-soft)}

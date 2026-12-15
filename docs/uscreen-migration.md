@@ -25,3 +25,12 @@ they pay Circle. Billing has to be moved on purpose, one person at a time, witho
   comparison of the Uscreen customers export with Circle access groups.
 - The Uscreen export has no payment processor column. Cards may be movable Stripe to Stripe by Uscreen support;
   PayPal agreements cannot be moved, those members re-subscribe.
+
+## Decisions made (Dec 2026)
+- A Wisdom School 6 Months paywall is to be created in Circle (Circle admin only; its API cannot create paywalls).
+- Premium and Apps (54 people) get their own paywall at their old price; Plus Annual already has a Circle paywall.
+- Basic and Yoga Pass members move to Meditation Pass. All Yoga Pass content moves into the Meditation Pass access
+  group (162606): add the yoga spaces to that group in Circle. `TAG.yoga` has no Circle group in
+  `lib/membership.js` today, so yoga access is not tag-driven; check this before the move.
+- Open: whether billing can be switched without members acting. See docs/uscreen-migration-emails.md (A or B).
+  Drafts are not sent. Reading the plans: docs/handoff/uscreen-plans-extension.md.

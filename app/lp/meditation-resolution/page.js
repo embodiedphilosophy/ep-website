@@ -28,6 +28,6 @@ export default async function MeditationResolution() {
   const c = { ...c0, days: { ...(c0.days || {}), list: withSessions(c0.days?.list, rows) } };
   const checkout = (c.checkout?.key && site.links[c.checkout.key]) || c.checkout?.url || site.links[lp.checkoutKey] || lp.checkout;
   // Our own Stripe checkout when STRIPE_COURSE_CHECKOUT names this page (lib/purchases/stripecourse.js); else the Kit checkout as before
-  const pay = usesStripeCheckout(SLUG) ? { slug: SLUG, addons: itemFor(SLUG).bumps.map(b => `the ${b.name}`) } : null;
+  const pay = usesStripeCheckout(SLUG) ? { slug: SLUG, addons: itemFor(SLUG).bumps.map(({ key, name, cents, usual, text }) => ({ key, name, cents, usual, text })) } : null;
   return <SymposiumPage c={c} site={site} checkout={checkout} pay={pay} />;
 }

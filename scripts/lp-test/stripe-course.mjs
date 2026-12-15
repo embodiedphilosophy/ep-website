@@ -48,13 +48,15 @@ ck('MedRes: on only when named (no Circle space needed)', S.usesStripeCheckout('
 ck('MedRes: $0 is a free place; 50¢ is refused; $27 is fine', S.checkAmount(mr, 0).cents === 0 && !!S.checkAmount(mr, 0.5).error && S.checkAmount(mr, 27).cents === 2700);
 ck('a course still refuses $0', !!S.checkAmount(f, 0).error);
 const prices = { hamsa: 'price_h', chakra: 'price_c', yp: 'price_y' };
-const mb = S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com', prices });
-ck('MedRes: one line (the place); the three add-ons are Stripe’s own optional items, whatever the page sent', mb.line_items.length === 1 && mb.line_items[0].price_data.unit_amount === 2700 && mb.optional_items.map(o => o.price).join() === 'price_h,price_c,price_y' && mb.metadata.bumps === '');
+const mb = S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa', 'yp'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com' });
+ck('MedRes: the place plus the add-ons ticked on our page, as line items (no Stripe optional items)', mb.line_items.length === 3 && mb.line_items[0].price_data.unit_amount === 2700 && mb.line_items[1].price_data.unit_amount === 4700 && mb.line_items[2].price_data.unit_amount === 12700 && !('optional_items' in mb) && mb.metadata.bumps === 'hamsa,yp' && mb.metadata.bump_cents === '17400');
 ck('MedRes: back to its thank-you page with the session id', mb.success_url === 'https://www.embodiedphilosophy.com/lp/meditation-resolution/thanks?s={CHECKOUT_SESSION_ID}' && mb.cancel_url.endsWith('/lp/meditation-resolution#join'));
 ck('lookup keys: stable and Stripe-safe', S.lookupKey(mr, mr.bumps[0]) === 'ep_meditation_resolution_hamsa_4700');
 const lines = { data: [{ price: { lookup_key: null } }, { price: { lookup_key: S.lookupKey(mr, mr.bumps[0]) } }, { price: { lookup_key: S.lookupKey(mr, mr.bumps[2]) } }] };
-const mr2 = S.readSession({ id: 'cs_m', status: 'complete', payment_status: 'paid', amount_total: 20100, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: mb.metadata, line_items: lines });
-ck('MedRes session read back: what was added on Stripe’s page (Haṃsa + certificate)', mr2.item.slug === 'meditation-resolution' && mr2.bumps.map(b => b.key).join() === 'hamsa,yp' && mr2.bumpCents === 17400 && mr2.f === null);
+const mr2 = S.readSession({ id: 'cs_m', status: 'complete', payment_status: 'paid', amount_total: 20100, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: { ...mb.metadata, bumps: '', bump: '0', bump_cents: '0' }, line_items: lines });
+ck('an older MedRes session (add-ons added on Stripe’s page) still read back from its line items (Haṃsa + certificate)', mr2.item.slug === 'meditation-resolution' && mr2.bumps.map(b => b.key).join() === 'hamsa,yp' && mr2.bumpCents === 17400 && mr2.f === null);
+const mr3 = S.readSession({ id: 'cs_n', status: 'complete', payment_status: 'paid', amount_total: 20100, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: mb.metadata });
+ck('a new MedRes session read back from its metadata (Haṃsa + certificate)', mr3.bumps.map(b => b.key).join() === 'hamsa,yp' && mr3.bumpCents === 17400);
 ck('a course keeps its own tick-box (no optional items)', !('optional_items' in S.sessionBody({ f, cents: 7900, bump: true, email: 'a@b.co' })));
 
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);

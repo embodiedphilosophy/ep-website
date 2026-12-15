@@ -10,7 +10,10 @@ import './course-lp.css';
 const usd = n => `$${n}`;
 
 // stripe: sold through our own Stripe checkout (lib/purchases/stripecourse.js): the amount and the offer are chosen right here.
-export default function FunnelLanding({ f, checkout, tiers, stripe = false }) {
+// fixed: { price, checkout } outside the course's pay-what-you-can window (lib/learn/pwycwindows.js): one regular price, the Circle
+// checkout, and no new-student offer (that offer follows a pay-what-you-can enrolment).
+export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixed = null }) {
+  if (fixed) return <FixedPrice f={f} fixed={fixed} />;
   const o = f.o, [community, suggested, supporter] = tiers, from = `$${f.min || 1}`;
   const enroll = label => stripe ? <a className="fn-btn fn-btn-p" href="#join">{label}</a> : <EmailFirstCheckout href={checkout} className="fn-btn fn-btn-p">{label}</EmailFirstCheckout>;
   return (
@@ -81,6 +84,67 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false }) {
 
       <section className="fn-close">
         <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(`Enroll, from ${from}`)}</div>
+      </section>
+    </div>
+  );
+}
+
+// The same page at the course's regular price
+function FixedPrice({ f, fixed }) {
+  const price = fixed.price || '';
+  const enroll = label => <a className="fn-btn fn-btn-p" href={fixed.checkout}>{label}</a>;
+  return (
+    <div className="fn">
+      <section className="fn-wrap fn-hero">
+        <div className="fn-text">
+          <span className="fn-eb">On demand</span>
+          <h1 className="fn-h1">{f.title}</h1>
+          <p className="by">With {f.teacher}</p>
+          <p className="lede">{f.lede}</p>
+          <div className="fn-btns">{enroll(price ? `Enroll, ${price}` : 'Enroll')}<a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
+        </div>
+        <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>
+      </section>
+
+      <section id="inside" className="fn-inside">
+        <div className="fn-wrap fn-two">
+          <div>
+            <span className="fn-eb">What’s inside</span>
+            <h2 className="fn-h2">Yours to keep, at your own pace</h2>
+            {f.about.map((p, i) => <p key={i}>{p}</p>)}
+            <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
+          </div>
+          <div>
+            <span className="fn-eb">Your teacher</span>
+            <h2 className="fn-h2" style={{ fontSize: 38 }}>{f.teacher}</h2>
+            <p>{f.bio}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="join" className="fn-join">
+        <div className="fn-wrap">
+          <div className="head">
+            <span className="fn-eb">Enroll</span>
+            <h2 className="fn-h2">The full course, yours for good</h2>
+            <p>One payment gives you the whole course in your Embodied Philosophy dashboard, with lifetime access.</p>
+          </div>
+          <div className="fn-tiers" style={{ gridTemplateColumns: 'minmax(0, 340px)', justifyContent: 'center' }}>
+            <div className="fn-tier on"><h3>{f.title}</h3>{price && <div className="amt">{price}</div>}<p>Every lesson, to keep.</p></div>
+          </div>
+          {enroll('Enroll now')}
+          <p className="fn-small">Refund requests within 30 days are fully honored.</p>
+        </div>
+      </section>
+
+      <section className="fn-faq">
+        <h2 className="fn-h2" style={{ fontSize: 40 }}>Questions</h2>
+        <details open><summary>How does the on-demand format work?</summary><p>The course lives in your Embodied Philosophy dashboard on Circle, and your invitation arrives by email right after purchase. Watch at your own pace; access does not expire.</p></details>
+        <details><summary>What if it isn’t right for me?</summary><p>Refund requests made within 30 days of purchase are fully honored.</p></details>
+      </section>
+
+      <section className="fn-close">
+        <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(price ? `Enroll, ${price}` : 'Enroll')}</div>
       </section>
     </div>
   );

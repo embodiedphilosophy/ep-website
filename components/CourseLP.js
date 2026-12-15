@@ -35,12 +35,15 @@ function Enroll({ href, direct, children }) {
   return isKitCheckout(href) && !direct ? <EmailFirstCheckout href={href} className="btn btn-primary">{children}</EmailFirstCheckout> : <a className="btn btn-primary" href={href}>{children}</a>;
 }
 
-export default function CourseLP({ c, checkout }) {
+// fixed: { price, checkout } outside the course's pay-what-you-can window (lib/learn/pwycwindows.js): the regular price and the Circle checkout.
+export default function CourseLP({ c: course, checkout: kitCheckout, fixed = null }) {
+  const c = fixed ? { ...course, eyebrow: String(course.eyebrow || 'On demand').replace(/\s*·\s*Pay what you can/i, '') || 'On demand', enrollLabel: fixed.price ? `Enroll — ${fixed.price}` : 'Enroll' } : course;
+  const checkout = fixed ? fixed.checkout : kitCheckout;
   const tiers = c.tiers;
   const direct = !!c.directCheckout;
   // With a minimum above $1 (c.min) the page doesn't promise that no one is turned away: it says where offerings start
   const pwycFaq = c.min > 1 ? [PWYC_FAQ[0], `Choose the amount that fits your situation at checkout, from $${c.min}. The tiers are a guide: larger offerings help fund scholarships. Everyone receives the same course.`] : PWYC_FAQ;
-  const faq = [...(c.faq || []), pwycFaq, AFTER_FAQ, REFUND_FAQ];
+  const faq = [...(c.faq || []), ...(fixed ? [] : [pwycFaq]), AFTER_FAQ, REFUND_FAQ];
   const fl = c.freeLesson, sf = c.startFree;
   return (
     <>
@@ -163,11 +166,24 @@ export default function CourseLP({ c, checkout }) {
         </div>
         <div className="prose">
           <span className="eyebrow">What’s included</span>
-          <h2>Everything, at any offering</h2>
+          <h2>{fixed ? 'Everything included' : 'Everything, at any offering'}</h2>
           <ul className="cl-list">{c.includes.map(x => <li key={x}>{x}</li>)}</ul>
         </div>
       </div></section>
 
+      {fixed ? (
+      <section className="sec path" id="join"><div className="wrap">
+        <div className="sec-head center"><span className="eyebrow">Enroll</span><h2>The full {c.kind || 'course'}, yours for good</h2>
+          <p>One payment gives you the whole {c.kind || 'course'}{c.bonus ? ' and all bonuses' : ''} in your Embodied Philosophy dashboard, with lifetime access.</p></div>
+        <div className="hs-tiers cl-tiers" style={{ gridTemplateColumns: 'minmax(0, 340px)', justifyContent: 'center' }}>
+          <article className="plan featured"><h3>{c.title}</h3>{fixed.price && <div className="amt">{fixed.price}</div>}<p className="plan-sub">Every lesson, to keep.</p></article>
+        </div>
+        <div className="hs-cta">
+          <Enroll href={checkout} direct>{c.enrollLabel}</Enroll>
+          <p>Refund requests within 30 days are fully honored.</p>
+        </div>
+      </div></section>
+      ) : (
       <section className="sec path" id="join"><div className="wrap">
         <div className="sec-head center"><span className="eyebrow">Pay what you can</span><h2>Choose the offering that fits your life</h2>
           {c.min > 1
@@ -190,6 +206,7 @@ export default function CourseLP({ c, checkout }) {
           <p>Refund requests within 30 days are fully honored.</p>
         </div>
       </div></section>
+      )}
 
       <section className="sec"><div className="wrap prose">
         <h2>Questions</h2>

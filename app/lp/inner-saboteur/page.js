@@ -1,13 +1,21 @@
 import CourseLP, { JACOB, tiersFor } from '@/components/CourseLP';
 import { getSite } from '@/lib/content';
+import { pwycState } from '@/lib/learn/pwycwindows';
 import lp from './lp';
 
 export const revalidate = 300;
-export const metadata = {
-  title: "The Inner Saboteur: A Tantric Approach to Shadow Work — Pay What You Can — Embodied Philosophy",
-  description: "A 2.5-hour on-demand workshop with Jacob Kyle reimagining shadow work through Pratyabhijñā philosophy, with a portable three-movement practice from the Trika lineage. Pay what you can.",
-  openGraph: { title: "The Inner Saboteur: A Tantric Approach to Shadow Work", description: "A 2.5-hour on-demand workshop with Jacob Kyle reimagining shadow work through Pratyabhijñā philosophy, with a portable three-movement practice from the Trika lineage. Pay what you can.", images: ["https://cdn.lugc.link/fd937ecc-d9ca-422e-ad93-07fcdc42ab34/-/preview/1200x1200/-/format/png/"] },
-};
+const DESCRIPTION = { pwyc: "A 2.5-hour on-demand workshop with Jacob Kyle reimagining shadow work through Pratyabhijñā philosophy, with a portable three-movement practice from the Trika lineage. Pay what you can.", fixed: "A 2.5-hour on-demand workshop with Jacob Kyle reimagining shadow work through Pratyabhijñā philosophy, with a portable three-movement practice from the Trika lineage." };
+// Pay what you can only inside the course's window (lib/learn/pwycwindows.js); otherwise its regular price and Circle checkout.
+const PAGE_TITLE = "The Inner Saboteur: A Tantric Approach to Shadow Work";
+export async function generateMetadata() {
+  const { fixed } = await pwycState('inner-saboteur');
+  const description = fixed ? DESCRIPTION.fixed : DESCRIPTION.pwyc;
+  return {
+    title: `${PAGE_TITLE} — ${fixed ? 'On Demand' : 'Pay What You Can'} — Embodied Philosophy`,
+    description,
+    openGraph: { title: "The Inner Saboteur: A Tantric Approach to Shadow Work", description, images: ["https://cdn.lugc.link/fd937ecc-d9ca-422e-ad93-07fcdc42ab34/-/preview/1200x1200/-/format/png/"] },
+  };
+}
 
 const COURSE = {
   "title": "The Inner Saboteur",
@@ -127,7 +135,7 @@ const COURSE = {
 };
 
 export default async function Page() {
-  const site = await getSite();
+  const [site, { fixed }] = await Promise.all([getSite(), pwycState('inner-saboteur')]);
   const checkout = site.links[lp.checkoutKey] || lp.checkout;
-  return <CourseLP c={COURSE} checkout={checkout} />;
+  return <CourseLP c={COURSE} checkout={checkout} fixed={fixed} />;
 }

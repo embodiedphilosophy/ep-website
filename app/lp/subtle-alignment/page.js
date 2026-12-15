@@ -1,13 +1,21 @@
 import CourseLP, { JACOB, tiersFor } from '@/components/CourseLP';
 import { getSite } from '@/lib/content';
+import { pwycState } from '@/lib/learn/pwycwindows';
 import lp from './lp';
 
 export const revalidate = 300;
-export const metadata = {
-  title: "Subtle Alignment: A Methodology for the Philosophy-Informed Yoga Teacher — Pay What You Can — Embodied Philosophy",
-  description: "A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: teach from thematic depth and reclaim yoga’s orientation toward liberation. Pay what you can.",
-  openGraph: { title: "Subtle Alignment: A Methodology for the Philosophy-Informed Yoga Teacher", description: "A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: teach from thematic depth and reclaim yoga’s orientation toward liberation. Pay what you can.", images: ["https://cdn.lugc.link/b78d34af-91b9-4d6f-9ea9-46e09e76b85e/-/preview/1200x1200/-/format/png/"] },
-};
+const DESCRIPTION = { pwyc: "A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: teach from thematic depth and reclaim yoga’s orientation toward liberation. Pay what you can.", fixed: "A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: teach from thematic depth and reclaim yoga’s orientation toward liberation." };
+// Pay what you can only inside the course's window (lib/learn/pwycwindows.js); otherwise its regular price and Circle checkout.
+const PAGE_TITLE = "Subtle Alignment: A Methodology for the Philosophy-Informed Yoga Teacher";
+export async function generateMetadata() {
+  const { fixed } = await pwycState('subtle-alignment');
+  const description = fixed ? DESCRIPTION.fixed : DESCRIPTION.pwyc;
+  return {
+    title: `${PAGE_TITLE} — ${fixed ? 'On Demand' : 'Pay What You Can'} — Embodied Philosophy`,
+    description,
+    openGraph: { title: "Subtle Alignment: A Methodology for the Philosophy-Informed Yoga Teacher", description, images: ["https://cdn.lugc.link/b78d34af-91b9-4d6f-9ea9-46e09e76b85e/-/preview/1200x1200/-/format/png/"] },
+  };
+}
 
 const COURSE = {
   "eyebrow": "On demand · For yoga teachers · Pay what you can",
@@ -139,7 +147,7 @@ const COURSE = {
 };
 
 export default async function Page() {
-  const site = await getSite();
+  const [site, { fixed }] = await Promise.all([getSite(), pwycState('subtle-alignment')]);
   const checkout = site.links[lp.checkoutKey] || lp.checkout;
-  return <CourseLP c={COURSE} checkout={checkout} />;
+  return <CourseLP c={COURSE} checkout={checkout} fixed={fixed} />;
 }

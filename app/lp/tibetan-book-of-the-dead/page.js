@@ -1,17 +1,24 @@
 import './tibetan-book.css';
 import { getSite } from '@/lib/content';
+import { pwycState } from '@/lib/learn/pwycwindows';
 import lp from './lp';
 
 export const revalidate = 300;
-export const metadata = {
-  title: 'The Tibetan Book of the Dead with Andrew Holecek — Pay What You Can — Embodied Philosophy',
-  description: 'A four-module on-demand course with Andrew Holecek on the Tibetan Book of the Dead: the bardos, the stages of dissolution, dream yoga, and how to help others as they die. Pay what you can.',
-  openGraph: {
-    title: 'The Tibetan Book of the Dead with Andrew Holecek',
-    description: 'Four modules on the most famous guide to dying ever written, and what it teaches about living. Pay what you can.',
-    images: ['/img/tbotd/citipati-sq.webp'],
-  },
-};
+// Pay what you can only inside the course's window (lib/learn/pwycwindows.js); otherwise its regular price and Circle checkout.
+const PAGE_TITLE = "The Tibetan Book of the Dead with Andrew Holecek";
+export async function generateMetadata() {
+  const { fixed } = await pwycState('tibetan-book-of-the-dead');
+  const tail = fixed ? '' : ' Pay what you can.';
+  return {
+    title: `${PAGE_TITLE} — ${fixed ? 'On Demand' : 'Pay What You Can'} — Embodied Philosophy`,
+    description: 'A four-module on-demand course with Andrew Holecek on the Tibetan Book of the Dead: the bardos, the stages of dissolution, dream yoga, and how to help others as they die.' + tail,
+    openGraph: {
+      title: 'The Tibetan Book of the Dead with Andrew Holecek',
+      description: 'Four modules on the most famous guide to dying ever written, and what it teaches about living.' + tail,
+      images: ['/img/tbotd/citipati-sq.webp'],
+    },
+  };
+}
 
 const OUTCOMES = [
   ['Meet death without dread', 'Work directly with the fear of dying through teaching and guided meditation, rather than avoiding it.'],
@@ -58,19 +65,21 @@ const FAQ = [
 ];
 
 export default async function TibetanBook() {
-  const site = await getSite();
-  const checkout = site.links[lp.checkoutKey] || lp.checkout;
+  const [site, { fixed }] = await Promise.all([getSite(), pwycState('tibetan-book-of-the-dead')]);
+  const checkout = fixed ? fixed.checkout : (site.links[lp.checkoutKey] || lp.checkout);
+  const enrollLabel = fixed ? (fixed.price ? `Enroll — ${fixed.price}` : 'Enroll') : 'Enroll — pay what you can';
+  const faq = fixed ? FAQ.filter(([q]) => !/pay what you can/i.test(q)) : FAQ;
   return (
     <>
       <section className="hero page-hero tb-hero">
         <div className="wrap hero-inner">
           <div>
-            <span className="eyebrow">On demand · Pay what you can</span>
+            <span className="eyebrow">{fixed ? 'On demand' : 'On demand · Pay what you can'}</span>
             <h1>The Tibetan Book of the Dead</h1>
             <p className="sub">A four-module course with Andrew Holecek on the most famous guide to dying ever written, and what it can teach us about how to live.</p>
             <p className="upnext" style={{ marginTop: 18 }}><b>4 modules · 2 meditations · 3 bonus talks · start any time</b></p>
             <div className="btns" style={{ marginTop: 22 }}>
-              <a className="btn btn-primary" href={checkout}>Enroll — pay what you can</a>
+              <a className="btn btn-primary" href={checkout}>{enrollLabel}</a>
               <a className="btn btn-ghost" href="#modules">See the four modules</a>
             </div>
           </div>
@@ -125,11 +134,24 @@ export default async function TibetanBook() {
         </div>
         <div className="prose">
           <span className="eyebrow">What’s included</span>
-          <h2>Everything, at any offering</h2>
+          <h2>{fixed ? 'Everything included' : 'Everything, at any offering'}</h2>
           <ul className="tb-list">{INCLUDES.map(x => <li key={x}>{x}</li>)}</ul>
         </div>
       </div></section>
 
+      {fixed ? (
+      <section className="sec path" id="join"><div className="wrap">
+        <div className="sec-head center"><span className="eyebrow">Enroll</span><h2>The full course, yours for good</h2>
+          <p>One payment gives you all four modules, the meditations and the three bonus talks in your Embodied Philosophy dashboard, with lifetime access.</p></div>
+        <div className="hs-tiers tb-tiers" style={{ gridTemplateColumns: 'minmax(0, 340px)', justifyContent: 'center' }}>
+          <article className="plan featured"><h3>The Tibetan Book of the Dead</h3>{fixed.price && <div className="amt">{fixed.price}</div>}<p className="plan-sub">Every module and bonus, to keep.</p></article>
+        </div>
+        <div className="hs-cta">
+          <a className="btn btn-primary" href={checkout}>{enrollLabel}</a>
+          <p>Refund requests within 30 days are fully honored.</p>
+        </div>
+      </div></section>
+      ) : (
       <section className="sec path" id="join"><div className="wrap">
         <div className="sec-head center"><span className="eyebrow">Pay what you can</span><h2>Choose the offering that fits your life</h2>
           <p>A course of this depth would usually be priced at $147. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.</p></div>
@@ -148,17 +170,18 @@ export default async function TibetanBook() {
           <p>You’ll enter your amount at checkout. Every offering receives the full course and all three bonuses.</p>
         </div>
       </div></section>
+      )}
 
       <section className="sec"><div className="wrap prose">
         <h2>Questions</h2>
-        {FAQ.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
+        {faq.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
       </div></section>
 
       <section className="sec path"><div className="wrap hs-close">
         <p className="skt">Die before you die.</p>
         <h2>Study the art of dying, and live more fully.</h2>
         <p>Four modules. Three bardos. One lifetime to practice.</p>
-        <a className="btn btn-primary" href={checkout}>Enroll — pay what you can</a>
+        <a className="btn btn-primary" href={checkout}>{enrollLabel}</a>
         <p className="tb-more">Want to keep going? <a href="/wisdom-school">Wisdom School Plus</a> opens our learning pathways and certificate programs, including Buddhist Psychology.</p>
       </div></section>
     </>

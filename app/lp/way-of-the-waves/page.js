@@ -1,5 +1,6 @@
 import { TOP, BOTTOM } from './content';
 import Pricing from './Pricing';
+import GuideSignup from './GuideSignup';
 import { publicAvailability, availability } from '@/lib/retreat/bookings';
 import seed from '@/data/retreat-places.json';
 import './way-of-the-waves.css';
@@ -11,7 +12,8 @@ export const metadata = {
   openGraph: { images: ['/lp/way-of-the-waves/encanta-shala.jpg'] },
 };
 
-// The page is static markup (content.js) around one live section: Pricing.js, which shows the places left per
+// The page is static markup (content.js) around two live sections: GuideSignup.js (an email for the retreat guide at
+// /lp/way-of-the-waves/guide) and Pricing.js, which shows the places left per
 // room type and takes reservations (lib/retreat/bookings.js; set up in Settings → Retreats, bookings on Ops → Retreats).
 // Our own photos are in public/lp/way-of-the-waves/. The lodge gallery uses Encanta La Vida's own photos,
 // loaded from their site for now; to move them onto ep-media (Vercel Blob), replace those five URLs in content.js.
@@ -26,6 +28,7 @@ export default async function Page() {
     <div className="ww-rts">
       <div dangerouslySetInnerHTML={{ __html: TOP }} />
       <Pricing initial={rooms} />
+      <GuideSignup />
       <div dangerouslySetInnerHTML={{ __html: BOTTOM }} />
     </div>
   );

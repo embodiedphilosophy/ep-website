@@ -15,12 +15,15 @@ export default function FunnelThanks({ f, circle, plusLink }) {
   const [clock, setClock] = useState(null), [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     trackStep('course_paid');
-    fetch('/api/offer/clock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: f.slug }), cache: 'no-store' })
+    // After our own Stripe checkout the success address carries ?s=<session>: the clock starts from the payment, and it says if the offer was bought in it
+    const session = new URLSearchParams(window.location.search).get('s') || undefined;
+    fetch('/api/offer/clock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: f.slug, session }), cache: 'no-store' })
       .then(r => r.json()).then(j => setClock(j.deadline ? j : { deadline: Date.now() + 72 * 3600e3, open: true, token: '' })).catch(() => setClock({ deadline: Date.now() + 72 * 3600e3, open: true, token: '' }));
     const t = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(t);
   }, [f.slug]);
-  const open = !clock || (clock.open && now < clock.deadline), cd = clock ? left(clock.deadline - now) : { d: 3, h: '00', m: '00' };
+  const bought = !!clock?.bump;
+  const open = !bought && (!clock || (clock.open && now < clock.deadline)), cd = clock ? left(clock.deadline - now) : { d: 3, h: '00', m: '00' };
   const go = `/offer/${f.slug}${clock?.token ? `?t=${encodeURIComponent(clock.token)}` : ''}`;
   return (
     <div className="fn">
@@ -36,7 +39,18 @@ export default function FunnelThanks({ f, circle, plusLink }) {
 
       <div className="fn-wrap fn-break" aria-hidden="true"><span /><i /><span /></div>
 
-      {open ? (
+      {bought ? (
+        <section className="fn-wrap fn-offer-sec" data-offer="bought">
+          <div className="fn-ended">
+            <div>
+              <span className="fn-eb">Also yours</span>
+              <h2 className="fn-h2">{o.title} <em>{o.turn}</em></h2>
+              <p>You added {o.short} at checkout. It’s in Circle beside {f.title}, under the same invitation.</p>
+            </div>
+            <a className="fn-btn fn-btn-g" href={circle}>Open Circle</a>
+          </div>
+        </section>
+      ) : open ? (
         <section className="fn-wrap fn-offer-sec" data-offer="open">
           <div className="fn-offer">
             <div className={`fn-art ${o.ground}`} aria-hidden="true"><img src={o.img} alt="" /></div>

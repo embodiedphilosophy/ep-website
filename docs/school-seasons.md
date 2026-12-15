@@ -1,6 +1,6 @@
 # Sādhana School: one page per season (/school/[programme]/[season])
 
-Each season is one page. The Sādhana School sidebar row in Circle opens the **current season** directly (no hub page in between), with six tabs and a Season menu. Built from the handoff of 1 Nov 2026 (it replaced the hub of 17 Oct and the five-tab season page of 16 Oct). Do the Circle setup steps from the 16 Oct handoff first: the code reads the same spaces and topics.
+Each season is one page. The Sādhana School sidebar row in Circle opens the **current season** directly (no hub page in between), with four tabs (This week, Sessions & recordings, Readings & reflections, Community; old tab links still land on the right one) and a Season menu. Built from the handoff of 1 Nov 2026 (it replaced the hub of 17 Oct and the five-tab season page of 16 Oct). Do the Circle setup steps from the 16 Oct handoff first: the code reads the same spaces and topics.
 
 ## The page
 - **Landing:** `/school/sadhana-school` redirects to the season the member is in that is running now (by `starts_on` / `ends_on`), else the next one, else the last. A member in none gets the one running now, whose page explains how to join. Old addresses still work: the hub's `?tab=` names (home, seasons, practice, workshops) and the old season tabs (all, live, recordings) map to the nearest new tab.

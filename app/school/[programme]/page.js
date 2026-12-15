@@ -5,7 +5,6 @@ import { confirmSpaces } from '@/lib/school/access';
 import { PROGRAMMES, defaultSeason, nyDay } from '@/lib/school/config';
 import { hubSeasons } from '@/lib/school/hubconfig';
 import { landingSeason, seasonTabKey } from '@/lib/school/season';
-import { podsEnabled } from '@/lib/pods/logic';
 import Shell from '../Shell';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +32,6 @@ export default async function Page({ params, searchParams }) {
     }
   }
   if (!target) notFound();
-  const t = seasonTabKey(tab, podsEnabled() ? ['pods'] : []); // keep ?tab=pods (the Study pods links) instead of falling back to This week
+  const t = seasonTabKey(tab); // ?tab=pods and the other old tabs land on the tab that now holds them
   redirect(`/school/${programme}/${target.slug}${t === 'week' ? '' : `?tab=${t}`}`);
 }

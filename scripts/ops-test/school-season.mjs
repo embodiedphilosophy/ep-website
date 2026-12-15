@@ -50,9 +50,10 @@ assert.equal(landingSeason(seasons, new Set(termMember), '2026-12-20').slug, 'fa
 assert.equal(landingSeason(seasons, new Set(fullMember), '2026-12-20').slug, 'winter-2027', 'between seasons: the next one');
 
 // tab keys: new ones, and the hub / old season tabs map to the nearest new tab
-assert.deepEqual(['week', 'sessions', 'readings', 'reflections', 'kula', 'resources'].map(t => seasonTabKey(t)), ['week', 'sessions', 'readings', 'reflections', 'kula', 'resources']);
-assert.deepEqual(['home', 'seasons', 'all', 'live', 'recordings', 'workshops', 'practice', 'mentor', 'nonsense', undefined].map(t => seasonTabKey(t)), ['week', 'week', 'week', 'sessions', 'sessions', 'sessions', 'resources', 'week', 'week', 'week']);
-assert.equal(seasonTabKey('pods', ['pods']), 'pods'); assert.equal(seasonTabKey('pods'), 'week');
+assert.deepEqual(['week', 'sessions', 'study', 'community'].map(t => seasonTabKey(t)), ['week', 'sessions', 'study', 'community']);
+// the old six tabs and the hub's tabs land on the tab that now holds them
+assert.deepEqual(['readings', 'reflections', 'kula', 'resources', 'pods', 'practice'].map(t => seasonTabKey(t)), ['study', 'study', 'community', 'community', 'community', 'community']);
+assert.deepEqual(['home', 'seasons', 'all', 'live', 'recordings', 'workshops', 'mentor', 'nonsense', undefined].map(t => seasonTabKey(t)), ['week', 'week', 'week', 'sessions', 'sessions', 'sessions', 'week', 'week', 'week']);
 
 // term (Fall only) student
 const t = page(termMember, { seen: {}, events: termEvents });
@@ -71,7 +72,7 @@ assert.deepEqual(t.week.weeks.map(w => [w.n, w.recording, w.next]), [[1, true, f
 assert.equal(t.announcement.title, 'Session 2’s recording is up'); assert.equal(t.announcement.allUrl, 'https://ss.example/c/102');
 assert.deepEqual(t.reflections.list.map(p => p.id), ['1'], 'a one-season student sees only the posts from when the season began');
 assert.equal(page(fullMember).reflections.list.length, 2, 'the full year sees everything');
-assert.equal(t.reflections.count, 1, 'one reflection in the last 14 days, none seen yet'); assert.equal(t.tabs.find(x => x.key === 'reflections').count, 1); assert.equal(t.reflections.seenKey, 'refl-104'); assert.equal(t.reflections.canPost, true);
+assert.equal(t.reflections.count, 1, 'one reflection in the last 14 days, none seen yet'); assert.equal(t.tabs.find(x => x.key === 'study').count, 1); assert.equal(t.reflections.seenKey, 'refl-104'); assert.equal(t.reflections.canPost, true);
 assert.equal(page(['102', String(fall.hub_space_id)]).reflections.list.length, 0, 'not in the Reflections space: none'); assert.equal(page(['102', String(fall.hub_space_id)]).reflections.canPost, false);
 assert.equal(t.reflections.latest[0].replies, 3);
 assert.equal(t.fullYear.label, 'See the full year'); assert.equal(t.fullYear.url, cfg.settings.upgrade_url); assert.ok(!/Saturday/.test(t.fullYear.text), 'the weekends are not a full-year extra');
@@ -92,7 +93,7 @@ assert.equal(page(termMember, { seen: { 'refl-104': '2026-11-01T00:00:00Z' } }).
 const f = page(fullMember);
 assert.equal(f.plan.label, 'Full year'); assert.equal(f.fullYear, null);
 const wk = f.rows.filter(r => r.kind === 'weekend'); assert.deepEqual(wk.map(r => [r.title, r.tbd]), [['Open Session · Beneath the Pose', false], ['Open Session · Tasting the Real', true]], 'a visible event is used for its Saturday; the other weekend is a dated row');
-assert.deepEqual(f.seasonsMenu.map(s => s.note), ['', 'opens January', 'opens April', 'opens July']);
+assert.deepEqual(f.seasonsMenu.map(s => s.note), ['', 'opens January', 'opens April', 'opens August']);
 
 // after the weekend: the Open Session's recording post (in the season's own space, slug recording-<day>-<zoom id>) gives its row a Watch button
 // and makes it the latest recording, both for the event row and for a dated row (a term student whose feed has no weekend event)

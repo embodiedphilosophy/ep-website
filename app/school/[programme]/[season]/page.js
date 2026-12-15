@@ -78,7 +78,7 @@ export default async function Page({ params, searchParams }) {
   const page = buildSeasonPage({ season, seasons, items, settings, member, spaceUrls, events, posts, spacePosts: byId, seen, readings, menteePosts, ids: people, reflectionPosts, memberId, weekends: (mentee.immersions || []).map(i => ({ day: i.sat, title: i.title })), today, now });
 
   const extra = podsEnabled() ? ['pods'] : [];
-  const view = seasonTabKey(tab, extra);
+  const view = seasonTabKey(tab);
   return (
     <Shell>
       <SeasonView programme={programme} slug={slug} page={page} readings={readings} initialTab={view} extraTabs={extra} openComposer={write === '1'} seasonId={page.reflections.seenKey} />

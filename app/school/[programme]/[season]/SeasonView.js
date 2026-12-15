@@ -5,7 +5,8 @@ import { ATTACH_ACCEPT, ATTACH_MAX_BYTES, ATTACH_MAX_FILES } from '@/lib/school/
 import { joinOpen } from '@/lib/school/tabs';
 import Pods from '../Pods';
 
-// The one page of a season: header with the Season menu, six tabs (This week, Sessions, Readings, Reflections, Kula, Resources).
+// The one page of a season: header with the Season menu, four tabs (This week, Sessions & recordings, Readings & reflections, Community).
+// Readings & reflections shows the readings plan above the reflections; Community holds Kula, the study pods and the resources.
 // Data comes from lib/school/season.js. Times are shown in the viewer's own time zone, never a fixed one.
 const fmt = (iso, tz, o) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: tz, ...o }).format(new Date(iso)) : '');
 const clock = (iso, tz) => fmt(iso, tz, { hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M/, (_, x) => ` ${x.toLowerCase()}m`);
@@ -38,16 +39,16 @@ export default function SeasonView({ programme, slug, page, readings, initialTab
     if (key === 'week') u.searchParams.delete('tab'); else u.searchParams.set('tab', key);
     u.searchParams.delete('write');
     window.history.replaceState(null, '', u);
-    if (key === 'reflections' && page.reflections.count && !cleared[page.reflections.seenKey]) markSeen(page.reflections.seenKey);
+    if (key === 'study' && page.reflections.count && !cleared[page.reflections.seenKey]) markSeen(page.reflections.seenKey);
   };
-  useEffect(() => { if (initialTab === 'reflections' && page.reflections.count) markSeen(page.reflections.seenKey); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (initialTab === 'study' && page.reflections.count) markSeen(page.reflections.seenKey); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const h = page.header;
   const firstWed = page.rows.find(r => r.kind === 'session');
   const rhythm = firstWed ? `${fmt(firstWed.at, tz, { weekday: 'long' })}s ${clock(firstWed.at, tz)} your time` : '';
   const sub = [h.short, h.subtitle, h.started ? (h.ended ? 'season complete' : `week ${h.week} of ${h.of}`) : `starts ${fmt(`${h.startsOn}T12:00:00Z`, 'UTC', { day: 'numeric', month: 'long' })}`, rhythm].filter(Boolean).join(' · ');
-  const tabs = [...page.tabs, ...extraTabs.map(k => ({ key: k, label: 'Study pods', count: 0 }))];
-  const count = t => (t.key === 'reflections' && cleared[page.reflections.seenKey] ? 0 : t.key === 'kula' ? page.kula.cards.reduce((n, c) => n + (cleared[c.spaceId] ? 0 : c.newCount), 0) : t.count);
+  const tabs = page.tabs, pods = extraTabs.includes('pods');
+  const count = t => (t.key === 'study' && cleared[page.reflections.seenKey] ? 0 : t.key === 'community' ? page.kula.cards.reduce((n, c) => n + (cleared[c.spaceId] ? 0 : c.newCount), 0) : t.count);
   const ctx = { page, tz, now, pick, markSeen, cleared };
 
   return (
@@ -85,11 +86,19 @@ export default function SeasonView({ programme, slug, page, readings, initialTab
 
       {tab === 'week' && <WeekTab {...ctx} />}
       {tab === 'sessions' && <SessionsTab {...ctx} />}
-      {tab === 'readings' && <ReadingsTab plan={readings} now={page.readingNow} tz={tz} />}
-      {tab === 'reflections' && <ReflectionsTab {...ctx} programme={programme} slug={slug} composer={composer} setComposer={setComposer} mine={mine} setMine={setMine} />}
-      {tab === 'kula' && <KulaTab {...ctx} />}
-      {tab === 'resources' && <ResourcesTab {...ctx} />}
-      {tab === 'pods' && <Pods />}
+      {tab === 'study' && (<>
+        <h2 className="ss-subh">Readings</h2>
+        <ReadingsTab plan={readings} now={page.readingNow} tz={tz} />
+        <h2 className="ss-subh" id="reflections">Reflections</h2>
+        <ReflectionsTab {...ctx} programme={programme} slug={slug} composer={composer} setComposer={setComposer} mine={mine} setMine={setMine} />
+      </>)}
+      {tab === 'community' && (<>
+        <h2 className="ss-subh">Kula</h2>
+        <KulaTab {...ctx} />
+        {pods && (<><h2 className="ss-subh" id="pods">Study pods</h2><Pods /></>)}
+        <h2 className="ss-subh" id="resources">Resources</h2>
+        <ResourcesTab {...ctx} />
+      </>)}
 
       {page.fullYear && (
         <aside className="ss-full">
@@ -153,7 +162,7 @@ function WeekTab({ page, tz, now, pick, markSeen, cleared }) {
         </section>
         <section className="ss-card">
           <span className="ss-eye">This week’s reading</span>
-          {w.reading ? (<><h2>{w.reading.title}</h2><p>{w.reading.source}</p>{w.reading.url ? <a className="sch-btn ghost" href={w.reading.url} target="_blank" rel="noopener">Open the reading</a> : <button type="button" className="sch-btn ghost" onClick={() => pick('readings')}>Open the reading</button>}</>) : <p>Readings appear here before Session 1.</p>}
+          {w.reading ? (<><h2>{w.reading.title}</h2><p>{w.reading.source}</p>{w.reading.url ? <a className="sch-btn ghost" href={w.reading.url} target="_blank" rel="noopener">Open the reading</a> : <button type="button" className="sch-btn ghost" onClick={() => pick('study')}>Open the reading</button>}</>) : <p>Readings appear here before Session 1.</p>}
         </section>
         <section className="ss-card">
           <span className="ss-eye">Latest recording</span>
@@ -161,7 +170,7 @@ function WeekTab({ page, tz, now, pick, markSeen, cleared }) {
         </section>
         <section className="ss-card">
           <span className="ss-eye">Reflect this week</span>
-          {w.reflect ? (<><h2 className="ss-ital">{w.reflect.prompt || (w.reflect.focus ? `What did ${w.reflect.focus} bring up for you?` : 'What has been alive for you this week?')}</h2>{page.reflections.canPost && <button type="button" className="sch-btn ghost" onClick={() => pick('reflections', { write: true })}>Write a reflection</button>}</>) : <p>This week’s prompt will appear here.</p>}
+          {w.reflect ? (<><h2 className="ss-ital">{w.reflect.prompt || (w.reflect.focus ? `What did ${w.reflect.focus} bring up for you?` : 'What has been alive for you this week?')}</h2>{page.reflections.canPost && <button type="button" className="sch-btn ghost" onClick={() => pick('study', { write: true })}>Write a reflection</button>}</>) : <p>This week’s prompt will appear here.</p>}
         </section>
       </div>
 
@@ -183,7 +192,7 @@ function WeekTab({ page, tz, now, pick, markSeen, cleared }) {
         </section>
         <div className="ss-side">
           <section className="ss-card">
-            <div className="ss-hd"><h2>New in Reflections</h2><button type="button" className="ss-link" onClick={() => pick('reflections')}>All</button></div>
+            <div className="ss-hd"><h2>New in Reflections</h2><button type="button" className="ss-link" onClick={() => pick('study')}>All</button></div>
             {page.reflections.latest.length === 0 ? <p className="sch-meta">Be the first to share a reflection.</p> : page.reflections.latest.map(p => (
               <div key={p.id} className="ss-mini"><b>{p.who}</b><Role role={p.role} small /><h3>{p.title}</h3><span className="sch-meta">{p.replies ? `${p.replies} ${p.replies === 1 ? 'reply' : 'replies'}` : 'No replies yet'}</span></div>
             ))}

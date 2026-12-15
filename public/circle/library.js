@@ -122,7 +122,7 @@
       '.elb-err{color:#9b2c16;font-size:14px;margin:0 0 12px}',
       '.elb-sk{height:128px;border-radius:12px;background:linear-gradient(90deg,#EADDC6 25%,#F3EADA 50%,#EADDC6 75%);background-size:200% 100%;animation:elbsh 1.4s ease-in-out infinite}',
       '@keyframes elbsh{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.elb-sk{animation:none}}',
-      '@media (max-width:900px){.elb-cols{grid-template-columns:minmax(0,1fr)}}',
+      '@media (max-width:900px){.elb-cols{grid-template-columns:minmax(0,1fr)!important}}',
       '@media (max-width:600px){.elb{padding:20px 16px 48px}.elb-h1{font-size:40px}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -168,7 +168,11 @@
       show.map(function (x) { return '<button type="button" class="elb-chip" data-act="dept" data-name="' + esc(x.name) + '" aria-pressed="' + (x.name === cur) + '">' + esc(x.name) + ' <small>' + x.count + '</small></button>'; }).join('') +
       (depts.length > SHOWN ? '<button type="button" class="elb-more" data-act="more">' + (state.all ? 'Show fewer' : '+ ' + (depts.length - show.length) + ' more topic' + (depts.length - show.length === 1 ? '' : 's')) + '</button>' : '');
 
-    var cols = LEVELS.map(function (lv) {
+    // Only the levels this topic has (an empty "Deepening" or "Advanced" column read as "Nothing here yet")
+    var lvls = LEVELS.filter(function (lv) { return items.some(function (i) { return i.level === lv; }); });
+    if (!lvls.length) lvls = [LEVELS[0]];
+    var colStyle = ' style="grid-template-columns:repeat(' + lvls.length + ',minmax(0,1fr))"';
+    var cols = lvls.map(function (lv) {
       var here = items.filter(function (i) { return i.level === lv; });
       return '<div class="elb-col"><h2>' + lv + '</h2><div class="elb-stack">' + (here.length ? here.map(function (i) {
         var on = !!stars[i.id], locked = lockedItem(i), href = locked ? (i.checkout || i.url) : i.url;
@@ -179,9 +183,9 @@
     }).join('');
     if (q) return head + '<h1 class="elb-h1">Search</h1>' + searchBox() +
       '<p class="elb-none" role="status" style="margin-bottom:22px">' + (items.length ? items.length + ' result' + (items.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse by topic.') + '</p>' +
-      (items.length ? '<div class="elb-cols">' + cols + '</div>' : '');
+      (items.length ? '<div class="elb-cols"' + colStyle + '>' + cols + '</div>' : '');
     return head + '<h1 class="elb-h1">' + (cur === STARRED ? 'Starred' : esc(cur)) + '</h1>' + searchBox() + (state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '') +
-      '<div class="elb-chips">' + chips + '</div><div class="elb-cols">' + cols + '</div>';
+      '<div class="elb-chips">' + chips + '</div><div class="elb-cols"' + colStyle + '>' + cols + '</div>';
   }
 
   var root = null;

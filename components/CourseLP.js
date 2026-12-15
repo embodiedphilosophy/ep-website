@@ -1,10 +1,14 @@
 import './course-lp.css';
 import EmailFirstCheckout from './EmailFirstCheckout';
 import FreeLesson from './FreeLesson';
+import StartFree from './StartFree';
 import { isKitCheckout } from '@/lib/attribution/kitcheckout';
 
 // One on-demand, pay-what-you-can course landing page (used by the folders in app/lp/).
 // Each page passes a `c` object with its copy; sections without data are left out.
+// c.startFree = { lesson, dashboard, ... }: the "first module free" course (lib/learn/courses.js). The page then leads with an email step
+// that opens Module 1 on the course dashboard (no video on the page), marks Module 1 Free and the rest Pay what you can, and keeps
+// the pay-what-you-can unlock as the second choice. Without it, pages work as before (c.freeLesson = a video with an email gate).
 export const JACOB_PHOTO = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
 export const JACOB_BIO = [
   'Meditation teacher, writer, philosophy educator, and Founding Director of Embodied Philosophy. His guiding mission is to re-imagine the modern role of the yoga teacher in alignment with the teachings, texts and traditions of yoga’s profound history.',
@@ -37,7 +41,7 @@ export default function CourseLP({ c, checkout }) {
   // With a minimum above $1 (c.min) the page doesn't promise that no one is turned away: it says where offerings start
   const pwycFaq = c.min > 1 ? [PWYC_FAQ[0], `Choose the amount that fits your situation at checkout, from $${c.min}. The tiers are a guide: larger offerings help fund scholarships. Everyone receives the same course.`] : PWYC_FAQ;
   const faq = [...(c.faq || []), pwycFaq, AFTER_FAQ, REFUND_FAQ];
-  const fl = c.freeLesson;
+  const fl = c.freeLesson, sf = c.startFree;
   return (
     <>
       <section className="hero page-hero cl-hero">
@@ -48,9 +52,14 @@ export default function CourseLP({ c, checkout }) {
             <p className="sub">{c.lede}</p>
             <p className="upnext" style={{ marginTop: 18 }}><b>{c.facts}</b></p>
             <div className="btns" style={{ marginTop: 22 }}>
+              {sf ? (<>
+                <a className="btn btn-primary" href="#free-lesson">{sf.link || 'Start Module 1 free'}</a>
+                <a className="btn btn-ghost" href={checkout}>{sf.unlockLabel || 'Or unlock the full course'}</a>
+              </>) : (<>
               <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>
               {fl ? <a className="btn btn-ghost" href="#free-lesson">{fl.link || 'Watch the first lesson free'}</a>
                 : c.modules && <a className="btn btn-ghost" href="#course">{c.modulesLink || 'See the course'}</a>}
+              </>)}
             </div>
           </div>
           <div className="hero-aside">
@@ -59,7 +68,22 @@ export default function CourseLP({ c, checkout }) {
         </div>
       </section>
 
-      {fl && (
+      {sf && (
+        <section className="sec cl-lesson cl-start" id="free-lesson"><div className="wrap cl-start-in">
+          <div className="prose">
+            <span className="eyebrow">{sf.eyebrow || 'Start free'}</span>
+            <h2>{sf.heading}</h2>
+            {sf.text.map((p, i) => <p key={i}>{rich(p)}</p>)}
+          </div>
+          <div className="cl-start-box">
+            <h3>{sf.boxTitle}</h3>
+            <ol className="cl-steps">{sf.steps.map(x => <li key={x}>{x}</li>)}</ol>
+            <StartFree lesson={sf.lesson} dashboard={sf.dashboard} button={sf.button || 'Start Module 1 free'} note={sf.note} />
+          </div>
+        </div></section>
+      )}
+
+      {fl && !sf && (
         <section className="sec cl-lesson" id="free-lesson"><div className="wrap">
           <div className="sec-head center"><span className="eyebrow">{fl.eyebrow || 'Free lesson'}</span><h2>{fl.heading}</h2>{fl.text && <p>{fl.text}</p>}</div>
           <div className="cl-lesson-player"><FreeLesson lesson={fl.lesson} videoId={fl.videoId} title={fl.heading} previewMinutes={fl.previewMinutes || 8} startAt={fl.startAt || 0} crop={fl.crop} /></div>
@@ -91,7 +115,7 @@ export default function CourseLP({ c, checkout }) {
             {c.modules.map(([label, t, d], i) => (
               <article key={t} className="hs-move">
                 <div className="hs-num">{i + 1}</div>
-                <div className="hs-days">{label}</div>
+                <div className="hs-days">{label}{sf && <span className={`cl-mtag${i < (sf.freeModules || 1) ? ' free' : ''}`}>{i < (sf.freeModules || 1) ? 'Free' : 'Pay what you can'}</span>}</div>
                 <h3>{t}</h3>
                 {d && <p>{d}</p>}
               </article>
@@ -176,7 +200,8 @@ export default function CourseLP({ c, checkout }) {
         {c.close[0] && <p className="skt">{c.close[0]}</p>}
         <h2>{c.close[1]}</h2>
         <p>{c.close[2]}</p>
-        <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>
+        {sf ? <div className="btns" style={{ justifyContent: 'center' }}><a className="btn btn-primary" href="#free-lesson">{sf.link || 'Start Module 1 free'}</a><a className="btn btn-ghost" href={checkout}>{sf.unlockLabel || 'Or unlock the full course'}</a></div>
+          : <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>}
         <p className="cl-more">Want to keep going? <a href="/wisdom-school">Wisdom School Plus</a> opens our full library of learning pathways and certificate programs.</p>
       </div></section>
     </>

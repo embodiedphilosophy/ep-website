@@ -1,0 +1,77 @@
+/* Course dashboard (app/learn/Dashboard.js) and welcome page (app/learn/<slug>/welcome) */
+.ld-head{background:var(--pine);color:var(--ivory);padding:44px 0 34px}
+.ld-head .eyebrow{color:var(--ochre)}
+.ld-head h1{color:var(--ivory);margin:6px 0 4px}
+.ld-sub{font-family:var(--font-serif);font-size:22px;color:#E4D9C2;margin:0}
+.ld-head-in{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.ld-progress p{margin:8px 0 0;font-size:14px;color:#E4D9C2}
+.ld-pips{display:flex;gap:6px}
+.ld-pips span{width:38px;height:6px;border-radius:3px;background:rgba(250,245,235,.22)}
+.ld-pips span.on{background:var(--ochre)}
+
+.ld-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;padding-top:36px;padding-bottom:72px}
+.ld-nav{position:sticky;top:90px;align-self:start}
+.ld-nav ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--ivory)}
+.ld-nav li+li{border-top:1px solid var(--line)}
+.ld-nav a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:13px 14px;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.35}
+.ld-nav li.locked a{color:var(--ink-soft)}
+.ld-nav li.open a:hover,.ld-nav li.locked a:hover{background:var(--cream)}
+.ld-nav li.bonus a{font-size:13.5px}
+.ld-n{font-family:var(--font-serif);font-size:20px;color:var(--terra);text-align:center}
+.ld-lock{color:var(--ink-soft);flex:none}
+.ld-done{color:var(--pine);display:inline-flex}
+
+.ld-main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.ld-card{background:var(--ivory);border:1px solid var(--line);padding:28px 30px;min-width:0}
+.ld-card h2{font-size:32px;margin:6px 0 0}
+.ld-card-head{margin-bottom:16px}
+.ld-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.ld-tag.free{color:var(--terra);font-weight:600}
+.ld-current{border:2px solid var(--ink)}
+.ld-text{color:var(--ink-soft);margin:16px 0 0}
+.ld-notes{margin:12px 0 18px 18px;font-size:15px}
+.ld-notes li{padding:3px 0}
+.ld-welcome{background:var(--sand);padding:12px 16px;margin:0 0 16px;font-size:15px}
+.ld-next{margin:16px 0 0}
+.ld-player-wait{aspect-ratio:16/9;background:var(--cream)}
+.ld-gate{background:var(--cream);padding:26px 24px}
+.ld-gate p{margin:0 0 16px}
+.ld-locked{background:var(--cream);border-style:dashed}
+.ld-locked h2,.ld-locked .ld-text{opacity:.78}
+.ld-unlock-link{display:inline-block;margin-top:14px;color:var(--terra);font-weight:600}
+.ld-unlock{background:var(--pine);color:var(--ivory);padding:34px 32px;scroll-margin-top:90px}
+.ld-unlock.ready{box-shadow:0 0 0 4px var(--ochre)}
+.ld-unlock .eyebrow{color:var(--ochre)}
+.ld-unlock h2{color:var(--ivory);font-size:34px;margin:6px 0 12px}
+.ld-unlock p{color:#E4D9C2}
+.ld-includes{margin:16px 0 24px 18px;color:var(--ivory);font-size:15px}
+.ld-includes li{padding:3px 0}
+.ld-small{font-size:13.5px;margin-top:14px}
+.ld-paid{color:var(--ink-soft)}
+
+/* Welcome page (after paying) */
+.lw-done{background:var(--pine);color:var(--ivory);padding:56px 0 46px;text-align:center}
+.lw-done h1{color:var(--ivory);margin:8px 0 12px}
+.lw-done p{color:#E4D9C2;max-width:620px;margin:0 auto 10px}
+.lw-done .eyebrow{color:var(--ochre)}
+.lw-done .btns{justify-content:center;margin-top:20px}
+.lw-done .btn-ghost{color:var(--ivory);border-color:rgba(250,245,235,.5)}
+.lw-offer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.lw-parts{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--ivory)}
+.lw-parts li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:13px 16px;font-size:15px}
+.lw-parts li+li{border-top:1px solid var(--line)}
+.lw-parts b{font-family:var(--font-serif);font-size:18px;color:var(--terra);font-weight:600}
+.lw-buy{background:var(--cream);padding:26px 24px;margin-top:22px}
+.lw-buy .amt{font-family:var(--font-serif);font-size:46px;line-height:1;margin:6px 0 10px}
+.lw-skip{display:inline-block;margin-top:14px;font-size:14px;color:var(--ink-soft)}
+
+@media(max-width:860px){
+  .ld-body{grid-template-columns:1fr;gap:20px;padding-top:20px}
+  .ld-nav{position:static}
+  .ld-card{padding:22px 18px}
+  .ld-card h2{font-size:27px}
+  .ld-unlock{padding:26px 20px}
+  .ld-unlock h2{font-size:28px}
+  .lw-offer{grid-template-columns:1fr;gap:20px}
+  .lw-parts li{grid-template-columns:84px 1fr}
+}

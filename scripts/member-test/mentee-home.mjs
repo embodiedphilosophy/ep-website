@@ -70,7 +70,7 @@ const now = Date.parse('2026-10-21T07:30:00Z');
 const sl = await CAL.openSlots('ET1', '2026-11-23', '2026-11-27', now);
 assert.deepEqual(sl.map(s => s.start), ['2026-11-24T18:00:00Z'], 'only available times, only Calendly links');
 const q = new URL(urls.find(u => u.includes('available_times'))); assert.ok(Date.parse(q.searchParams.get('end_time')) - Date.parse(q.searchParams.get('start_time')) <= 7 * 864e5, 'never asks for more than 7 days');
-assert.deepEqual(await CAL.bookedFor('ET1', 'Maya@x.com', now), { start: '2026-11-25T18:00:00Z', url: 'https://zoom.us/j/1', uuid: 'EV1', answers: [{ q: 'What I want to work on', a: 'Task language in my cueing.' }, { q: 'Where I am on the offering', a: 'Group named.' }] }, 'matches the one-to-one event type only; what the mentee wrote comes with it, in the order asked, blanks left out');
+assert.deepEqual(await CAL.bookedFor('ET1', 'Maya@x.com', now), { start: '2026-11-25T18:00:00Z', url: 'https://zoom.us/j/1', uuid: 'EV1', eventType: 'ET1', answers: [{ q: 'What I want to work on', a: 'Task language in my cueing.' }, { q: 'Where I am on the offering', a: 'Group named.' }] }, 'matches the one-to-one event type only; what the mentee wrote comes with it, in the order asked, blanks left out');
 const up = await CAL.upcomingBookings('ET1', { now });
 assert.deepEqual(up.map(x => [x.uuid, x.name, x.answers.length]), [['EV1', 'Maya R', 2], ['EV2', 'Sam T', 0]], 'the one-to-one event type only, soonest first, with who booked and what they wrote');
 assert.deepEqual(CAL.summaryOf([{ question: 'b', answer: ' two ', position: 1 }, { question: 'a', answer: 'one', position: 0 }, { question: 'c', answer: '  ' }]), [{ q: 'a', a: 'one' }, { q: 'b', a: 'two' }]);

@@ -44,3 +44,20 @@ const card = openCards({ events: [], tier: 'mentee', today: '2027-01-10', mentor
 assert.equal(card.primary.href, GUEST_URL);
 assert.match(card.nextLine, /with Mary/);
 console.log('mentors: ok');
+
+// A mentor's typed times, checked (lib/mentee/mentors.js cleanHours)
+const { cleanHours } = await import('../../lib/mentee/mentors.js');
+const R = { from: '2027-01-01', to: '2027-01-31', today: '2027-01-10' };
+assert.deepEqual(cleanHours({ '2027-01-25': [{ from: '19:00', to: '21:00' }, { from: '17:00', to: '18:00' }] }, R).days['2027-01-25'], [{ from: '17:00', to: '18:00' }, { from: '19:00', to: '21:00' }], 'sorted');
+assert.deepEqual(cleanHours({ '2027-01-26': [] }, R).days, { '2027-01-26': [] }, 'an empty day closes it');
+assert.match(cleanHours({ '2027-01-05': [{ from: '18:00', to: '19:00' }] }, R).error, /already passed/);
+assert.match(cleanHours({ '2027-02-02': [{ from: '18:00', to: '19:00' }] }, R).error, /outside your one-to-one dates/);
+assert.match(cleanHours({ '2027-01-25': [{ from: '21:00', to: '18:00' }] }, R).error, /start before its end/);
+assert.match(cleanHours({ '2027-01-25': [{ from: '18:00', to: '20:00' }, { from: '19:00', to: '21:00' }] }, R).error, /overlap/);
+assert.match(cleanHours({ 'Jan 25': [] }, R).error, /isn’t a date/);
+// The Today card says times are coming, or fully booked, instead of "Book a time"
+const soon = openCards({ events: [], tier: 'mentee', today: '2027-01-10', mentors: rows, times: 'soon' }).find(c => c.key === 'mentor');
+assert.match(soon.nextLine, /times coming soon/); assert.notEqual(soon.primary.label, 'Book a time');
+assert.match(openCards({ events: [], tier: 'mentee', today: '2027-01-10', mentors: rows, times: 'full' }).find(c => c.key === 'mentor').nextLine, /fully booked/);
+assert.equal(openCards({ events: [], tier: 'mentee', today: '2027-01-10', mentors: rows, times: 'open' }).find(c => c.key === 'mentor').primary.label, 'Book a time');
+console.log('mentor times: ok');

@@ -441,6 +441,9 @@
       return { k: '1-' + (win ? win.from : localDay(bk.start)), w1: w1, w2: 'Booked ' + day, tx: rwText(title, line, extra), bt: bt };
     }
     if (!win) return { k: '1-' + w.today.slice(0, 7) + '-99', w1: w1, tx: rwText(title, 'The next window will be announced here.') };
+    // The mentor hasn't opened any times in this window yet (Ops → One-to-ones → Your times): say so instead of "Booking open"
+    if (o.times === 'soon') return { k: '1-' + win.from, w1: w1, w2: 'Times coming soon', tx: rwText(title, esc(mf) + ' will open times for this window soon. They’ll appear here, ready to book.', bringBox(y)) };
+    if (o.times === 'full') return { k: '1-' + win.from, w1: w1, w2: 'Fully booked', tx: rwText(title, 'Every time in this window is taken. If you still need one, send a message and we’ll find a way.'), bt: ext(o.messageUrl, 'Message Jacob', 'esu-btn out sm') };
     var chips = o.slots && o.slots.length ? '<div class="esu-slots" style="margin:10px 0 0">' + o.slots.slice(0, 3).map(function (sl) { return ext(sl.url, esc(dmyT(sl.start)) + ' · ' + esc(hmT(sl.start)), 'esu-slot'); }).join('') + '</div>' : '';
     return { k: '1-' + win.from, w1: w1, w2: 'Booking open', tx: rwText(title, esc(oo.line) || '45 minutes. When you book, add a few lines on what you’d like to talk about.', bringBox(y) + chips), bt: ext(o.bookingUrl, 'See times', 'esu-btn out sm') };
   }
@@ -978,8 +981,9 @@
   }
   function oneRowS(wn, o) {
     var bk = o.booked, inWin = bk && localDay(bk.start) >= wn.from && localDay(bk.start) <= wn.to;
-    var act = inWin ? '<span class="esu-in-ok">Booked ' + esc(fmtTime(bk.start, { weekday: 'short' }) + ' ' + fmtTime(bk.start, { day: 'numeric' }) + ', ' + hmT(bk.start)) + '</span>' : wn.open && safeUrl(o.bookingUrl) ? ext(o.bookingUrl, 'See times', 'esu-btn out sm') : '';
-    return srow(wn.from, 'One-to-ones', 'one', 'One-to-one window · until ' + esc(dmy(wn.to)), '45 minutes with ' + esc(o.mentorFirst || 'Jacob') + ', UK evenings.' + (wn.open && !inWin ? ' Booking is open.' : ''), act);
+    var soon = o.times === 'soon' || o.times === 'full'; // no times to book: none opened yet by the mentor on duty, or all taken
+    var act = inWin ? '<span class="esu-in-ok">Booked ' + esc(fmtTime(bk.start, { weekday: 'short' }) + ' ' + fmtTime(bk.start, { day: 'numeric' }) + ', ' + hmT(bk.start)) + '</span>' : wn.open && !soon && safeUrl(o.bookingUrl) ? ext(o.bookingUrl, 'See times', 'esu-btn out sm') : '';
+    return srow(wn.from, 'One-to-ones', 'one', 'One-to-one window · until ' + esc(dmy(wn.to)), '45 minutes with ' + esc(o.mentorFirst || 'Jacob') + ', UK evenings.' + (wn.open && !inWin ? (o.times === 'full' ? ' Fully booked.' : soon ? ' Times coming soon.' : ' Booking is open.') : ''), act);
   }
   function scheduleCard(w) {
     var S = state.sched, h = w ? w.home : null, f = state.sFilter || 'all', today = (w && w.today) || localToday();

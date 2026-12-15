@@ -2,7 +2,10 @@ import { canEditAds } from '@/lib/ops/nav';
 import { readPlain } from '@/lib/ops/store';
 import { timeline, kindLabel, toCampaign } from '@/lib/ops/ads';
 import { dueToday } from '@/lib/ops/adstart';
+import { readProposals } from '@/lib/ops/adsproposals';
+import { planShift } from '@/lib/ops/adsfail';
 import StopButton from './StopButton';
+import ProposalCard from './ProposalCard';
 import { todayET } from '@/lib/events';
 import Shell, { opsUser } from '../Shell';
 import SiteEditor from '../content/SiteEditor';
@@ -20,6 +23,16 @@ export default async function AdsPage({ searchParams }) {
   // A fresh read: Stop and the morning run change the sheet, and the 60-second copy each server keeps would show a stopped campaign as running
   const data = await readPlain('Ads Schedule').catch(() => null);
   const today = todayET();
+  // Day-8 proposals waiting for a yes, each with exactly what approving would change
+  const windowRows = (await readPlain('Site PWYC Windows').catch(() => null))?.rows || [];
+  const pending = (await readProposals().catch(() => [])).filter(p => ['pending', 'applying'].includes(p.status)).map(p => {
+    let plan = null, error = '';
+    try { plan = p.status === 'applying' ? JSON.parse(p.plan) : planShift(data?.rows || [], Number(p.campaign_row), today, windowRows); } catch (e) { error = e.message; }
+    const f = s => s.replace(/^\d{4}-/, '');
+    return { id: p.id, title: `${p.campaign} has failed its day-8 check`, why: p.why, error,
+      summary: error ? error : windowRows.length ? `Approving pauses it and moves ${plan.shifts.length} later course${plan.shifts.length === 1 ? '' : 's'} a week earlier, on the schedule and on the site.` : 'The site’s pay-what-you-can windows aren’t in the sheet yet (Settings › Pay-what-you-can windows › Create it), so this can’t be approved yet.',
+      moves: plan ? plan.shifts.map(s => `${s.campaign}: ${f(s.from.starts)} → ${f(s.to.starts)}`) : [] };
+  });
   const cs = data ? data.rows.map(r => toCampaign(r.values, r.row)) : [];
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
   const started = cs.filter(c => c.status === 'running' && c.started && c.started >= since);
@@ -28,6 +41,7 @@ export default async function AdsPage({ searchParams }) {
   const t = data ? timeline(data.rows, RANGE[0], RANGE[1], todayET()) : null;
   return (
     <Shell user={user} current="ads" eyebrow="Dec 2026 to May 2027" title="Ads">
+      {pending.length > 0 && <section className="ops-ads-now" id="proposals" aria-label="Needs your yes"><h2 className="ops-sub">Needs your yes</h2><ul>{pending.map(p => <ProposalCard key={p.id} {...p} />)}</ul></section>}
       {(started.length > 0 || askFor || waiting.length > 0) && <section className="ops-ads-now" id="started" aria-label="This morning">
         {askFor && <p className="ops-stop-ask"><StopButton row={askFor.row} name={askFor.campaign} ask /></p>}
         {started.length > 0 && <><h2 className="ops-sub">Started this morning</h2><ul>{started.map(c => <li key={c.row}><span><b>{c.campaign}</b><small>Started {new Date(c.started).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</small></span><StopButton row={c.row} name={c.campaign} /></li>)}</ul></>}

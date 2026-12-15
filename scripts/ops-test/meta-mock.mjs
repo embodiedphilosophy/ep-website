@@ -12,6 +12,7 @@ let S = reset();
 function reset() {
   return {
     pixelAgeHours: 2, month: 1200, today: 40,
+    insights: {}, // campaign id → { spend, value } over the last 7 days
     // id → { name, status, adsets: [{ id, status, daily (cents) }] }
     campaigns: {
       C_PWYC2: { name: 'PWYC 2: Embodied Anatomy', status: 'PAUSED', adsets: [{ id: 'S1', status: 'PAUSED', daily: 4000 }, { id: 'S2', status: 'PAUSED', daily: 2000 }] },
@@ -29,14 +30,16 @@ http.createServer(async (req, res) => {
   if (req.method === 'GET' && p === '_state') return send(res, 200, S);
   if (req.method === 'POST' && S.campaigns[p]) {
     const f = new URLSearchParams(await body(req)), st = f.get('status');
+    if (f.get('stop_time')) { S.campaigns[p].stop_time = f.get('stop_time'); log('SET STOP_TIME', p, f.get('stop_time')); return send(res, 200, { success: true }); }
     if (!['ACTIVE', 'PAUSED'].includes(st)) return send(res, 400, { error: 'bad status' });
     S.campaigns[p].status = st; S.campaigns[p].adsets.forEach(a => a.status = st); log('SET STATUS', p, st); return send(res, 200, { success: true });
   }
   if (req.method !== 'GET') { log('REFUSED', req.method, p); return send(res, 405, {}); }
-  const m = p.match(/^(C_\w+)(\/adsets)?$/);
+  const m = p.match(/^(C_\w+)(\/adsets|\/insights)?$/);
   if (m && S.campaigns[m[1]]) {
     const c = S.campaigns[m[1]];
-    return send(res, 200, m[2] ? { data: c.adsets.map(a => ({ id: a.id, effective_status: a.status, daily_budget: String(a.daily) })) } : { id: m[1], name: c.name, status: c.status });
+    if (m[2] === '/insights') { const i = S.insights[m[1]]; return send(res, 200, { data: i ? [{ spend: String(i.spend), action_values: [{ action_type: 'omni_purchase', value: String(i.value) }] }] : [] }); }
+    return send(res, 200, m[2] ? { data: c.adsets.map(a => ({ id: a.id, effective_status: a.status, daily_budget: String(a.daily) })) } : { id: m[1], name: c.name, status: c.status, stop_time: c.stop_time });
   }
   if (p === 'PIXEL1') return send(res, 200, { id: 'PIXEL1', last_fired_time: S.pixelAgeHours == null ? undefined : hoursAgo(S.pixelAgeHours) });
   if (/^act_\w+\/adsets$/.test(p)) return send(res, 200, { data: Object.values(S.campaigns).flatMap(c => c.adsets).filter(a => a.status === 'ACTIVE').map(a => ({ daily_budget: String(a.daily) })) });

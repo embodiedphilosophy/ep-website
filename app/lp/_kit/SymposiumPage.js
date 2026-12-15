@@ -1,6 +1,7 @@
 import { photoKey } from '@/lib/content';
 import { Rich, paras } from './SeasonPage';
 import EmailFirstCheckout from '@/components/EmailFirstCheckout';
+import MedresPay from '@/components/MedresPay';
 
 // The symposium landing page layout (first made for Meditation Resolution 2027): days that each pair a meditation and a
 // lecture, the idea panel, teachers, the source texts, a quotation, pay-what-you-can tiers, where next, questions and a close,
@@ -36,10 +37,14 @@ export function withSessions(days, rows) {
   });
 }
 
-// c: content (see app/lp/meditation-resolution/content.js); site: getSite() (teacher photos); checkout: the main link
-export default function SymposiumPage({ c, site = {}, checkout = '' }) {
+// c: content (see app/lp/meditation-resolution/content.js); site: getSite() (teacher photos); checkout: the main link.
+// pay: when sold through our own Stripe checkout (lib/purchases/stripecourse.js EVENTS), { slug, bumps }: the amount and any additions are
+// chosen in the join section (components/MedresPay.js) and every other button goes there.
+export default function SymposiumPage({ c, site = {}, checkout = '', pay = null }) {
   const h = c.hero || {}, intro = c.intro || {}, days = c.days || {}, limbs = c.limbs || {}, te = c.teachers || {}, src = c.source || {}, q = c.quote || {}, join = c.join || {}, next = c.next || {}, faq = c.faq || {}, end = c.closing || {};
   const medTime = c.times?.meditation || '', lecTime = d => d.lecture_time || c.times?.lecture || '';
+  const cta = (cls, label) => pay ? <a className={cls} href="#join">{label}</a>
+    : <EmailFirstCheckout className={cls} href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{label}</EmailFirstCheckout>;
   return (
     <div className="mr">
       <style>{CSS}</style>
@@ -52,7 +57,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
           {h.lede && <p className="mr-lede"><Rich text={h.lede} /></p>}
           {list(h.facts).length > 0 && <ul className="mr-facts">{list(h.facts).filter(Boolean).map(f => <li key={f}>{f}</li>)}</ul>}
           <div className="mr-btns">
-            {h.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-gold" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{h.cta_label}</EmailFirstCheckout>}
+            {h.cta_label && cta('mr-btn mr-btn-gold', h.cta_label)}
             {h.cta2_label && <a className="mr-btn mr-btn-line" href={h.cta2_href || '#days'}>{h.cta2_label}</a>}
           </div>
         </div>
@@ -153,6 +158,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
         {join.label && <span className="mr-label mr-label-ink">{join.label}</span>}
         {join.heading && <h2 className="mr-h2">{join.heading}</h2>}
         {join.intro && <p className="mr-intro"><Rich text={join.intro} /></p>}
+        {pay ? <MedresPay slug={pay.slug} tiers={list(join.tiers).filter(t => t?.name)} bumps={pay.bumps} /> : <>
         <div className="mr-tiers">
           {list(join.tiers).filter(t => t?.name).map(t => (
             <article key={t.name} className={`mr-tier${t.suggested ? ' on' : ''}`}>
@@ -162,9 +168,10 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
           ))}
         </div>
         <div className="mr-center">
-          {join.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-indigo" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{join.cta_label}</EmailFirstCheckout>}
+          {join.cta_label && cta('mr-btn mr-btn-indigo', join.cta_label)}
           {join.note && <p><Rich text={join.note} /></p>}
         </div>
+        </>}
       </div></section>}
 
       {list(next.list).length > 0 && <section className="mr-sec mr-blue"><div className="wrap">
@@ -186,7 +193,7 @@ export default function SymposiumPage({ c, site = {}, checkout = '' }) {
         <Rings />
         {end.sanskrit && <p className="mr-skt">{end.sanskrit}</p>}
         {end.heading && <h2>{end.heading}</h2>}
-        {end.cta_label && <EmailFirstCheckout className="mr-btn mr-btn-gold" href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{end.cta_label}</EmailFirstCheckout>}
+        {end.cta_label && cta('mr-btn mr-btn-gold', end.cta_label)}
       </div></section>}
     </div>
   );
@@ -312,6 +319,23 @@ const CSS = `
 .mr-tier.on .amt{color:var(--gold)}.mr-tier.on p{color:rgba(251,248,241,.85)}
 .mr-badge{position:absolute;top:-12px;left:22px}
 .mr-center{text-align:center;margin-top:42px}
+/* our own checkout (components/MedresPay.js) */
+.mrp button.mr-tier{font:inherit;text-align:left;border:0;cursor:pointer}
+.mrp-pick{cursor:pointer;outline:2px solid transparent;transition:outline-color .15s}
+.mrp-pick:not(.on):hover{outline-color:var(--indigo)}
+.mrp-amt{display:flex;align-items:baseline;gap:4px}.mrp-amt span{font-size:1em}
+.mrp-amt input{width:100%;max-width:140px;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px solid currentColor;outline:none;padding:0}
+.mrp-bumps{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.mrp-bumps-intro{margin:0;font-size:15px;color:#4B4469}
+.mrp-bump{display:flex;gap:14px;align-items:flex-start;background:var(--ivory);border:2px dashed var(--plum);padding:16px 18px;cursor:pointer}
+.mrp-bump.on{border-style:solid;border-color:var(--indigo);background:#fff}
+.mrp-bump input{width:22px;height:22px;margin-top:2px;accent-color:var(--indigo);flex:none}
+.mrp-bump b{font-size:17px}.mrp-bump s{margin-left:6px;color:#7B7397}.mrp-bump em{display:block;font-style:normal;font-size:15px;color:#4B4469;margin-top:4px}
+.mrp-email{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-top:28px;max-width:560px}
+.mrp-email input{font:inherit;font-weight:400;font-size:17px;padding:12px 14px;border:2px solid var(--indigo);background:#fff;color:var(--indigo)}
+.mrp-email small{font-weight:400;font-size:13px}
+.mrp-err{margin:14px 0 0;font-weight:600;color:var(--plum)}
+.mrp-go[disabled]{opacity:.7;cursor:wait}
 .mr-center p{font-size:14px;margin:14px 0 0}
 
 /* next */

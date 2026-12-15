@@ -4,6 +4,7 @@ import SymposiumPage, { withSessions } from '../_kit/SymposiumPage';
 import lp from './lp';
 import { programSessions } from '@/lib/lp/sessions';
 import DEFAULTS from './content';
+import { usesStripeCheckout, itemFor } from '@/lib/purchases/stripecourse';
 
 // Every word, picture, price, time and link is edited in Ops (Programs → Meditation Resolution → Landing page) and saved to the
 // "Site Landing Pages" tab; until then (or when the tab can't be read) the page shows content.js.
@@ -26,5 +27,7 @@ export default async function MeditationResolution() {
   const rows = await programSessions(lp.series).catch(() => null);
   const c = { ...c0, days: { ...(c0.days || {}), list: withSessions(c0.days?.list, rows) } };
   const checkout = (c.checkout?.key && site.links[c.checkout.key]) || c.checkout?.url || site.links[lp.checkoutKey] || lp.checkout;
-  return <SymposiumPage c={c} site={site} checkout={checkout} />;
+  // Our own Stripe checkout when STRIPE_COURSE_CHECKOUT names this page (lib/purchases/stripecourse.js); else the Kit checkout as before
+  const pay = usesStripeCheckout(SLUG) ? { slug: SLUG, bumps: itemFor(SLUG).bumps.map(({ key, name, cents, usual, text }) => ({ key, name, cents, usual, text })) } : null;
+  return <SymposiumPage c={c} site={site} checkout={checkout} pay={pay} />;
 }

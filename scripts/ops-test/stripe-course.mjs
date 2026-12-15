@@ -23,7 +23,7 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise(r => server.listen(4567, r));
 const WH = 'whsec_test';
-Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy' });
+Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy,meditation-resolution' });
 delete process.env.DATABASE_URL; delete process.env.PURCHASE_PIPELINE;
 
 const db = new PGlite();
@@ -80,5 +80,26 @@ assert.ok(log.some(l => l.startsWith('POST /kit/sequences/2938981/subscribers'))
 r = await send({ type: 'checkout.session.completed', data: { object: { ...session, id: 'cs_r', metadata: { booking: 'B9' }, payment_status: 'unpaid' } } });
 assert.equal(r.json.skipped, 'not paid');
 
+// Meditation Resolution: the registered tag (the Zoom emails), what they gave as the Meditation Pass / Wisdom School credit, Haṃsa and the
+// chakra sādhanā in Circle (+ the Haṃsa tag), no course follow-up emails
+log.length = 0;
+const mr = S.itemFor('meditation-resolution');
+const s3 = { ...session, id: 'cs_test_mr', amount_total: 2700 + 4700 + 4700, metadata: S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa', 'chakra'], email: 'm@example.com' }).metadata, customer_details: { email: 'm@example.com' } };
+r = await send({ type: 'checkout.session.completed', data: { object: s3 } });
+assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+const w3 = log.filter(l => /^(POST|PUT)/.test(l));
+assert.ok(w3.some(l => l.startsWith('POST /kit/tags/26240079/subscribers') && l.includes('m@example.com')), 'MedRes registered tag');
+assert.ok(w3.some(l => /\/kit\/(subscribers|custom_fields)/.test(l) && l.includes('medres_credit') && l.includes('27')), 'medres_credit = 27');
+assert.ok(w3.some(l => l.includes('"space_id":2896984')) && w3.some(l => l.includes('"space_id":2956161')) && !w3.some(l => l.includes('"space_id":2900101')), 'Haṃsa + Chakra spaces only');
+assert.ok(w3.some(l => l.startsWith('POST /kit/tags/24372059/subscribers')), 'Haṃsa tag');
+assert.ok(!w3.some(l => l.includes('/sequences/')), 'no course follow-up for MedRes');
+assert.ok(w3.find(l => l.startsWith('POST /meta/')).includes('"value":121'), 'Meta: the whole payment');
+
+// A free place: no Stripe, just the registered tag
+log.length = 0;
+const fr = await S.registerFree(mr, 'guest@example.com');
+assert.ok(fr.url.endsWith('/lp/meditation-resolution/thanks'));
+assert.ok(log.some(l => l.startsWith('POST /kit/tags/26240079/subscribers') && l.includes('guest@example.com')) && !log.some(l => l.startsWith('POST /meta/')));
+
 server.close();
-console.log('ok stripe course checkout: forged refused; Circle course + Toolkit; PWYC follow-up by amount; one Meta event; anonymous Ops row; no double fulfil; no Toolkit without the tick');
+console.log('ok stripe checkout (courses + Meditation Resolution): forged refused; Circle course + Toolkit; PWYC follow-up by amount; one Meta event; anonymous Ops row; no double fulfil; no Toolkit without the tick');

@@ -40,7 +40,8 @@ export default function MedresThanks({ base, lecture, passMonthly = '$9.99', das
     let tries = 0, stop = false, t;
     const ask = async () => {
       try {
-        const r = await fetch('/api/lp/medres-gift', { cache: 'no-store' }).then(x => x.json());
+        const sid = new URLSearchParams(window.location.search).get('s');   // after our own Stripe checkout: the payment itself says the gift
+        const r = await fetch(`/api/lp/medres-gift${sid ? `?s=${encodeURIComponent(sid)}` : ''}`, { cache: 'no-store' }).then(x => x.json());
         if (stop) return;
         if (r.plans) setD(r);
         if (r.known && !r.found && ++tries < 8) t = setTimeout(ask, 2500);   // Kit may not have told us yet

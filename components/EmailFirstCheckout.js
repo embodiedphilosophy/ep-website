@@ -18,7 +18,7 @@ function fbcOf(u) {
   return u.fbclid ? `fb.1.${Date.now()}.${u.fbclid}` : '';
 }
 
-export default function EmailFirstCheckout({ href, className, children }) {
+export default function EmailFirstCheckout({ href, className, children, title = 'Where should we send your course?', text = 'Your course invitation goes to this address. Next you’ll choose your amount on our secure checkout.' }) {
   const dlg = useRef(null), uid = useId(), titleId = `efc-title-${uid}`, emailId = `efc-email-${uid}`;
   const [email, setEmail] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const open = e => { if (!dlg.current?.showModal) return; e.preventDefault(); setErr(''); dlg.current.showModal(); };
@@ -45,8 +45,8 @@ export default function EmailFirstCheckout({ href, className, children }) {
       <dialog ref={dlg} className="efc" aria-labelledby={titleId} onClick={e => { if (e.target === dlg.current) dlg.current.close(); }}>
         <form onSubmit={go} className="efc-box">
           <button type="button" className="efc-x" aria-label="Close" onClick={() => dlg.current?.close()}>×</button>
-          <h3 id={titleId}>Where should we send your course?</h3>
-          <p>Your course invitation goes to this address. Next you’ll choose your amount on our secure checkout.</p>
+          <h3 id={titleId}>{title}</h3>
+          <p>{text}</p>
           <label className="efc-label" htmlFor={emailId}>Your email</label>
           <input id={emailId} type="email" required autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
           {err && <p className="efc-err" role="alert">{err}</p>}

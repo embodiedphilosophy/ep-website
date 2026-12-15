@@ -42,5 +42,16 @@ const k1 = S.numericKey('cs_test_1'), k2 = S.numericKey('cs_test_2');
 ck('purchase key: stable, distinct, a safe whole number above Kit’s ids', k1 === S.numericKey('cs_test_1') && k1 !== k2 && Number.isSafeInteger(k1) && k1 > 1e15);
 ck('the thank-you back-up ignores anything that isn’t a session id', (await S.sessionForThanks('embodied-anatomy', 'not-a-session')) === null);
 
+// Meditation Resolution (an event): free allowed, several bumps, its own pages
+const mr = S.itemFor('meditation-resolution');
+ck('MedRes: on only when named (no Circle space needed)', S.usesStripeCheckout('meditation-resolution', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'meditation-resolution' }) && !S.usesStripeCheckout('meditation-resolution', { STRIPE_SECRET_KEY: 'x' }));
+ck('MedRes: $0 is a free place; 50¢ is refused; $27 is fine', S.checkAmount(mr, 0).cents === 0 && !!S.checkAmount(mr, 0.5).error && S.checkAmount(mr, 27).cents === 2700);
+ck('a course still refuses $0', !!S.checkAmount(f, 0).error);
+const mb = S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa', 'yp', 'not-a-bump'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com' });
+ck('MedRes: the place + Haṃsa $47 + certificate $127, unknown keys ignored', mb.line_items.length === 3 && mb.line_items[1].price_data.unit_amount === 4700 && mb.line_items[2].price_data.unit_amount === 12700 && mb.metadata.bumps === 'hamsa,yp' && mb.metadata.bump_cents === '17400');
+ck('MedRes: back to its thank-you page with the session id', mb.success_url === 'https://www.embodiedphilosophy.com/lp/meditation-resolution/thanks?s={CHECKOUT_SESSION_ID}' && mb.cancel_url.endsWith('/lp/meditation-resolution#join'));
+const mr2 = S.readSession({ id: 'cs_m', status: 'complete', payment_status: 'paid', amount_total: 20100, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: mb.metadata });
+ck('MedRes session read back: its two bumps', mr2.item.slug === 'meditation-resolution' && mr2.bumps.map(b => b.key).join() === 'hamsa,yp' && mr2.f === null);
+
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
 process.exit(bad ? 1 : 0);

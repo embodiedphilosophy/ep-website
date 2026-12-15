@@ -5,6 +5,9 @@ A page in Circle at `/c/library`, drawn by `public/circle/library.js` (loaded by
 ## Set up in Circle
 Make a space whose address is `/c/library` (Circle may add a short code; that works too). Nothing to paste.
 
+## One source (Dec 15 2026)
+The Library reads the **Course Library catalog** (the `catalog` tab ep-ops writes) and nothing else, once ep-ops has moved the old sheets onto it (Website › Course Library › Member Library › "Move the old Library sheets"). Each catalog row carries its Library fields: `library` (blank = on the website and in the Library, `hide` = website only, `only` = Library only, never a /courses card), `library_topic` (the heading), `library_topic_2`, `library_level`, `library_label` (the badge), `library_note`, `library_url` (where members go; blank = the /courses page), `library_access` (blank = from the access level), `library_key` (the heading the item had before, so stars survive). The topic order is the `catalog_topics` tab. Until any row has a Library field, the old sheets below are still read (`catalogMoved` in `lib/library/load.js`), so ep-ops and this site can go live in either order. After the move, the sections below describe the old sheets, kept for reference.
+
 ## What staff enter: Ops → Settings → Library
 One row per item (the tab `Library Items` on the calendar sheet; Ops makes it the first time). Columns: **department** (the order of departments is the order of the rows), **level** (Foundations, Deepening or Advanced), **label** (the small line, e.g. "Learning pathway", "Sādhana School · Fall"), **title**, **teachers**, **url** (the Circle space or course link), **access**, **publish**.
 

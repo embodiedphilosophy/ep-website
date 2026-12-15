@@ -92,3 +92,38 @@ console.log('library: ok');
   if (lib.items[0].checkout !== 'https://ss.embodiedphilosophy.com/checkout/x') throw new Error('checkout carried');
   console.log('library checkout: ok');
 }
+{
+  // One source (Dec 15 2026): once any catalog row carries a Library field, the Library reads the catalog alone
+  const base = { status: 'published', access: 'wisdom_school', programme: 'wisdom_school', depth: 'Deepen', kind: 'Course', included: 'Ten sessions', teachers: '[{"name":"A. Teacher"}]' };
+  const rows = [
+    { ...base, offering_id: 'tantra-i', title: 'Tantra I', library_topic: 'Tantra', library_key: 'Courses', library_url: 'https://ss.embodiedphilosophy.com/c/tantra-i', checkout_url: 'https://ss.embodiedphilosophy.com/checkout/t' },
+    { ...base, offering_id: 'path', title: 'Tantra Pathway', library: 'only', library_topic: 'Tantra', library_level: 'Advanced', library_label: 'Learning pathway', library_url: 'https://ss.embodiedphilosophy.com/c/path', library_access: 'everyone', included: '' },
+    { ...base, offering_id: 'web-only', title: 'Website Only', library: 'hide' },
+    { ...base, offering_id: 'plain', title: 'Plain Listing', programme: 'seasonal' },
+    { ...base, offering_id: 'draft', title: 'Draft', status: 'draft', library_topic: 'Tantra' },
+    { ...base, offering_id: 'broken', title: 'No Included', included: '' },
+    { ...base, offering_id: 'nolink', title: 'Only, no link', library: 'only', library_topic: 'Tantra' },
+  ];
+  assert.equal(L.catalogMoved(rows), true);
+  assert.equal(L.catalogMoved([{ ...base, offering_id: 'x', title: 'X' }]), false, 'no Library field yet: the old sheets are still read');
+  const lib = L.libraryFromCatalog(rows);
+  const t = n => lib.find(r => r.title === n);
+  assert.deepEqual(lib.map(r => r.title).sort(), ['Plain Listing', 'Tantra I', 'Tantra Pathway'], 'published, not hidden, valid (or Library-only with a link)');
+  assert.equal(t('Tantra I').department, 'Tantra'); assert.equal(t('Tantra I').id_department, 'Courses', 'the star key stays the old heading');
+  assert.equal(t('Tantra I').url, 'https://ss.embodiedphilosophy.com/c/tantra-i'); assert.equal(t('Tantra I').access, 'wisdom');
+  assert.equal(t('Tantra I').checkout, 'https://ss.embodiedphilosophy.com/checkout/t');
+  assert.equal(t('Tantra Pathway').access, '', 'everyone'); assert.equal(t('Tantra Pathway').level, 'Advanced'); assert.equal(t('Tantra Pathway').label, 'Learning pathway');
+  assert.equal(t('Plain Listing').department, 'Seasonal Sādhanas', 'no topic: the programme, as before'); assert.equal(t('Plain Listing').url, 'https://www.embodiedphilosophy.com/courses/plain');
+  // stars: the id is the one the old Library gave (old heading + title), so a member's star still points at it
+  const shaped = L.shapeLibrary(lib, 'wisdom', false, ['tantra']);
+  assert.equal(shaped.items.find(i => i.title === 'Tantra I').id, L.itemId('Courses', 'Tantra I'));
+  assert.equal(shaped.departments[0].name, 'Tantra', 'the topic order comes first');
+  assert.equal(L.shapeLibrary(lib, 'none', false).items.some(i => i.title === 'Tantra I'), false, 'a Wisdom School item stays hidden from someone without it');
+  console.log('library one source: ok');
+}
+{
+  // A Library-only entry is never a card on /courses
+  const C = await import('../../lib/catalog.js');
+  assert.equal(C.libraryOnlyRow({ library: 'only' }), true); assert.equal(C.libraryOnlyRow({ library: 'ONLY ' }), true); assert.equal(C.libraryOnlyRow({ library: '' }), false); assert.equal(C.libraryOnlyRow({ library: 'hide' }), false);
+  console.log('library-only rows stay off /courses: ok');
+}

@@ -16,7 +16,7 @@ slugs.forEach((slug, i) => {
   const has = ['lp.js', 'lp.mjs'].find(f => fs.existsSync(path.join(dir, slug, f)));
   if (has) lines.push(`import m${i} from '@/app/lp/${slug}/${has.replace(/\.m?js$/, '')}';`);
   const src = fs.readFileSync(path.join(dir, slug, 'page.js'), 'utf8');
-  const t = (src.match(/metadata\s*=\s*\{[\s\S]*?title:\s*(['"`])((?:\\.|(?!\1).)*)\1/) || [])[2] || '';
+  const t = (src.match(/metadata\s*=\s*\{[\s\S]*?title:\s*(['"`])((?:\\.|(?!\1).)*)\1/) || src.match(/const PAGE_TITLE\s*=\s*(['"`])((?:\\.|(?!\1).)*)\1/) || [])[2] || ''; // PAGE_TITLE: a page whose metadata is worked out when it renders
   const title = t.replace(/\s+—\s+(Pay What You Can\s+—\s+)?Embodied Philosophy\s*$/i, '').trim();
   entries.push(`  { slug: ${JSON.stringify(slug)}, title: ${JSON.stringify(title)}${has ? `, ...m${i}` : ''} },`);
 });

@@ -325,7 +325,7 @@ const CSS = `
 /* our own checkout: the popup (components/MedresPay.js) */
 button.mrp-tier{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;outline:2px solid transparent;transition:outline-color .15s,transform .15s}
 button.mrp-tier:hover{outline-color:var(--indigo);transform:translateY(-2px)}
-.mrp-dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 32px);overflow:auto;border:none;padding:0;background:transparent;max-width:min(560px,calc(100vw - 24px));width:100%;color:var(--indigo)}
+.mrp-dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 32px);overflow:auto;border:none;padding:0;background:transparent;max-width:min(620px,calc(100vw - 24px));width:100%;color:var(--indigo)}
 .mrp-dlg::backdrop{background:rgba(22,21,27,.62)}
 .mrp-box{position:relative;background:var(--paper);padding:30px 28px 24px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--pink)}
 .mrp-box>.mr-label{align-self:flex-start}
@@ -346,11 +346,29 @@ button.mrp-tier:hover{outline-color:var(--indigo);transform:translateY(-2px)}
 .mrp-email{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .mrp-email input{font:inherit;font-weight:400;font-size:17px;padding:12px 14px;border:2px solid var(--indigo);background:#fff;color:var(--indigo)}
 .mrp-email small{font-weight:400;font-size:13px}
-.mrp-next{margin:0;font-size:14px;background:var(--cream);padding:10px 12px}
+.mrp-adds{border:0;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mrp-adds legend{font-family:var(--font-serif),serif;font-size:24px;font-weight:600;line-height:1.1;margin-bottom:10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.mrp-adds-tag{align-self:flex-start;font-family:var(--font-sans),sans-serif;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;background:var(--pink);color:var(--black);padding:5px 9px}
+.mrp-add{position:relative;display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;background:var(--ivory);border:2px solid rgba(42,35,79,.22);padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.mrp-add:hover{border-color:var(--indigo);transform:translateY(-1px)}
+.mrp-add input{position:absolute;opacity:0;pointer-events:none}
+.mrp-add:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.mrp-add-box{width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--indigo);font-size:20px;font-weight:700;line-height:1;color:var(--indigo);background:#fff}
+.mrp-add-body{display:flex;flex-direction:column;gap:3px}
+.mrp-add-body b{font-size:17px;line-height:1.2}
+.mrp-add-body small{font-size:13px;line-height:1.35;color:#4B4469}
+.mrp-add-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.mrp-add-price b{font-family:var(--font-serif),serif;font-size:28px;line-height:1;color:var(--plum)}
+.mrp-add-price s{font-size:13px;color:#7A7393}
+.mrp-add-price em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:var(--gold);color:var(--black);padding:3px 6px;margin-top:3px}
+.mrp-add.on{border-color:var(--indigo);background:#fff;box-shadow:inset 6px 0 0 var(--pink)}
+.mrp-add.on .mrp-add-box{background:var(--indigo);color:var(--ivory)}
+.mrp-sum{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:14px;background:var(--cream);padding:12px 14px;font-size:13.5px}
+.mrp-sum b{font-family:var(--font-serif),serif;font-size:26px;color:var(--plum);white-space:nowrap}
 .mrp-err{margin:0;font-weight:600;color:var(--plum)}
 .mrp-go{align-self:stretch;justify-content:center}.mrp-go[disabled]{opacity:.7;cursor:wait}
 .mrp-fine{margin:0;font-size:12.5px;text-align:center;color:#4B4469}
-@media (max-width:520px){.mrp-amts{grid-template-columns:1fr}.mrp-box{padding:26px 18px 20px}}
+@media (max-width:520px){.mrp-amts{grid-template-columns:1fr}.mrp-box{padding:26px 18px 20px}.mrp-add{grid-template-columns:28px 1fr;gap:10px 12px}.mrp-add-box{width:28px;height:28px;font-size:17px}.mrp-add-price{grid-column:2;flex-direction:row;align-items:baseline;gap:8px}}
 .mr-center p{font-size:14px;margin:14px 0 0}
 
 /* next */

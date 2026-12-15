@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { planChoices, stripePlans, todayInNewYork, flightFor } from '@/lib/retreat/rules';
+import { track as pixel } from '@/lib/track';
+import { trackCheckout } from '@/components/Tracking';
 
 // The live "Choose your room" section: places left per room type (from the Retreat Places and Retreat Bookings
 // tabs, through /api/retreat/availability) and the Reserve form, which holds a place and sends the guest on to
@@ -162,6 +164,9 @@ function ReserveForm({ room, code, onClose, onFull }) {
       if (res.ok && j.url) {
         // The page after the deposit checkout (/lp/way-of-the-waves/booked) finds the booking from here
         try { localStorage.setItem('ww-booking', JSON.stringify({ booking: j.booking, at: Date.now() })); } catch {}
+        // The Reserve form sends people to checkout by script, not a link, so Tracking.js doesn't see it: count it here
+        trackCheckout('checkout_click', j.url);
+        pixel('InitiateCheckout', { content_name: `${RETREAT} ${room.room_type}`, value: Number(room.deposit) || 0, currency: 'USD' });
         window.location.href = j.url; return;
       }
       if (res.status === 409 && /filled/i.test(j.error || '')) onFull();

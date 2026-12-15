@@ -353,11 +353,12 @@
     return '<div class="esu-bring"><b>Bring to your one-to-one</b> <span class="esu-mono">· nothing to tick</span><ul>' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   }
   // The summary box (amber), opened inside the one-to-one row
-  function sumEditor(y) {
+  function sumEditor(y, mf) {
+    mf = mf || 'Jacob';
     var yo = y.oneToOne || {}, sum = yo.summary, until = yo.editableUntil ? dmyT(yo.editableUntil) : '', tpl = (yo.template || []).join(' ');
-    return '<div style="background:#FBEFD9;border:1px solid #E8C98A;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-top:10px"><label for="esu-sum" style="display:flex;flex-direction:column;gap:6px;font-size:14px"><span><b>' + (sum ? 'Edit your summary' : 'Add your summary') + '</b>' + (sum ? '' : ' · needed before you meet') + '</span><span style="font-size:13px;color:#5A5346">What would you like to work on, discuss, or are you struggling with?' + (until ? ' Send it by ' + esc(until) + ' so Jacob can prepare.' : '') + '</span></label>' +
+    return '<div style="background:#FBEFD9;border:1px solid #E8C98A;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-top:10px"><label for="esu-sum" style="display:flex;flex-direction:column;gap:6px;font-size:14px"><span><b>' + (sum ? 'Edit your summary' : 'Add your summary') + '</b>' + (sum ? '' : ' · needed before you meet') + '</span><span style="font-size:13px;color:#5A5346">What would you like to work on, discuss, or are you struggling with?' + (until ? ' Send it by ' + esc(until) + ' so ' + esc(mf) + ' can prepare.' : '') + '</span></label>' +
       '<textarea id="esu-sum" class="esu-in" rows="4" maxlength="2000" data-in="yr-text" placeholder="' + esc(tpl) + '" style="min-height:110px">' + esc(yrState.text) + '</textarea>' +
-      (yrState.msg && yrState.msgFor === 'sum' ? '<p class="esu-err" role="alert">' + esc(yrState.msg) + '</p>' : '') + '<div class="esu-acts"><button type="button" class="esu-btn pri" data-act="yr-save-sum"' + (yrState.busy === 'sum' ? ' disabled' : '') + '>' + (yrState.busy === 'sum' ? 'Sending…' : 'Send to Jacob') + '</button><button type="button" class="esu-btn out" data-act="yr-edit-cancel">Cancel</button></div></div>';
+      (yrState.msg && yrState.msgFor === 'sum' ? '<p class="esu-err" role="alert">' + esc(yrState.msg) + '</p>' : '') + '<div class="esu-acts"><button type="button" class="esu-btn pri" data-act="yr-save-sum"' + (yrState.busy === 'sum' ? ' disabled' : '') + '>' + (yrState.busy === 'sum' ? 'Sending…' : 'Send to ' + esc(mf)) + '</button><button type="button" class="esu-btn out" data-act="yr-edit-cancel">Cancel</button></div></div>';
   }
 
   // ---- the rows ----
@@ -421,7 +422,8 @@
     return out;
   }
   function oneRow(w) {
-    var h = w.home, o = h.oneToOne, y = YR(w) || { oneToOne: {} }, yo = y.oneToOne || {}, bk = o.booked, win = o.window, sum = yo.summary, oo = ov(w, 'one-to-one'), title = esc(oo.title) || 'One-to-one with your mentor';
+    // mf: the mentor who holds this window (Ops → Settings → One-to-one mentors), e.g. Mary Reilly Nichols in January
+    var h = w.home, o = h.oneToOne, mf = o.mentorFirst || 'Jacob', y = YR(w) || { oneToOne: {} }, yo = y.oneToOne || {}, bk = o.booked, win = o.window, sum = yo.summary, oo = ov(w, 'one-to-one'), title = esc(oo.title) || 'One-to-one with ' + esc(mf);
     if (oo.hide) return null;
     var np = w.today.slice(0, 7).split('-').map(Number), nxt = np[1] === 12 ? (np[0] + 1) + '-01' : np[0] + '-' + String(np[1] + 1).padStart(2, '0'), nextName = dayFmt(nxt + '-15', { month: 'long' });
     if (bk && Date.parse(bk.start) + 36e5 < Date.now()) return { k: '1-' + localDay(bk.start), done: true, w1: 'Done', w2: dm(localDay(bk.start)), tx: rwText(title, 'Thank you. Your next one is in ' + esc(nextName) + '.') };
@@ -430,11 +432,11 @@
     if (bk) {
       var day = fmtTime(bk.start, { weekday: 'short' }) + ' ' + fmtTime(bk.start, { day: 'numeric' }), until = yo.editableUntil ? dmyT(yo.editableUntil) : '';
       var line, bt, extra = '';
-      if (yrState.editing && yo.canEdit) { line = sum ? 'Edit your summary below.' : 'Add a few lines for Jacob before you meet.'; extra = sumEditor(y); }
+      if (yrState.editing && yo.canEdit) { line = sum ? 'Edit your summary below.' : 'Add a few lines for ' + esc(mf) + ' before you meet.'; extra = sumEditor(y, mf); }
       else if (sum) {
         line = 'Your summary is in.' + (yo.canEdit ? ' You can edit it until ' + esc(until) + '.' : ' It’s close to your session, so the summary is fixed. Message Jacob if something changed.');
         bt = yo.canEdit ? btnA('yr-edit', 'Edit summary') : ext(o.messageUrl, 'Message Jacob', 'esu-btn out sm'); extra = bringBox(y);
-      } else if (yo.canEdit) { line = 'Add a few lines for Jacob before you meet.'; bt = btnA('yr-edit', 'Add summary'); extra = bringBox(y); }
+      } else if (yo.canEdit) { line = 'Add a few lines for ' + esc(mf) + ' before you meet.'; bt = btnA('yr-edit', 'Add summary'); extra = bringBox(y); }
       else { line = 'It’s close to your session, so the summary is fixed. Message Jacob if something changed.'; bt = ext(o.messageUrl, 'Message Jacob', 'esu-btn out sm'); }
       return { k: '1-' + (win ? win.from : localDay(bk.start)), w1: w1, w2: 'Booked ' + day, tx: rwText(title, line, extra), bt: bt };
     }
@@ -977,7 +979,7 @@
   function oneRowS(wn, o) {
     var bk = o.booked, inWin = bk && localDay(bk.start) >= wn.from && localDay(bk.start) <= wn.to;
     var act = inWin ? '<span class="esu-in-ok">Booked ' + esc(fmtTime(bk.start, { weekday: 'short' }) + ' ' + fmtTime(bk.start, { day: 'numeric' }) + ', ' + hmT(bk.start)) + '</span>' : wn.open && safeUrl(o.bookingUrl) ? ext(o.bookingUrl, 'See times', 'esu-btn out sm') : '';
-    return srow(wn.from, 'One-to-ones', 'one', 'One-to-one window · until ' + esc(dmy(wn.to)), '45 minutes with Jacob, UK evenings.' + (wn.open && !inWin ? ' Booking is open.' : ''), act);
+    return srow(wn.from, 'One-to-ones', 'one', 'One-to-one window · until ' + esc(dmy(wn.to)), '45 minutes with ' + esc(o.mentorFirst || 'Jacob') + ', UK evenings.' + (wn.open && !inWin ? ' Booking is open.' : ''), act);
   }
   function scheduleCard(w) {
     var S = state.sched, h = w ? w.home : null, f = state.sFilter || 'all', today = (w && w.today) || localToday();

@@ -3,6 +3,8 @@ import { sessionFrom, cors } from '@/lib/member/session';
 import { getMemberEvents, todayET } from '@/lib/events';
 import { feedToken } from '@/lib/member/schedule';
 import { fullSchedule } from '@/lib/member/programmes';
+import { readTab } from '@/lib/mentee/content';
+import { MENTORS_TAB } from '@/lib/mentee/mentors';
 
 // The Schedule for the Circle page /c/schedule: every programme's events with real start times (locked when the
 // membership doesn't open them),
@@ -14,7 +16,8 @@ export async function GET(req) {
   try {
     const q = new URL(req.url).searchParams.get('today');
     const today = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : todayET();
-    const items = fullSchedule(await getMemberEvents(), s.tier, today);
+    const mentors = s.tier === 'mentee' ? await readTab(MENTORS_TAB).catch(() => []) : []; // who holds each month's one-to-one
+    const items = fullSchedule(await getMemberEvents(), s.tier, today, mentors);
     const feed = `https://www.embodiedphilosophy.com/api/member/schedule/ics?t=${feedToken(s)}`;
     return NextResponse.json({ today, tier: s.tier, items, feed }, { headers: h });
   } catch (e) {

@@ -48,3 +48,12 @@
 /* Free first lesson (c.freeLesson) */
 .cl-lesson-player{max-width:860px;margin:0 auto}
 .cl-lesson .hs-cta{margin-top:26px}
+/* "First module free" pages (c.startFree, components/StartFree.js) */
+.cl-start-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start}
+.cl-start-box{background:var(--ivory);border:2px solid var(--ink);padding:28px 26px}
+.cl-start-box h3{font-size:28px;margin:0 0 12px}
+.cl-steps{margin:0 0 18px 20px;font-size:15px}
+.cl-steps li{padding:4px 0}
+.cl-mtag{display:inline-block;margin-left:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);color:var(--ink-soft);vertical-align:middle}
+.cl-mtag.free{background:var(--terra);border-color:var(--terra);color:var(--ivory)}
+@media(max-width:860px){.cl-start-in{grid-template-columns:1fr;gap:20px}.cl-start-box{padding:22px 18px}}

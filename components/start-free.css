@@ -1,0 +1,7 @@
+/* The email step (components/StartFree.js) */
+.sf-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.sf-row input{flex:1 1 220px;min-width:0;padding:14px 16px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px}
+.sf-row .btn{flex:none}
+.sf-note{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+.sf-status{font-weight:600}
+

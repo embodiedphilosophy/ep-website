@@ -1,18 +1,24 @@
-import CourseLP, { JACOB } from '@/components/CourseLP';
+import CourseLP, { JACOB, tiersFor } from '@/components/CourseLP';
+import { learnCourse } from '@/lib/learn/courses';
 import { getSite } from '@/lib/content';
 import lp from './lp';
 
 export const revalidate = 300;
 export const metadata = {
   title: "Śiva Sūtras: Opening to Absolute Consciousness — Pay What You Can — Embodied Philosophy",
-  description: "A four-module on-demand course with Jacob Kyle on the Śiva Sūtras, the founding text of Kashmir Śaivism, plus three bonus lectures. Pay what you can.",
+  description: "A four-module on-demand course with Jacob Kyle on the Śiva Sūtras, the founding text of Kashmir Śaivism, plus three bonus lectures. Module 1 is free; pay what you can for the rest.",
   openGraph: { title: "Śiva Sūtras: Opening to Absolute Consciousness", description: "A four-module on-demand course with Jacob Kyle on the Śiva Sūtras, the founding text of Kashmir Śaivism, plus three bonus lectures. Pay what you can.", images: ["https://cdn.lugc.link/f82b3fdb-a9b8-4833-8745-e0417944c5ab/-/preview/1200x1200/-/format/png/"] },
 };
 
+// Dec 2026: "first module free". The page no longer carries the long Module 1 video: an email opens Module 1 on the course dashboard
+// (app/learn/shiva-sutras), where Modules 2–4 wait, locked, until they're unlocked by paying what you can. Modules, prices and the
+// dashboard come from lib/learn/courses.js, shared with the dashboard and the welcome page.
+const L = learnCourse('shiva-sutras');
 const COURSE = {
   "title": "Śiva Sūtras",
   "lede": "Opening to Absolute Consciousness. A four-module course on the founding text of Kashmir Śaivism, and a view of reality that makes contemplative practice make sense.",
-  "facts": "4 modules · 3 bonus lectures · start any time",
+  "eyebrow": "On demand · Module 1 free",
+  "facts": "Module 1 free · 4 modules · 3 bonus lectures · start any time",
   "hero": "https://cdn.lugc.link/f82b3fdb-a9b8-4833-8745-e0417944c5ab/-/preview/1000x1000/-/format/auto/",
   "heroAlt": "A bronze Śiva Naṭarāja dancing within a ring of flames",
   "frame": "pine",
@@ -54,28 +60,17 @@ const COURSE = {
   ],
   "modulesTitle": "Four modules through the third chapter",
   "modulesLink": "See the four modules",
-  "modules": [
-    [
-      "Module 1",
-      "The Metaphysics of the Śiva Sūtras",
-      "The non-dual philosophy of Kashmir Śaivism and its fundamental principles: the 36 tattvas, and the conception of mind (citta) as the “I-maker” (ahaṃkāra), the pre-egoic awareness space (buddhi), and the mind that meets the world (manas). We begin with the early verses of the third chapter."
+  "modules": L.modules.map((m, i) => [`Module ${i + 1}`, m.title, m.text]),
+  "deep": {
+    "eyebrow": "The text",
+    "title": "A dream, a rock and seventy-seven sūtras",
+    "body": [
+      "The tradition tells it this way. In the ninth century, the Kashmiri sage Vasugupta was shown in a dream that a teaching lay hidden on Mahādeva mountain, above the valley of Srinagar. He climbed, found a rock that turned at his touch, and on it the sūtras that would become the foundation of Kashmir Śaivism. Whatever one makes of the story, it says something true about the text: the <i>Śiva Sūtras</i> present themselves not as one teacher’s opinions but as a disclosure, an <i>āgama</i>.",
+      "There are seventy-seven sūtras in three sections, and each section is a path, an <i>upāya</i>. The first is the way of Śiva, where recognition happens all at once. The second is the way of śakti, the transformation of thought and mantra. The third, the longest, is the way of the individual: the body, the breath and the mind as they are, worked with patiently. Most of us begin in the third section, and so does this course.",
+      "We read it with Kṣemarāja’s commentary, the <i>Vimarśinī</i>, the lens through which the tradition has read the Sūtras for a thousand years. The aim is not to master a doctrine but to see your own experience differently: to find in the ordinary movements of the mind the same Consciousness the text calls Śiva."
     ],
-    [
-      "Module 2",
-      "The Cosmic Dance",
-      "Reality as the “dancer” through the image of Śiva as Naṭarāja. How the Sūtras’ practices cultivate the experience of oneself as a refined aesthete (sahṛdaya), the four esoteric practices of dissolution that correspond to the limbs of aṣṭāṅga yoga, and the so-called yogic superpowers."
-    ],
-    [
-      "Module 3",
-      "Reality as the Word",
-      "The four levels of the Word and the methodology of “melting” particular to the Tantric path. The highest Word is the vibratory fabric of Reality itself; our speech is its contraction. Speech, mantra and vibration as gateways to Tantric fulfilment."
-    ],
-    [
-      "Module 4",
-      "Illusion & the Cloaks that Bind Us",
-      "The kañcukas that occlude our understanding of the ultimate, and the three malas that arise from the sense of being nothing more than an individual. Māyā, which in the Śaiva-Śākta tradition is not unreal but an expression of śakti, the power of Consciousness."
-    ]
-  ],
+    "verse": "caitanyam ātmā · The Self is Consciousness. (Śiva Sūtras 1.1)"
+  },
   "band": "https://cdn.lugc.link/28938c4a-7952-4e2c-9488-b1d8992f2aa7/-/preview/1600x1600/-/format/auto/",
   "bonusTitle": "Three more lectures on Tantra and Śiva",
   "bonus": [
@@ -97,7 +92,8 @@ const COURSE = {
   ],
   "teachers": [JACOB],
   "includes": [
-    "4 pre-recorded modules with Jacob Kyle",
+    "Module 1, free: The Metaphysics of the Śiva Sūtras",
+    "Modules 2–4, pay what you can",
     "Mantra recitation and meditation practice",
     "Bonus: The Promise of Tantra, with Pandit Rajmani Tigunait",
     "Bonus: The Pathway to Freedom, with Swami Khecaranatha",
@@ -111,36 +107,43 @@ const COURSE = {
       "No. Every Sanskrit term is translated and explained, and the course builds the philosophy from the ground up. Longtime students will find plenty of depth."
     ],
     [
-      "How does the on-demand format work?",
-      "You get immediate access to all four modules and the three bonus lectures. Watch at your own pace; there are no live sessions and access does not expire."
+      "What do I get for free?",
+      "The whole of Module 1, The Metaphysics of the Śiva Sūtras, on your own course page. Enter your email and it opens straight away; we send you the link so you can come back to it on any device."
+    ],
+    [
+      "How do I unlock the rest?",
+      "From your course page, or from this page, choose what you’d like to pay, from $5. Modules 2–4 and the three bonus lectures open in your Embodied Philosophy dashboard on Circle, and your invitation arrives by email right after you pay. Watch at your own pace; there are no live sessions and access does not expire."
     ]
   ],
   "close": [
     "śivo ’ham",
     "Open to absolute consciousness.",
-    "Four modules on the founding text of Kashmir Śaivism."
+    "Module 1 is free. Begin with the founding text of Kashmir Śaivism today."
   ],
-  // Matches the Kit product (Dec 2026): pay what you want, minimum and suggested $5. The page used to suggest $47, which
-  // contradicted the ads' "from $5" and the checkout.
-  "min": 5,
-  "tiers": [
-    ['Supporter', '$47', 'Covers your place and helps fund a scholarship for someone who needs it.'],
-    ['Community', '$19', 'A meaningful offering that honors the exchange and keeps these teachings open.'],
-    ['Begin here', 'From $5', 'Most people start here. Your participation is the offering.', true],
-  ],
-  "enrollLabel": "Enroll — from $5",
+  // Must match the Kit product: pay what you want, minimum $5, suggested $47 (lib/learn/courses.js holds the same numbers)
+  "min": L.min,
+  "tiers": tiersFor(L.suggested, L.suggested * 2, L.min),
+  "enrollLabel": "Unlock the full course — pay what you can",
   // Kit's checkout asks for the email itself: going straight there saves phone visitors a second email form
   "directCheckout": true,
-  "freeLesson": {
-    "lesson": "shiva-sutras",
-    "videoId": "995814485",
-    "previewMinutes": 8,
-    // Dec 13 2026: the dead air at the start was trimmed off the video in Vimeo, so it now opens on the welcome (no startAt).
-    // The recording is a two-person Zoom split screen; show only Jacob's tile (left half of the picture band).
-    "crop": { "x": 0.005, "y": 0.255, "w": 0.49, "h": 0.49 },
-    "link": "Watch Module 1 free",
-    "heading": "Module 1: The Metaphysics of the Śiva Sūtras",
-    "text": "Start with the first module, free. Watch the opening minutes now; leave your email to see the rest, and we’ll send you the link to keep."
+  "startFree": {
+    "lesson": L.lesson,
+    "dashboard": "/learn/shiva-sutras",
+    "link": "Start Module 1 free",
+    "unlockLabel": "Or unlock the full course",
+    "heading": "Begin with Module 1, free",
+    "text": [
+      "The first module, <i>The Metaphysics of the Śiva Sūtras</i>, is yours for an email address. It lays the ground the rest of the course stands on: the thirty-six tattvas through which Consciousness becomes a world, and the mind in its three roles, as the “I-maker,” as the open space of awareness, and as the faculty that meets the world.",
+      "When you finish it, the next three modules are waiting on the same page. You unlock them by paying what you think the course is worth."
+    ],
+    "boxTitle": "How it works",
+    "steps": [
+      "Enter your email. Module 1 opens on your own course page straight away.",
+      "Watch at your own pace. The link comes to your inbox too.",
+      "When you’re ready, unlock Modules 2–4 and the three bonus lectures, paying what you think the course is worth, from $5."
+    ],
+    "button": "Start Module 1 free",
+    "note": "We’ll also send you a few notes on the course. Unsubscribe any time."
   }
 };
 

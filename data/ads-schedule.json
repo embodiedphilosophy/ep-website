@@ -10,7 +10,9 @@
   "meta_campaign_id": "",
   "status": "running",
   "proposed": "",
-  "note": "Evergreen. Judged on cost per completed quiz."
+  "note": "Evergreen. Judged on cost per completed quiz.",
+  "landing": "",
+  "started": ""
  },
  {
   "campaign": "Winter Term, The Many Faces of Kālī (enrolment)",
@@ -23,7 +25,9 @@
   "meta_campaign_id": "",
   "status": "running",
   "proposed": "",
-  "note": "Running since about Dec 9."
+  "note": "Running since about Dec 9.",
+  "landing": "",
+  "started": ""
  },
  {
   "campaign": "Way of the Waves, Costa Rica",
@@ -36,7 +40,9 @@
   "meta_campaign_id": "",
   "status": "running",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "",
+  "started": ""
  },
  {
   "campaign": "PWYC 1: Śiva Sūtras",
@@ -49,7 +55,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/shiva-sutras",
+  "started": ""
  },
  {
   "campaign": "Meditation Resolution (MR27)",
@@ -62,7 +70,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "yes",
-  "note": "Campaign exists in Meta, paused. Needs restarting to run."
+  "note": "Campaign exists in Meta, paused. Needs restarting to run.",
+  "landing": "/lp/meditation-resolution",
+  "started": ""
  },
  {
   "campaign": "PWYC 2: Embodied Anatomy",
@@ -75,7 +85,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/embodied-anatomy",
+  "started": ""
  },
  {
   "campaign": "Meditation Pass",
@@ -88,7 +100,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "yes",
-  "note": "Evergreen. Judged on cost per drop-in or trial."
+  "note": "Evergreen. Judged on cost per drop-in or trial.",
+  "landing": "/meditation-pass",
+  "started": ""
  },
  {
   "campaign": "PWYC 3: The Inner Saboteur",
@@ -101,7 +115,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/inner-saboteur",
+  "started": ""
  },
  {
   "campaign": "Wisdom School: Feb 2 lecture",
@@ -114,7 +130,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/wisdom-school",
+  "started": ""
  },
  {
   "campaign": "PWYC 4: Intro to Sanskrit",
@@ -127,7 +145,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/introduction-to-sanskrit",
+  "started": ""
  },
  {
   "campaign": "PWYC 5: Subtle Body Anatomy (Tias Little)",
@@ -140,7 +160,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/subtle-body-anatomy",
+  "started": ""
  },
  {
   "campaign": "Vasanta Navarātri",
@@ -153,7 +175,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "yes",
-  "note": "Proposed event, Mar 22–30."
+  "note": "Proposed event, Mar 22–30.",
+  "landing": "",
+  "started": ""
  },
  {
   "campaign": "Wisdom School: Mar 2 lecture",
@@ -166,7 +190,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/wisdom-school",
+  "started": ""
  },
  {
   "campaign": "PWYC 6: Subtle Alignment",
@@ -179,7 +205,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/subtle-alignment",
+  "started": ""
  },
  {
   "campaign": "PWYC 7: Breath Mechanics (Kaminoff)",
@@ -192,7 +220,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/breath-mechanics",
+  "started": ""
  },
  {
   "campaign": "PWYC 8: Dream Yoga",
@@ -205,7 +235,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/dream-yoga",
+  "started": ""
  },
  {
   "campaign": "Wisdom School: Apr 6 lecture",
@@ -218,7 +250,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/wisdom-school",
+  "started": ""
  },
  {
   "campaign": "Spring Sādhana School enrolment",
@@ -231,7 +265,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": "Mostly email; ads to warm audiences only."
+  "note": "Mostly email; ads to warm audiences only.",
+  "landing": "",
+  "started": ""
  },
  {
   "campaign": "PWYC 9: Tibetan Book of the Dead",
@@ -244,7 +280,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/tibetan-book-of-the-dead",
+  "started": ""
  },
  {
   "campaign": "PWYC 10: Sāṁkhyakārikā & Yoga Sūtras",
@@ -257,7 +295,9 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/lp/samkhya-karika-yoga-sutras",
+  "started": ""
  },
  {
   "campaign": "Wisdom School: May 4 lecture",
@@ -270,6 +310,8 @@
   "meta_campaign_id": "",
   "status": "planned",
   "proposed": "",
-  "note": ""
+  "note": "",
+  "landing": "/wisdom-school",
+  "started": ""
  }
 ]

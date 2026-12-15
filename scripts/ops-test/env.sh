@@ -11,6 +11,10 @@ export CALENDLY_API_BASE=$M/calendly CALENDLY_TOKEN=mock
 # Tasks and the time clock live in Neon when DATABASE_URL is set: unset it so tests never touch the real database
 # (tasks then come read-only from Motion through the mock; the time clock shows as unavailable).
 unset RESEND_API_KEY CIRCLE_API_TOKEN CRON_SECRET OPS_ORIGIN CIRCLE_EVENT_SYNC DATABASE_URL POSTGRES_URL TASKS_BACKEND
+# Ads: Meta's Graph API stand-in (meta-mock.mjs), the app itself as the "website" for landing-page checks, and a cron secret
+export META_GRAPH_BASE=http://localhost:4560 META_ADS_TOKEN=mock META_AD_ACCOUNT_ID=act_1 META_PIXEL_ID=PIXEL1 ADS_SITE_BASE=http://localhost:3100 CRON_SECRET=mock-cron
+unset ADS_AUTOSTART; [ -n "$OPS_TEST_ADS_LIVE" ] && export ADS_AUTOSTART=live   # live here means: against the stand-in only
+[ -n "$OPS_TEST_RESEND" ] && export RESEND_API_KEY=mock                          # digest emails go to the mock's /resend
 export OPS_SECRET="$(cat "$K/out/ops_secret")"
 export CALENDAR_SHEET_ID=mock-sheet SOCIAL_SHEET_ID=mock-social CATALOG_SHEET_ID=mock-catalog
 # The Google key is only used to sign a token the mock ignores; make a throwaway one if the environment has none

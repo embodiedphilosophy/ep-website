@@ -1,0 +1,19 @@
+/* The link in bio: a quiet single column, like the phone it is opened on. The site's bar, menu and footer stay out of the way. */
+body:has(.lib-page) .announce, body:has(.lib-page) header.nav, body:has(.lib-page) > footer, body:has(.lib-page) main + footer { display: none }
+body:has(.lib-page) { background: #FAF5EB }
+.lib-page { max-width: 520px; margin: 0 auto; padding: 36px 16px 28px; color: #20302A; font-family: Inter, system-ui, sans-serif }
+.lib-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin-bottom: 22px }
+.lib-head img { height: 60px; width: auto; display: block }
+.lib-head h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 30px; line-height: 1.1; margin: 8px 0 0; color: #20302A }
+.lib-handle { color: #A5432A; font-size: 14px; text-decoration: none }
+.lib-buttons { display: grid; gap: 10px; margin-bottom: 28px }
+.lib-buttons a { display: block; background: #20302A; color: #FAF5EB; text-align: center; text-decoration: none; padding: 15px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; letter-spacing: .01em; transition: background .15s }
+.lib-buttons a:hover, .lib-buttons a:focus-visible { background: #A5432A }
+.lib-sub { font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: #6b6a5e; text-align: center; margin: 0 0 12px }
+.lib-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px }
+.lib-grid li { aspect-ratio: 4 / 5; background: #EADDC6; overflow: hidden }
+.lib-grid a { display: block; width: 100%; height: 100%; }
+.lib-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .15s }
+.lib-grid a:hover img, .lib-grid a:focus-visible img { opacity: .85 }
+.lib-foot { text-align: center; margin: 26px 0 0; font-size: 13px }
+.lib-foot a { color: #6b6a5e }

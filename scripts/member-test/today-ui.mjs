@@ -371,29 +371,16 @@ console.log('admin mentor view: ok');
 }
 console.log('location: ok');
 
-// ---- Your courses: a short list under More for you (three at most), the rest in the Library
+// ---- Your courses left Today on 15 Dec 2026 (PR #286): a member's courses live in My Course Library (/c/library), so Today
+// shows no course list even when the member has courses
 {
-  const mk = n => Array.from({ length: n }, (_, i) => ({ id: String(100 - i), title: i === 0 ? 'The Inner Saboteur: A Tantric Approach to Shadow Work' : 'Course ' + (i + 1), url: HOST + '/c/course-' + i, image: i % 2 ? '' : 'https://example.test/cover.jpg', group: 'Courses' }));
-  let { p, ctx } = await open('none', { courses: mk(8) });
-  await p.waitForSelector('.etd-cl');
-  assert.equal(await p.locator('.etd-cl a:not(.etd-yc-all)').count(), 3, 'three at most');
-  assert.match(await p.locator('.etd-yc-all').innerText(), /All 8 in your Library/i);
-  assert.match(await p.locator('.etd-cl a').first().innerText(), /Inner Saboteur/);
-  assert.equal(await p.locator('.etd-cl a').first().getAttribute('href'), HOST + '/c/course-0');
-  assert.ok(await p.evaluate(() => document.querySelector('.etd-yc').getBoundingClientRect().top > document.querySelector('.etd-now').getBoundingClientRect().bottom), 'below Now');
-  await p.screenshot({ path: `${OUT}/today-courses-desk.png` });
-  await ctx.close();
-  ({ p, ctx } = await open('none', { courses: mk(2), vw: 390, h: 844 }));
-  await p.waitForSelector('.etd-cl');
-  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'courses: no sideways scroll on a phone');
-  assert.match(await p.locator('.etd-yc-all').innerText(), /Your Library/i);
-  await p.screenshot({ path: `${OUT}/today-courses-phone.png` });
-  await ctx.close();
-  ({ p, ctx } = await open('none'));
+  const mk = n => Array.from({ length: n }, (_, i) => ({ id: String(100 - i), title: 'Course ' + (i + 1), url: HOST + '/c/course-' + i }));
+  const { p, ctx } = await open('none', { courses: mk(4) });
   await p.waitForTimeout(300);
-  assert.equal(await p.locator('.etd-yc').count(), 0, 'no courses (or Circle unavailable): no section');
+  assert.equal(await p.locator('.etd-yc, .etd-cl').count(), 0, 'no course list on Today');
   await ctx.close();
 }
+console.log('no course list on Today: ok');
 // ---- phone width: no sideways scroll, targets at least 44px
 for (const tier of ['none', 'mentee']) {
   const { p, ctx } = await open(tier, { vw: 390, h: 844 });

@@ -46,6 +46,7 @@ ck('the thank-you back-up ignores anything that isn’t a session id', (await S.
 const mr = S.itemFor('meditation-resolution');
 ck('MedRes: on only when named (no Circle space needed)', S.usesStripeCheckout('meditation-resolution', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'meditation-resolution' }) && !S.usesStripeCheckout('meditation-resolution', { STRIPE_SECRET_KEY: 'x' }));
 ck('MedRes: $0 is a free place; 50¢ is refused; $27 is fine', S.checkAmount(mr, 0).cents === 0 && !!S.checkAmount(mr, 0.5).error && S.checkAmount(mr, 27).cents === 2700);
+ck('MedRes: every place, paid or free, joins its Circle space', mr.space === 2991743 && mr.free === true);
 ck('a course still refuses $0', !!S.checkAmount(f, 0).error);
 const prices = { hamsa: 'price_h', chakra: 'price_c', yp: 'price_y' };
 const mb = S.sessionBody({ item: mr, cents: 2700, bumps: ['hamsa', 'yp'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com' });

@@ -2,7 +2,8 @@
 // Landing page). Once saved there, the "Site Landing Pages" row wins, section by section (lib/lp/content.js).
 // In text, *words* are italic and [words](link) is a link; a blank line starts a new paragraph.
 // Session times are US Eastern: meditations at times.meditation, lectures at times.lecture unless a day has its own
-// lecture_time (Saturday Jan 2 at 5pm, decided Dec 7, 2026). Art: the MR27 collage series in public/mr27.
+// lecture_time (Saturday Jan 2 at 5pm, decided Dec 7, 2026; Friday Jan 1 lecture at 9am with the meditation at 2pm, so Edwin Bryant
+// can teach from six hours ahead, decided Dec 18, 2026). Art: the MR27 collage series in public/mr27.
 const DEFAULTS = {
   "layout": "symposium",
   "meta": {
@@ -55,7 +56,7 @@ const DEFAULTS = {
         "tradition": "Classical Yoga",
         "lecture_title": "Patañjali’s map of the mind",
         "lecture_text": "What the Yoga Sūtra means by the mind (citta) and its fluctuations, why it puts the three inner limbs last of eight, and what it thinks meditation is for.",
-        "lecture_time": "",
+        "lecture_time": "9am ET",
         "image": "/mr27/collage-02.webp",
         "color": "#E790BB",
         "text": "dark"
@@ -148,14 +149,14 @@ const DEFAULTS = {
   },
   "teachers": {
     "label": "Your teachers",
-    "heading": "Seven teachers, five traditions.",
+    "heading": "Nine teachers, five traditions.",
     "intro": "The symposium is led by Embodied Philosophy faculty and friends, each bringing a lineage and a way of sitting. More teachers may be announced.",
     "image": "/mr27/collage-10.webp",
     "list": [
       {
-        "name": "Nataraj Chaitanya",
-        "role": "Faculty, Wisdom School & Sādhana School",
-        "bio": "Has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri; based in Melbourne.",
+        "name": "Edwin Bryant",
+        "role": "Professor Emeritus of Indian Religion and Philosophy, Rutgers",
+        "bio": "Scholar of Hindu philosophy and the yoga tradition, best known to practitioners for his translation of and commentary on the Yoga Sūtras of Patañjali, drawn from the classical commentaries.",
         "photo": ""
       },
       {
@@ -183,15 +184,27 @@ const DEFAULTS = {
         "photo": ""
       },
       {
-        "name": "Tova Olsson",
-        "role": "Founder, Saraswati Studies",
-        "bio": "Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.",
+        "name": "Nataraj Chaitanya",
+        "role": "Faculty, Wisdom School & Sādhana School",
+        "bio": "Has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri; based in Melbourne.",
+        "photo": ""
+      },
+      {
+        "name": "Dr. Joe Loizzo",
+        "role": "Academic Director, Nalanda Institute for Contemplative Science",
+        "bio": "Psychiatrist, Buddhist scholar and contemplative teacher at Weill Cornell Medicine, who has spent decades bridging the Indic and Buddhist contemplative traditions with modern mind science.",
         "photo": ""
       },
       {
         "name": "Dr. Abha Rajbhandari",
         "role": "Faculty, Meditation Mondays",
         "bio": "Leads the Neuroscience & Yoga stream of Meditation Mondays, teaching what attention, breath and stillness do in the nervous system, and how to use them.",
+        "photo": ""
+      },
+      {
+        "name": "Tova Olsson",
+        "role": "Founder, Saraswati Studies",
+        "bio": "Scholar of religion, author and yoga teacher with over twenty years in education. Author of Yoga and Tantra: History, Philosophy and Mythology, and co-teacher of our Navarātri immersion in the Devī Gītā.",
         "photo": ""
       }
     ]
@@ -306,7 +319,7 @@ const DEFAULTS = {
       },
       {
         "q": "When are the sessions?",
-        "a": "Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. Each day’s meditation is at 9am ET and the lecture at 2pm ET, except on Saturday, January 2, when the lecture is at 5pm ET. How to join comes in your confirmation email."
+        "a": "Daily from Friday, January 1 to Tuesday, January 5, 2027, live on Zoom. Each day’s meditation is at 9am ET and the lecture at 2pm ET, with two exceptions: on Friday, January 1, the lecture is at 9am ET and the meditation at 2pm ET, and on Saturday, January 2, the lecture is at 5pm ET. How to join comes in your confirmation email."
       },
       {
         "q": "How does “pay what you can” work?",

@@ -4,7 +4,7 @@
 // the buttons use this fallback.
 const lp = {
   title: 'Meditation Resolution 2027: A New Year Symposium',
-  teacher: 'Nataraj Chaitanya, Tova Olsson, Floss Harry, Oneika Mays, Dr. Abha Rajbhandari',
+  teacher: 'Edwin Bryant, Reggie Hubbard, Dr. James Bae, Mary Reilly Nichols, Floss Harry, Nataraj Chaitanya, Dr. Joe Loizzo, Dr. Abha Rajbhandari, Tova Olsson',
   series: 'meditation-resolution-2027', // the Ops program: each day's meditation and lecture (title, description, teacher, time) come from its sessions
   startsAt: '2027-01-01',
   endsAt: '2027-01-05',

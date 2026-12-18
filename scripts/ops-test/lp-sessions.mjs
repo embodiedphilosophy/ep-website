@@ -21,4 +21,12 @@ t('Bengal & Devotion gets the Bengal words, not the devotion ones', cards[4][4].
 t('a description written in Ops wins', cards[5][4], 'Written in Ops.');
 t('when Ops can’t be read the page keeps its own eight', cardsFor(null).length, 8);
 t('no rows for the series → the page’s own list', sessionsOf(cal, 'nothing'), null);
+// Two sessions on one day keep the order of their times, whatever order the sheet holds them in (Dec 18 2026)
+{
+  const day = [{ series: 'MR', date: '2027-01-02', time: '7:30pm ET', module_title: 'Lecture: evening', _row: 5 },
+    { series: 'MR', date: '2027-01-02', time: '9am ET', module_title: 'Meditation: morning', _row: 9 },
+    { series: 'MR', date: '2027-01-01', time: '12pm ET', module_title: 'Day one', _row: 12 }];
+  t('same day: by time of day, then the date order', sessionsOf(day, 'MR').map(r => r.title).join(' | '), 'Day one | Meditation: morning | Lecture: evening');
+}
+
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

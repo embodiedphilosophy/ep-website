@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { photoKey } from '@/lib/content';
+import { minutesOf } from '@/lib/lp/sessionsof';
 import { Rich, paras } from './SeasonPage';
 import EmailFirstCheckout from '@/components/EmailFirstCheckout';
 import { PayButton, PayDialog } from '@/components/MedresPay';
@@ -44,6 +46,7 @@ export function withSessions(days, rows) {
 export default function SymposiumPage({ c, site = {}, checkout = '', pay = null }) {
   const h = c.hero || {}, intro = c.intro || {}, days = c.days || {}, limbs = c.limbs || {}, te = c.teachers || {}, src = c.source || {}, q = c.quote || {}, join = c.join || {}, next = c.next || {}, faq = c.faq || {}, end = c.closing || {};
   const medTime = c.times?.meditation || '', lecTime = d => d.lecture_time || c.times?.lecture || '';
+  const lecFirst = d => minutesOf(lecTime(d)) < minutesOf(d.med_time || medTime);
   const cta = (cls, label) => pay ? <PayButton className={cls}>{label}</PayButton>
     : <EmailFirstCheckout className={cls} href={checkout} title="Where should we send your place?" text="Your Zoom links and the schedule go to this address. Next you’ll choose your amount on our secure checkout.">{label}</EmailFirstCheckout>;
   return (
@@ -84,17 +87,18 @@ export default function SymposiumPage({ c, site = {}, checkout = '', pay = null 
               <div className="mr-day-body">
                 <p className="mr-day-when">{d.date}{d.limb && <> · <i>{d.limb}</i></>}</p>
                 <div className="mr-day-cols">
-                  <div>
+                  {/* The earlier session of the day comes first (Dec 18 2026: on Jan 1 the lecture is at 9am and the meditation at 2pm) */}
+                  {(cols => (lecFirst(d) ? [cols[1], cols[0]] : cols))([['med', (<div>
                     <p className="mr-tag">{(d.med_time || medTime) ? <>Meditation · {d.med_time || medTime}</> : 'Meditation'}{d.med_teachers ? <> · with {d.med_teachers}</> : null}</p>
                     <h3>{d.med_title}</h3>
                     {d.sutra && <p className="mr-skt">{d.sutra} <span>{d.ref}</span></p>}
                     {d.med_text && <p><Rich text={d.med_text} /></p>}
-                  </div>
-                  <div>
+                  </div>)], ['lec', (<div>
                     <p className="mr-tag">{d.tradition && lecTime(d) ? <>Lecture · {d.tradition} · {lecTime(d)}</> : d.tradition ? <>Lecture · {d.tradition}</> : lecTime(d) ? <>Lecture · {lecTime(d)}</> : 'Lecture'}{d.lecture_teachers ? <> · with {d.lecture_teachers}</> : null}</p>
                     <h3>{d.lecture_title}</h3>
                     {d.lecture_text && <p><Rich text={d.lecture_text} /></p>}
-                  </div>
+                  </div>)]])
+                    .map(([k, el]) => <Fragment key={k}>{el}</Fragment>)}
                 </div>
               </div>
             </li>

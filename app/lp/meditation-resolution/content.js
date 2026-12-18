@@ -57,6 +57,7 @@ const DEFAULTS = {
         "lecture_title": "Patañjali’s map of the mind",
         "lecture_text": "What the Yoga Sūtra means by the mind (citta) and its fluctuations, why it puts the three inner limbs last of eight, and what it thinks meditation is for.",
         "lecture_time": "9am ET",
+        "med_time": "2pm ET",
         "image": "/mr27/collage-02.webp",
         "color": "#E790BB",
         "text": "dark"

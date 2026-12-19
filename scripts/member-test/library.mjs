@@ -155,3 +155,18 @@ console.log('library: ok');
   console.log('library categories (Dec 19 2026): ok');
 }
 }
+
+// Which items lead My Courses on a highlighted card (Dec 19 2026): events, pay what you can, courses with a PWYC window
+{
+  const base = { status: 'published', library: 'only', library_topic: 'Meditation', library_url: 'https://ss.embodiedphilosophy.com/c/x' };
+  const rows = [
+    { ...base, offering_id: 'medres', title: 'Meditation Resolution 2027', library_label: 'Special Event', checkout_url: 'https://www.embodiedphilosophy.com/lp/meditation-resolution' },
+    { ...base, offering_id: 'funnel', title: 'Funnel course', library_label: 'Course', checkout_url: 'https://go.embodiedphilosophy.com/products/shiva-sutras' },
+    { ...base, offering_id: 'lp', title: 'LP course', library_label: 'Course', checkout_url: 'https://www.embodiedphilosophy.com/lp/tibetan-book-of-the-dead' },
+    { ...base, offering_id: 'plain', title: 'Plain course', library_label: 'Course' },
+  ];
+  const items = L.shapeLibrary(L.libraryFromCatalog(rows, new Set(['shiva-sutras', 'tibetan-book-of-the-dead'])), 'none', false).items;
+  assert.deepEqual(items.map(i => [i.title, i.feature]), [['Meditation Resolution 2027', true], ['Funnel course', true], ['LP course', true], ['Plain course', false]]);
+  assert.equal(L.featured({ access: 'pwyc' }), true);
+  console.log('library featured items: ok');
+}

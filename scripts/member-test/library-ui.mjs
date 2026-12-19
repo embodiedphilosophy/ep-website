@@ -33,7 +33,7 @@ async function open({ joined = {}, query = '', vw = 1366, lib = LIB } = {}) {
   p.on('pageerror', e => errs.push(e.message));
   await p.route(HOST + '/**', r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/internal_api/spaces') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ records: Object.entries(joined).map(([slug, m]) => ({ slug, is_space_member: m })), has_next_page: false }) });
+    if (u.pathname === '/internal_api/spaces') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ records: Object.entries(joined).map(([slug, m], k) => (typeof m === 'object' ? { id: 900 + k, slug, ...m } : { id: 900 + k, slug, is_space_member: m, post_type: 'course' })), has_next_page: false }) });
     return r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><body><div data-testid="circle-ai-shell-workspace-body"><p id="circle">Circle page</p></div>' +
       '<script>window.circleUser={signedIn:true,identityToken:"t",email:"m@example.com"}</script><script src="https://www.embodiedphilosophy.com/circle/library.js"></script></body>' });
   });
@@ -128,20 +128,36 @@ await t('search finds across every shelf, open ones first', async () => {
   await ctx.close();
 });
 
-await t('a one-time event or PWYC course they signed up for: first in My Courses, on a highlighted card; never locked once joined', async () => {
+await t('Cyber Monday buyer: every course they have is at the top, each in a brand colour, events first; the rest locked below', async () => {
   const lib = { ...LIB, items: [...LIB.items,
     item('m', 'Meditation Resolution 2027', 'meditation-resolution-2027', 'Meditation & Daily Practice', 'Foundations', 'Special Event', 'course', { feature: true, note: 'Live on Zoom · Jan 1–5, 2027' }),
+    // a PWYC course listed twice: its website page (with the PWYC flag) and its Circle space
+    { ...item('w', 'Healing Stress', 'x', 'Buddhism', 'Foundations', 'Course', 'course', { feature: true }), url: 'https://www.embodiedphilosophy.com/courses/healing-stress' },
+    item('h', 'Healing Stress', 'healing-stress', 'Buddhism', 'Foundations', 'Course', 'course'),
     item('p', 'A Course Bought Outright', 'bought', 'Buddhism', 'Foundations', 'Course', 'course', { locked: true, checkout: 'https://www.embodiedphilosophy.com/wisdom-school' })] };
-  const { p, ctx } = await open({ lib, vw: 390, joined: { 'shiva-sutras': true, 'meditation-resolution-2027': true, bought: true } });
+  const { p, ctx } = await open({ lib, vw: 390, joined: {
+    'shiva-sutras': true, 'meditation-resolution-2027': { is_space_member: true, post_type: 'event', name: 'Meditation Resolution 2027' },
+    'healing-stress': true, bought: true, 'supreme-goddess': false, 'loving-kindness': false,
+    'the-tibetan-book-of-the-dead-with-andrew-holecek': { is_space_member: true, post_type: 'course', name: 'The Tibetan Book of the Dead with Andrew Holecek' },
+    'mentorship-chat': { is_space_member: true, post_type: 'chat', name: 'Mentorship Chat' } } });
   const mine = await mineTitles(p);
-  assert.equal(mine[0], 'Meditation Resolution 2027', 'the event comes first');
-  assert.equal(await p.locator('.elb-card .elb-t').first().innerText(), 'Meditation Resolution 2027', 'first card on the page');
-  assert.equal(await p.locator('#elb-mine .elb-card.is-feature').count(), 1, 'only the event is highlighted');
-  const bg = await p.locator('#elb-mine .elb-card.is-feature').evaluate(e => getComputedStyle(e).backgroundColor);
-  assert.equal(bg, 'rgb(32, 48, 42)', 'deep green, not beige');
-  assert.equal(await p.locator('#elb-mine .elb-card.is-locked').count(), 0, 'a course they joined never shows locked, whatever their plan');
-  assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-feature').count(), 0, 'the shelves below stay plain');
-  await p.screenshot({ path: OUT + 'library-featured-phone.png', fullPage: true });
+  assert.equal(mine[0], 'Meditation Resolution 2027', 'the live event first');
+  assert.equal(mine[1], 'Healing Stress', 'then pay-what-you-can courses');
+  assert.ok(mine.includes('The Tibetan Book of the Dead with Andrew Holecek'), 'a Circle course the Library does not list still shows');
+  assert.ok(!mine.includes('Mentorship Chat'), 'chats and other non-course spaces stay out');
+  assert.deepEqual([...mine].sort(), ['A Course Bought Outright', 'Healing Stress', 'Meditation Resolution 2027', 'The Tibetan Book of the Dead with Andrew Holecek', 'Śiva Sūtras: Opening to Absolute Consciousness'].sort());
+  assert.equal(await p.locator('#elb-mine .elb-card.is-mine').count(), mine.length, 'every one of them coloured');
+  const bgs = await p.locator('#elb-mine .elb-card').evaluateAll(es => es.map(e => getComputedStyle(e).backgroundColor));
+  assert.equal(bgs[0], 'rgb(32, 48, 42)'); assert.equal(new Set(bgs).size, bgs.length, 'each in its own colour');
+  assert.ok(!bgs.includes('rgb(250, 245, 235)'), 'none beige');
+  assert.equal(await p.locator('#elb-mine .elb-card.is-locked').count(), 0, 'nothing they have shows locked');
+  assert.equal(await p.locator('#elb-mine .elb-card', { hasText: 'Tibetan' }).locator('.elb-star').count(), 0, 'no star on a card the Library cannot save yet');
+  assert.equal((await p.locator('.elb-card .elb-t', { hasText: 'Healing Stress' }).allInnerTexts()).length, 2, 'listed once on the shelf (plus once in My Courses)');
+  assert.equal(await p.locator('#elb-mine .elb-card a', { hasText: 'Healing Stress' }).getAttribute('href'), `${HOST}/c/healing-stress`, 'the Circle copy is kept');
+  const lockedBelow = await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-locked .elb-t').allInnerTexts();
+  assert.deepEqual(lockedBelow.sort(), ['Loving Kindness Meditation', 'The Supreme Goddess'].sort(), 'what they do not have shows locked below');
+  assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-mine').count(), 0, 'the shelves stay plain');
+  await p.screenshot({ path: OUT + 'library-mine-coloured-phone.png', fullPage: true });
   await ctx.close();
 });
 

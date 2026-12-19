@@ -57,8 +57,8 @@
       });
   }
   var CKEY = function () { return 'ep_library_data_' + ((window.circleUser && window.circleUser.email) || ''); };
-  function keep() { if (state.data) store(CKEY(), JSON.stringify({ d: state.data, j: state.joined })); }
-  function cached() { try { var c = JSON.parse(store(CKEY()) || 'null'); if (c && c.d) { state.joined = c.j || null; return c.d; } return null; } catch (e) { return null; } }
+  function keep() { if (state.data) store(CKEY(), JSON.stringify({ d: state.data, j: state.joined, s: state.spaces })); }
+  function cached() { try { var c = JSON.parse(store(CKEY()) || 'null'); if (c && c.d) { state.joined = c.j || null; state.spaces = c.s || []; return c.d; } return null; } catch (e) { return null; } }
   function load() {
     return Promise.all([call('/api/member/library'), access()]).then(function (r) { state.data = r[0]; state.error = ''; keep(); render(); })
       .catch(function (e) { if (!state.data) state.error = e.message; });
@@ -66,17 +66,50 @@
   // Which Circle spaces this member has joined, straight from Circle (same browser session), so a space they can't open
   // shows locked and its card goes to the checkout instead of Circle's "This is a private space" page.
   function access() {
-    var out = {};
+    var out = {}, mine = [];
     function page(n) {
       return fetch('/internal_api/spaces?per_page=100&page=' + n, { headers: { accept: 'application/json' }, credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           if (!j || !j.records) return;
-          j.records.forEach(function (sp) { if (sp && sp.slug) out[sp.slug] = sp.is_space_member !== false; });
+          j.records.forEach(function (sp) {
+            if (!sp || !sp.slug) return;
+            out[sp.slug] = sp.is_space_member !== false;
+            if (out[sp.slug]) mine.push({ id: sp.id, slug: sp.slug, name: sp.name || '', type: sp.post_type || '' });
+          });
           if (j.has_next_page && n < 5) return page(n + 1);
         });
     }
-    return page(1).then(function () { state.joined = out; }, function () { state.joined = null; });
+    return page(1).then(function () { state.joined = out; state.spaces = mine; }, function () { state.joined = null; state.spaces = []; });
+  }
+  function slugOf(u) { var m = /^https:\/\/[^\/]+\/c\/([^\/?#]+)/.exec(u || ''); return m ? m[1] : ''; }
+  // One card per course: a course listed twice (its website page and its Circle space) keeps the Circle one
+  function dedupe(items) {
+    var by = {}, out = [];
+    items.forEach(function (i) {
+      var k = fold(i.title).trim(), had = by[k];
+      if (!had) { by[k] = i; out.push(i); return; }
+      var keepNew = !slugOf(had.url) && slugOf(i.url), win = keepNew ? i : had, lose = keepNew ? had : i;
+      var merged = Object.assign({}, win, { feature: !!(win.feature || lose.feature), checkout: win.checkout || lose.checkout, teachers: win.teachers || lose.teachers });
+      out[out.indexOf(had)] = merged; by[k] = merged;
+    });
+    return out;
+  }
+  // My Courses: every course this member has joined in Circle (what they bought, and what their plan opens). A course the
+  // Library lists uses its card; a Circle course the Library doesn't list yet still shows, from Circle's own name for it, so
+  // no purchase is ever missing. Live events, then pay-what-you-can courses, then the rest.
+  var EVENT = /event|symposium/i;
+  function myCourses(items) {
+    if (!state.joined) return [];
+    var seen = {}, out = [];
+    items.forEach(function (i) { var sl = slugOf(i.url); if (sl && state.joined[sl] === true && !seen[sl]) { seen[sl] = 1; out.push(i); } });
+    (state.spaces || []).forEach(function (sp) {
+      if (seen[sp.slug] || sp.type !== 'course') return;
+      seen[sp.slug] = 1;
+      out.push({ id: 'circle-' + sp.id, title: sp.name, url: 'https://ss.embodiedphilosophy.com/c/' + sp.slug, label: 'Course', teachers: '', note: '', level: '', topics: [], kind: 'course', noStar: true });
+    });
+    var rank = function (i) { return EVENT.test(i.label || '') ? 0 : i.feature ? 1 : 2; };
+    return out.map(function (i, n) { return [rank(i), n, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
   // A card is the member's own when it points at a Circle space they have joined
   function joinedItem(i) {
@@ -113,13 +146,14 @@
       '.elb-topic select{min-height:44px;padding:0 12px;border:1px solid #D8C9AE;border-radius:10px;background:#FBF8F1;color:#1E1A14;font:500 14px Inter,system-ui,sans-serif;max-width:280px}',
       '.elb-card{position:relative;background:#FAF5EB;border:1px solid #E2D6BE;border-radius:12px;padding:18px 20px;min-height:128px;display:flex;flex-direction:column;gap:12px}',
       '.elb-card:hover{border-color:#A5432A}',
-      // A one-time event or pay-what-you-can course the member signed up for: first in My Courses, on EP's deep green
-      '.elb-card.is-feature{background:#20302A;border-color:#20302A;color:#FBF8F1;box-shadow:0 6px 18px rgba(32,48,42,.18)}',
-      '.elb-card.is-feature:hover{border-color:#C9A24B}',
-      '.elb-card.is-feature .elb-t{color:#FBF8F1}.elb-card.is-feature .elb-by,.elb-card.is-feature .elb-tops,.elb-card.is-feature .elb-note{color:#D8C9AE}',
-      '.elb-card.is-feature .elb-fmt{background:#C9A24B;color:#20302A}',
-      '.elb-card.is-feature .elb-star{background:transparent;border-color:#5C6B62}.elb-card.is-feature .elb-star svg{stroke:#FBF8F1}',
-      '.elb-card.is-feature .elb-star[aria-pressed=true]{background:#C9A24B;border-color:#C9A24B}.elb-card.is-feature .elb-star[aria-pressed=true] svg{fill:#20302A;stroke:#20302A}',
+      // My Courses: each course the member has, on its own brand colour (--elb-bg), so they stand out from the library below
+      '.elb-card.is-mine{background:var(--elb-bg);border-color:var(--elb-bg);color:#FBF8F1;box-shadow:0 6px 18px rgba(30,26,20,.16)}',
+      '.elb-card.is-mine:hover{border-color:#C9A24B}',
+      '.elb-card.is-mine .elb-t{color:#FBF8F1}.elb-card.is-mine .elb-by,.elb-card.is-mine .elb-tops,.elb-card.is-mine .elb-note{color:#F1E4CC}',
+      '.elb-card.is-mine .elb-fmt{background:#C9A24B;color:#1E1A14}',
+      '.elb-card.is-mine .elb-star{background:transparent;border-color:rgba(251,248,241,.45)}.elb-card.is-mine .elb-star svg{stroke:#FBF8F1}',
+      '.elb-card.is-mine .elb-star[aria-pressed=true]{background:#C9A24B;border-color:#C9A24B}.elb-card.is-mine .elb-star[aria-pressed=true] svg{fill:#1E1A14;stroke:#1E1A14}',
+      '.elb-card.is-mine.no-star .elb-t,.elb-card.is-mine.no-star .elb-lab{padding-right:0}',
       '.elb-lab{padding-right:54px;min-height:24px}',
       '.elb-fmt{display:inline-block;padding:3px 10px;border-radius:99px;background:#F1E4CC;color:#7A3220;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}',
       '.elb-note{font-size:12px;color:#5A5346;letter-spacing:.02em}',
@@ -168,16 +202,17 @@
   var KINDS = [{ key: 'course', label: 'Courses' }, { key: 'pathway', label: 'Learning Pathways' }, { key: 'certificate', label: 'Certificate Programs' }];
   // A space the member has joined in Circle is theirs, whatever their plan: a one-off buyer's course never shows locked
   function isLocked(i) { return !joinedItem(i) && (!!i.locked || lockedItem(i)); }
-  function card(i, stars, showTopics, mine) {
-    var on = !!stars[i.id], locked = isLocked(i), href = locked ? (i.checkout || i.url) : i.url;
-    var feature = !!(mine && i.feature && !locked);
+  // EP's brand colours, deep enough for cream text: green, terracotta, plum, oxblood, ochre, slate
+  var COLOURS = ['#20302A', '#A5432A', '#7D3F52', '#83341F', '#8A6420', '#4A4438'];
+  function card(i, stars, showTopics, mine, n) {
+    var on = !!stars[i.id], locked = mine ? false : isLocked(i), href = locked ? (i.checkout || i.url) : i.url;
     var sub = [showTopics ? (i.topics || [i.department]).join(' · ') : '', i.level].filter(Boolean).join(' · ');
-    return '<article class="elb-card' + (locked ? ' is-locked' : '') + (feature ? ' is-feature' : '') + '"><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
-      '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>' +
+    return '<article class="elb-card' + (locked ? ' is-locked' : '') + (mine ? ' is-mine' : '') + (i.noStar ? ' no-star' : '') + '"' + (mine ? ' style="--elb-bg:' + COLOURS[n % COLOURS.length] + '"' : '') + '><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
+      (i.noStar ? '' : '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>') +
       '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (sub ? '<div class="elb-tops">' + esc(sub) + '</div>' : '') + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') +
       (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">See how to join</span>' : '') + '</article>';
   }
-  function grid(list, stars, showTopics, mine) { return '<div class="elb-grid">' + list.map(function (i) { return card(i, stars, showTopics, mine); }).join('') + '</div>'; }
+  function grid(list, stars, showTopics, mine) { return '<div class="elb-grid">' + list.map(function (i, n) { return card(i, stars, showTopics, mine, n); }).join('') + '</div>'; }
 
   function html() {
     function dbg(d) { return /epdebug=1/.test(location.search) ? '<p class="elb-none">Debug: ' + esc(JSON.stringify({ source: d.source, unavailable: d.unavailable })) + '</p>' : ''; }
@@ -187,6 +222,7 @@
     if (!d) return head + '<div class="elb-grid"><div class="elb-sk"></div><div class="elb-sk"></div><div class="elb-sk"></div></div>';
     if (!d.items.length) return head + '<p class="elb-none">The library is being filled in. Check back soon.</p>' + dbg(d);
     var stars = {}; d.stars.forEach(function (id) { stars[id] = 1; });
+    d = Object.assign({}, d, { items: dedupe(d.items) });
     var q = String(state.q || '').trim();
     var msg = state.msg ? '<p class="elb-err" role="alert">' + esc(state.msg) + '</p>' : '';
 
@@ -197,9 +233,7 @@
     }
 
     // My Courses: the course spaces this member has joined in Circle (course spaces stay out of Circle's sidebar)
-    var seen = {}, mine = d.items.filter(function (i) { if (!joinedItem(i) || seen[i.url]) return false; seen[i.url] = 1; return true; });
-    // One-time events and pay-what-you-can courses first, so a new sign-up finds what they just joined at the top
-    mine = mine.filter(function (i) { return i.feature; }).concat(mine.filter(function (i) { return !i.feature; }));
+    var mine = myCourses(d.items);
     var starred = d.items.filter(function (i) { return stars[i.id]; });
     var top = '<section class="elb-sec" id="elb-mine" aria-labelledby="elb-mine-h"><h2 class="elb-h2" id="elb-mine-h">My Courses' + (mine.length ? ' <small>' + mine.length + '</small>' : '') + '</h2>' +
       (mine.length ? grid(mine, stars, false, true) : '<p class="elb-none">' + (d.admin ? 'Admins see every course open below.' : 'When you join a course, it appears here. Browse the library below to find one.') + '</p>') +

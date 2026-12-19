@@ -188,6 +188,8 @@
 .cl-ws-meta{font-size:13px;color:#5A5346}
 .cl-ws-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid #D8C9AE;font:600 14px Inter,sans-serif}
 .cl-ws-go{color:#A5432A}
+.cl-ws-starts{font:600 14px/1.3 Inter,sans-serif;color:#1E1A14}
+.cl-ws-card.prog{border-top-color:#E4C27F}
 .cl-wt{display:flex;gap:16px;align-items:flex-start;margin-top:10px}
 .cl-wt img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
 .cl-wt b{display:block;font:600 22px/1.1 'Cormorant Garamond',serif}

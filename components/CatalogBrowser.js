@@ -30,7 +30,7 @@ function Group({ title, mode, children }) {
   return <div className="cl-fgroup"><div className="cl-fh">{title}<span>{mode}</span></div><div className="cl-chips">{children}</div></div>;
 }
 
-export default function CatalogBrowser({ items, meta, today, programs = [], member: memberProp = null }) {
+export default function CatalogBrowser({ items, meta, today, programs: standIns = [], member: memberProp = null }) {
   const [f, setF] = useState(EMPTY);
   const [q, setQ] = useState('');
   const [view, setView] = useState('grid');
@@ -98,7 +98,16 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
   const price = o => (included(o) ? 'Included' : o.priceLabel || 'Included');
   const names = o => o.teachers.map(t => t.name).join(' & ');
   const band = o => ({ '--band': meta.programmes[o.programme].color });
-  // Upcoming Programs: the programmes from app/courses/programs.js first, then the coming one-off live workshops (kind "Workshop"), soonest first, shown above the library
+  // Upcoming Programs: entries ticked "Show it under Upcoming Programs" in Ops › Website › Course Library, soonest first, then the coming
+  // one-off live workshops (kind "Workshop"). Until any entry is ticked, the stand-ins from app/courses/programs.js show instead.
+  const CTA = { special_events: 'Save your spot', sadhana_school: 'Enroll Now', seasonal: 'Enroll Now', wisdom_school: 'Become a Member', meditation_pass: 'Become a Member' };
+  const LONG = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const starts = (d, t) => `Starts ${LONG[new Date(d + 'T12:00:00Z').getUTCDay()]}, ${fmtDate(d)}${t ? ` at ${t}` : ''}`;
+  const fromOps = items.filter(o => o.upcomingProgram && o.kind !== 'Workshop' && upcoming(o)).sort((x, y) => x.next.localeCompare(y.next))
+    .map(o => ({ id: o.id, date: o.next, label: o.label, title: o.title, promise: o.promise, when: starts(o.next, o.startTime),
+      meta: [o.teachers.length ? `with ${names(o)}` : '', o.length].filter(Boolean).join(' · '), price: o.priceLabel, cta: CTA[o.programme] || 'Learn more',
+      href: o.pageUrl || `/courses/${o.id}`, cover: o.cover }));
+  const programs = items.some(o => o.upcomingProgram) ? fromOps : standIns;
   const workshops = items.filter(o => o.kind === 'Workshop' && upcoming(o)).sort((x, y) => x.next.localeCompare(y.next)).slice(0, 6);
   const day = s => { const [, m, d] = s.split('-').map(Number); return { m: MONTHS[m - 1], d }; };
 
@@ -149,10 +158,10 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
                     <span className="cl-ws-body">
                       <span className="cl-lbl">{o.label}</span>
                       <span className="cl-ws-title">{o.title}</span>
-                      <span className="cl-ws-promise">{o.promise}</span>
+                      {o.promise && <span className="cl-ws-promise">{o.promise}</span>}
                       <span className="cl-ws-starts">{o.when}</span>
-                      <span className="cl-ws-meta">{o.meta}</span>
-                      <span className="cl-ws-foot"><span className="price">{o.price}</span><span className="cl-ws-go">{o.cta} →</span></span>
+                      {o.meta && <span className="cl-ws-meta">{o.meta}</span>}
+                      <span className="cl-ws-foot"><span className="price">{o.price || ''}</span><span className="cl-ws-go">{o.cta} →</span></span>
                     </span>
                   </a>
                 );

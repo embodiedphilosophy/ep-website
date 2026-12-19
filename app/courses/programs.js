@@ -1,4 +1,5 @@
-// The programmes that head "Upcoming Programs" on the Course Library, before the one-off workshops.
+// Stand-ins for "Upcoming Programs" on the Course Library. The real source is Ops › Website › Course Library: tick
+// "Show it under Upcoming Programs" on an entry. As soon as any entry is ticked, these are no longer shown, and this file can go.
 // Words follow each landing page (/lp/meditation-resolution, /wisdom-school, /lp/many-faces-of-kali).
 // A card drops off by itself once its start date has passed.
 // Times are US Eastern. The keynote's time comes from its row in Ops (the Jan 12 Wisdom School lecture) when one is set.

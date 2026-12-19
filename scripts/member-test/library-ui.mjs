@@ -128,6 +128,23 @@ await t('search finds across every shelf, open ones first', async () => {
   await ctx.close();
 });
 
+await t('a one-time event or PWYC course they signed up for: first in My Courses, on a highlighted card; never locked once joined', async () => {
+  const lib = { ...LIB, items: [...LIB.items,
+    item('m', 'Meditation Resolution 2027', 'meditation-resolution-2027', 'Meditation & Daily Practice', 'Foundations', 'Special Event', 'course', { feature: true, note: 'Live on Zoom · Jan 1–5, 2027' }),
+    item('p', 'A Course Bought Outright', 'bought', 'Buddhism', 'Foundations', 'Course', 'course', { locked: true, checkout: 'https://www.embodiedphilosophy.com/wisdom-school' })] };
+  const { p, ctx } = await open({ lib, vw: 390, joined: { 'shiva-sutras': true, 'meditation-resolution-2027': true, bought: true } });
+  const mine = await mineTitles(p);
+  assert.equal(mine[0], 'Meditation Resolution 2027', 'the event comes first');
+  assert.equal(await p.locator('.elb-card .elb-t').first().innerText(), 'Meditation Resolution 2027', 'first card on the page');
+  assert.equal(await p.locator('#elb-mine .elb-card.is-feature').count(), 1, 'only the event is highlighted');
+  const bg = await p.locator('#elb-mine .elb-card.is-feature').evaluate(e => getComputedStyle(e).backgroundColor);
+  assert.equal(bg, 'rgb(32, 48, 42)', 'deep green, not beige');
+  assert.equal(await p.locator('#elb-mine .elb-card.is-locked').count(), 0, 'a course they joined never shows locked, whatever their plan');
+  assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-feature').count(), 0, 'the shelves below stay plain');
+  await p.screenshot({ path: OUT + 'library-featured-phone.png', fullPage: true });
+  await ctx.close();
+});
+
 await b.close();
 assert.deepEqual(errs, [], 'no page errors');
 console.log(`all ${n} passed`);

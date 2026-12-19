@@ -12,7 +12,7 @@ const PROGRAM = { wisdom: 'Wisdom School', sadhana: 'Sādhana School', seasonal:
 const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const fmtLong = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 const initials = n => { const a = String(n || '?').trim().split(/\s+/); return (a[0]?.[0] || '?') + (a.length > 1 ? a[a.length - 1][0] : ''); };
-const ART = { meditation_mondays: 'yogi-shiva', wisdom_school: 'holyman-tigers', learning_pathways: 'mirror', sadhana_school: 'woman-music', seasonal: 'holyman-tigers', on_demand: 'yogi-shiva' };
+const ART = { meditation_pass: 'yogi-shiva', wisdom_school: 'holyman-tigers', learning_pathways: 'mirror', sadhana_school: 'woman-music', specialization: 'mirror', special_events: 'holyman-tigers', on_demand: 'yogi-shiva' };
 
 export async function generateStaticParams() {
   return (await getCatalog().catch(() => [])).map(o => ({ offering_id: o.id }));
@@ -77,7 +77,7 @@ async function Offering({ o }) {
 
         <section className="cl-dbody">
           <div className="cl-main">
-            <div><h2 className="cl-h2">About this {o.kind === 'Live practice' ? 'practice' : workshop ? 'workshop' : 'course'}</h2><p className="cl-p">{o.description}</p></div>
+            <div><h2 className="cl-h2">About this {o.kind === 'Live Online' ? 'practice' : /Sādhanas$/.test(o.kind) ? 'sādhana' : o.kind === 'Certificate Programs' ? 'program' : workshop ? 'workshop' : 'course'}</h2><p className="cl-p">{o.description}</p></div>
             <div>
               <h2 className="cl-h2">What’s included</h2>
               <ul className="cl-incl">{o.included.map(x => <li key={x}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5432A" strokeWidth="2" aria-hidden="true"><path d="M5 12l5 5L19 7" /></svg><span>{x}</span></li>)}</ul>

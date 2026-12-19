@@ -12,7 +12,7 @@ const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 const initials = n => { const a = String(n || '?').replace(/[\[\]]/g, '').trim().split(/\s+/); return a[0] ? (a[0][0] + (a.length > 1 ? a[a.length - 1][0] : '')).toUpperCase() : '?'; };
 const AV = ['#20302A', '#A5432A', '#83341F', '#7D3F52', '#6B6253'];
 const avColor = n => /^\[/.test(n) ? '#6B6253' : AV[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
-const SORTS = [['soon', 'Starting soonest'], ['az', 'Title A–Z'], ['prog', 'Programme']];
+const SORTS = [['soon', 'Starting soonest'], ['az', 'Title A–Z'], ['prog', 'Category']];
 const EMPTY = { ce: false, incl: false, access: [], programme: [], topics: [], teacher: [], kind: '', format: '', depth: '' };
 // What each membership opens (a Wisdom School member also gets the Meditation Pass items)
 const OPENS = { wisdom_school: ['meditation_pass', 'wisdom_school'], ws_plus: ['meditation_pass', 'wisdom_school', 'ws_plus'], meditation_pass: ['meditation_pass'], sadhana_school: ['sadhana_school'] };
@@ -203,7 +203,7 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
               </label>
             </div>
             {multi('Access', 'access', Object.entries(meta.access).map(([k, v]) => [k, v.label]), (o, v) => o.access === v)}
-            {multi('Programme', 'programme', Object.entries(meta.programmes).map(([k, v]) => [k, v.label, v.color]), (o, v) => o.programme === v)}
+            {multi('Category', 'programme', Object.entries(meta.programmes).map(([k, v]) => [k, v.label, v.color]), (o, v) => o.programme === v)}
             {one('Kind', 'kind', meta.kinds)}
             {one('Format', 'format', meta.formats)}
             {one('Depth', 'depth', meta.depths)}
@@ -224,7 +224,7 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
               <div className="cl-empty">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#BFAE8F" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M8 11h6" /></svg>
                 <h3>Nothing matches those filters</h3>
-                <p>Try removing a programme or access type. Pay-what-you-can courses sit under Seasonal Sādhanas and On demand.</p>
+                <p>Try removing a category or access type. Pay-what-you-can courses mostly sit under On Demand Courses.</p>
                 <button type="button" className="cl-btn" onClick={clear}>Clear all filters</button>
               </div>
             ) : view === 'grid' ? (

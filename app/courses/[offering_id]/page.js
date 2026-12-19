@@ -12,7 +12,7 @@ const PROGRAM = { wisdom: 'Wisdom School', sadhana: 'Sādhana School', seasonal:
 const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const fmtLong = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 const initials = n => { const a = String(n || '?').trim().split(/\s+/); return (a[0]?.[0] || '?') + (a.length > 1 ? a[a.length - 1][0] : ''); };
-const ART = { meditation_pass: 'yogi-shiva', wisdom_school: 'holyman-tigers', learning_pathways: 'mirror', sadhana_school: 'woman-music', specialization: 'mirror', special_events: 'holyman-tigers', on_demand: 'yogi-shiva' };
+const ART = { meditation_pass: 'yogi-shiva', wisdom_school: 'holyman-tigers', learning_pathways: 'mirror', sadhana_school: 'woman-music', seasonal: 'holyman-tigers', specialization: 'mirror', special_events: 'holyman-tigers', on_demand: 'yogi-shiva' };
 
 export async function generateStaticParams() {
   return (await getCatalog().catch(() => [])).map(o => ({ offering_id: o.id }));

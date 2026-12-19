@@ -125,7 +125,7 @@ console.log('library: ok');
   assert.equal(t('Tantra I').url, 'https://ss.embodiedphilosophy.com/c/tantra-i'); assert.equal(t('Tantra I').access, 'wisdom');
   assert.equal(t('Tantra I').checkout, 'https://ss.embodiedphilosophy.com/checkout/t');
   assert.equal(t('Tantra Pathway').access, '', 'everyone'); assert.equal(t('Tantra Pathway').level, 'Advanced'); assert.equal(t('Tantra Pathway').label, 'Learning pathway');
-  assert.equal(t('Plain Listing').department, 'Sādhana School', 'no topic: the category (an old "seasonal" row reads as Sādhana School since Dec 19 2026)'); assert.equal(t('Plain Listing').id_department, 'Seasonal Sādhanas', '…its star key stays the heading it had'); assert.equal(t('Plain Listing').url, 'https://www.embodiedphilosophy.com/courses/plain');
+  assert.equal(t('Plain Listing').department, 'Seasonal Sādhanas', 'no topic: the programme, as before'); assert.equal(t('Plain Listing').url, 'https://www.embodiedphilosophy.com/courses/plain');
   // stars: the id is the one the old Library gave (old heading + title), so a member's star still points at it
   const shaped = L.shapeLibrary(lib, 'wisdom', false, ['tantra']);
   assert.equal(shaped.items.find(i => i.title === 'Tantra I').id, L.itemId('Courses', 'Tantra I'));
@@ -147,7 +147,7 @@ console.log('library: ok');
   assert.equal(row({ programme: 'meditation_mondays' }).programme, 'meditation_pass');
   assert.equal(row({ programme: 'specialization' }).programme, 'specialization');
   assert.equal(row({ programme: 'nope' }).programme, 'on_demand', 'an unknown category still falls back');
-  assert.equal(row({ kind: 'Live practice' }).kind, 'Live Online'); assert.equal(row({ kind: 'Certificate' }).kind, 'Certificate Programs'); assert.equal(row({ kind: 'Thematic Sādhanas' }).kind, 'Thematic Sādhanas'); assert.equal(row({ kind: 'Season' }).kind, 'Thematic Sādhanas', 'an old Sādhana School term');
+  assert.equal(row({ kind: 'Live practice' }).kind, 'Live Online'); assert.equal(row({ kind: 'Certificate' }).kind, 'Certificate Programs'); assert.equal(row({ kind: 'Thematic Sādhanas' }).kind, 'Thematic Sādhanas'); assert.equal(row({ kind: 'Season' }).kind, 'Thematic Sādhanas', 'an old Sādhana School term'); assert.equal(row({ kind: 'Seasonal Sādhanas' }).kind, 'Seasonal Deep Dives'); assert.equal(row({ programme: 'seasonal' }).programme, 'seasonal');
   assert.deepEqual(row({ topics: 'Mantra | Sanskrit | Buddhism | yoga philosophy' }).topics, ['Sanskrit & Mantra', 'Buddhism', 'Yoga Philosophy']);
   const r = L.libraryFromCatalog([{ offering_id: 'mm', status: 'published', title: 'MM', access: 'meditation_pass', included: 'One', programme: 'meditation_mondays', library: '' }, { offering_id: 'od', status: 'published', title: 'OD', access: 'pwyc', included: 'One', programme: 'on_demand', library: '', library_key: '' }, { offering_id: 'sp', status: 'published', title: 'SP', access: 'pwyc', included: 'One', programme: 'specialization', library: 'hide' }]);
   assert.equal(r.find(x => x.title === 'MM').department, 'Meditation Pass'); assert.equal(r.find(x => x.title === 'MM').id_department, 'Meditation Mondays', 'stars kept');

@@ -224,7 +224,7 @@ export default function CatalogBrowser({ items, meta, today, member: memberProp 
               <div className="cl-empty">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#BFAE8F" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M8 11h6" /></svg>
                 <h3>Nothing matches those filters</h3>
-                <p>Try removing a category or access type. Pay-what-you-can courses mostly sit under On Demand Courses.</p>
+                <p>Try removing a category or access type. Pay-what-you-can courses mostly sit under Seasonal Sādhanas and On Demand Courses.</p>
                 <button type="button" className="cl-btn" onClick={clear}>Clear all filters</button>
               </div>
             ) : view === 'grid' ? (

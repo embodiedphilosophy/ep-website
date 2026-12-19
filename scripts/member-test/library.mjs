@@ -152,6 +152,7 @@ console.log('library: ok');
   const r = L.libraryFromCatalog([{ offering_id: 'mm', status: 'published', title: 'MM', access: 'meditation_pass', included: 'One', programme: 'meditation_mondays', library: '' }, { offering_id: 'od', status: 'published', title: 'OD', access: 'pwyc', included: 'One', programme: 'on_demand', library: '', library_key: '' }, { offering_id: 'sp', status: 'published', title: 'SP', access: 'pwyc', included: 'One', programme: 'specialization', library: 'hide' }]);
   assert.equal(r.find(x => x.title === 'MM').department, 'Meditation Pass'); assert.equal(r.find(x => x.title === 'MM').id_department, 'Meditation Mondays', 'stars kept');
   assert.equal(r.find(x => x.title === 'OD').department, 'On Demand Courses'); assert.equal(r.find(x => x.title === 'OD').id_department, 'On demand', 'stars kept');
+  assert.deepEqual(row({ topics: 'psychology | Skills for Therapists & Coaches' }).topics, ['Psychology', 'Skills for Therapists & Coaches'], 'the two new topics');
   console.log('library categories (Dec 19 2026): ok');
 }
 }

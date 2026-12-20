@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { longDate } from '@/lib/dates';
 import { matchEvent, countdown } from '@/lib/upnext';
 import { useNow, useParam } from './LeadParts';
@@ -47,7 +47,7 @@ function Dial({ cur }) {
   );
 }
 
-export default function AttentionLead({ events, past, year, movements = [], copy, prices, links, serverNow, middle, feature, children }) {
+export default function AttentionLead({ events, past, year, movements = [], copy, prices, links, serverNow, middle, feature, lectures = [], children }) {
   const now = useNow(serverNow);
   const key = useParam('event');
   const upcoming = events.filter(e => e.ends > now);
@@ -130,21 +130,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
 
       {middle}
 
-      {feature?.title && matchEvent([e], feature.match) && (
-        <section className="a-sec att-feature" id="lecture"><div className="wrap">
-          <div className="att-feat-pic">
-            <div className="a-face">{feature.photo ? <img src={feature.photo} alt={feature.teacher || ''} /> : <span className="a-ini" aria-hidden="true">{feature.initials}</span>}</div>
-            <div className="a-ringwrap"><Ring op={0.9} /></div>
-          </div>
-          <div className="a-stack" style={{ gap: 22 }}>
-            <p className="a-lbl a-red">{feature.eyebrow}</p>
-            <h2 className="a-h2" dangerouslySetInnerHTML={{ __html: feature.title }} />
-            {feature.teacher && <p className="a-lbl">with {feature.teacher}{feature.role ? <span className="a-mute"> · {feature.role}</span> : null}</p>}
-            {(feature.summary || []).map(t => <p key={t} className="a-p" style={{ fontSize: 20, color: 'var(--ink)' }}>{t}</p>)}
-            <p className="a-lbl a-mute">{[longDate(e.date), e.time, copy.where].filter(Boolean).join(' · ')}</p>
-          </div>
-        </div></section>
-      )}
+      <LectureRow lectures={lectures} now={now} startDate={e.date} copy={feature} where={copy.where} />
 
       <section className="a-sec att-ways att-quiet" id="two-ways"><div className="wrap">
         <p className="a-lbl a-mute">{copy.ways_eyebrow}</p>
@@ -168,6 +154,65 @@ export default function AttentionLead({ events, past, year, movements = [], copy
         </div>
       </div></section>
     </>
+  );
+}
+
+// The upcoming lectures and seminars, one card each, scrolling sideways; it opens on the session the header shows
+function LectureRow({ lectures, now, startDate, copy = {}, where }) {
+  const track = useRef(null);
+  const list = lectures.filter(l => l.ends > now);
+  const start = Math.max(0, list.findIndex(l => l.date === startDate));
+  const [at, setAt] = useState(start);
+  useEffect(() => {
+    const el = track.current?.children[start];
+    if (el && start > 0) track.current.scrollLeft = el.offsetLeft - track.current.offsetLeft;
+  }, [start]);
+  if (!list.length) return null;
+  const onScroll = () => {
+    const t = track.current; if (!t) return;
+    const w = t.children[0]?.offsetWidth || 1;
+    setAt(Math.min(list.length - 1, Math.round(t.scrollLeft / (w + 24))));
+  };
+  const go = d => {
+    const t = track.current, el = t?.children[Math.max(0, Math.min(list.length - 1, at + d))];
+    if (el) t.scrollTo({ left: el.offsetLeft - t.offsetLeft, behavior: 'smooth' });
+  };
+  return (
+    <section className="a-sec att-feature" id="lecture"><div className="wrap">
+      <div className="att-row-head">
+        <div className="a-stack" style={{ gap: 14 }}>
+          <p className="a-lbl a-red">{copy.eyebrow || 'Upcoming lectures'}</p>
+          {copy.heading && <h2 className="a-h2" dangerouslySetInnerHTML={{ __html: copy.heading }} />}
+        </div>
+        {list.length > 1 && (
+          <div className="att-arrows">
+            <span className="a-lbl a-mute">{String(at + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
+            <button type="button" aria-label="Previous lecture" onClick={() => go(-1)} disabled={at === 0}>←</button>
+            <button type="button" aria-label="Next lecture" onClick={() => go(1)} disabled={at === list.length - 1}>→</button>
+          </div>
+        )}
+      </div>
+      <div className="att-row" ref={track} onScroll={onScroll}>
+        {list.map(l => (
+          <article key={l.key} className="att-slide">
+            <div className="att-feat-pic">
+              <div className={`a-face${l.photo ? '' : ' a-plate'}${l.dark ? ' a-dark' : ''}`}>
+                {l.photo ? <img src={l.photo} alt={l.teacher || ''} loading="lazy" /> : l.img ? <img src={l.img} alt="" loading="lazy" /> : null}
+              </div>
+              <div className="a-ringwrap"><Ring op={0.9} /></div>
+            </div>
+            <div className="a-stack" style={{ gap: 16 }}>
+              <p className="a-lbl a-red">{l.eyebrow}</p>
+              <h3 className="a-st" dangerouslySetInnerHTML={{ __html: l.title }} />
+              {l.question && <p className="a-q">“{l.question}”</p>}
+              {l.teacher && <p className="a-lbl">with {l.teacher}{l.role ? <span className="a-mute"> · {l.role}</span> : null}</p>}
+              {l.summary.map(t => <p key={t} className="a-p" style={{ fontSize: 18, color: 'var(--ink)' }}>{t}</p>)}
+              <p className="a-lbl a-mute">{[longDate(l.date), l.time, where].filter(Boolean).join(' · ')}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div></section>
   );
 }
 

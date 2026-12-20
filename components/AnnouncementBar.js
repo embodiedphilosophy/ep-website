@@ -24,7 +24,8 @@ export default function AnnouncementBar({ items: all = [] }) {
     return () => clearInterval(t);
   }, [n, paused]);
 
-  if (!n || HIDE_ON.some(p => path.startsWith(p))) return null;
+  // The homepage hero has its own spotlight of the same events, so the bar stays off there
+  if (!n || path === '/' || HIDE_ON.some(p => path.startsWith(p))) return null;
   const go = d => setI(x => (x + d + n) % n);
   const cur = i % n;
 

@@ -1338,3 +1338,65 @@ nav.links .study-pop a:hover,nav.links .study-pop a[aria-current="page"]{backgro
 .announce-arw:hover,.announce-arw:focus-visible{color:var(--ochre)}
 @media(max-width:640px){.announce{font-size:13px}.announce-tag{display:none}.announce-arw{font-size:20px;padding:2px 2px}}
 @media(prefers-reduced-motion:reduce){.announce-item{transition:none}}
+
+  /* ---------- HOMEPAGE SPOTLIGHT (hero) ---------- */
+  .hero-inner:has(.hero-spot){grid-template-columns:minmax(0,1fr) minmax(0,580px);gap:52px;padding-top:56px;padding-bottom:52px}
+  .hero-inner:has(.hero-spot) h1{font-size:58px}
+  .hero-inner:has(.hero-spot) .lead-tag{font-size:11.5px;letter-spacing:.8px}
+  .hero-spot{min-width:0}
+  .spot{display:flex;flex-direction:column;gap:14px}
+  .spot-stage{position:relative;height:470px;border-radius:14px;overflow:hidden;background:var(--sand)}
+  .spot-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+  .spot-slide.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+  .spot-img{position:absolute;right:36px;top:24px;height:calc(100% - 48px);width:auto;max-width:60%;object-fit:contain;object-position:right top}
+  .spot-slide.cover .spot-img{inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:35% 50%}
+  .spot-badge{position:absolute;left:26px;top:24px;background:var(--ink);color:var(--ivory);font-size:12px;font-weight:600;letter-spacing:1px;padding:8px 14px;border-radius:999px}
+  .spot-card{position:absolute;left:26px;bottom:26px;width:310px;max-width:calc(100% - 52px);box-sizing:border-box;background:var(--ivory);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:9px}
+  .spot-card.right{left:auto;right:26px;width:290px}
+  .spot-tag{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--terra)}
+  .spot-card h2{margin:0;font-size:32px;line-height:1.05}
+  .spot-when{font-family:var(--font-serif),serif;font-style:italic;font-size:18px;color:var(--ink-soft)}
+  .spot-card p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-soft)}
+  .spot-card a{font-size:14px;font-weight:600;color:var(--terra);text-decoration:none;margin-top:3px}
+  .spot-card a:hover{color:var(--terra-deep)}
+  .spot-tabs{display:grid;gap:12px}
+  .spot-tab{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:44px;padding-bottom:2px}
+  .spot-tab:focus-visible{outline:2px solid var(--terra);outline-offset:4px}
+  .spot-bar{display:block;position:relative;height:3px;background:var(--line);overflow:hidden}
+  .spot-fill{position:absolute;inset:0 auto 0 0;width:100%;background:var(--terra);animation:spotfill 6s linear}
+  .spot-paused .spot-fill{animation-play-state:paused}
+  @keyframes spotfill{from{width:0}to{width:100%}}
+  .spot-tab-when{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-soft);margin-top:6px}
+  .spot-tab-title{font-family:var(--font-serif),serif;font-weight:600;font-size:17px;line-height:1.12;color:var(--ink)}
+  .spot-tab.on .spot-tab-title,.spot-tab:hover .spot-tab-title{color:var(--terra)}
+  @media(prefers-reduced-motion:reduce){.spot-slide,.spot-slide.on{transition:none}.spot-fill{animation:none}}
+  @media(max-width:1100px){.hero-inner:has(.hero-spot){grid-template-columns:1fr;gap:36px}.hero-spot{max-width:640px}}
+  @media(max-width:900px){.hero-inner:has(.hero-spot) h1{font-size:46px}}
+  @media(max-width:640px){
+    .spot-stage{height:440px}
+    .spot-img{right:50%;transform:translateX(50%);top:16px;height:58%;max-width:80%}
+    .spot-slide.cover .spot-img{transform:none}
+    .spot-card,.spot-card.right{left:14px;right:14px;bottom:14px;width:auto;max-width:none;padding:18px}
+    .spot-card p{display:none}
+    .spot-card h2{font-size:27px}
+    .spot-badge{left:16px;top:16px}
+    .spot-tabs{display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:4px}
+    .spot-tab{flex:0 0 42%;scroll-snap-align:start}
+  }
+
+  /* ---------- THIS WEEK strip (below the hero) ---------- */
+  .thisweek{background:var(--pine);color:var(--ivory);border-bottom:1px solid rgba(250,245,235,.14)}
+  .thisweek-inner{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:24px;align-items:center;padding-top:22px;padding-bottom:22px}
+  .tw-head{display:flex;flex-direction:column;gap:4px}
+  .tw-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#D9AE62}
+  .tw-head .tw-eyebrow{letter-spacing:2.5px}
+  .tw-sub{font-family:var(--font-serif),serif;font-style:italic;font-size:22px;line-height:1.15}
+  .tw-item{display:flex;gap:14px;align-items:center;color:var(--ivory);text-decoration:none;border-left:1px solid rgba(250,245,235,.2);padding-left:22px;min-height:44px}
+  .tw-item:hover .tw-title{text-decoration:underline;text-underline-offset:3px}
+  .tw-thumb{width:52px;height:52px;flex:none;border-radius:8px;background:var(--sand);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .tw-thumb.bottom{align-items:flex-end}
+  .tw-thumb.tarka{background:#2E3F7F;color:#D9A441;font-family:var(--font-serif),serif;font-size:26px;font-weight:600}
+  .tw-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .tw-title{font-size:14px;line-height:1.35}
+  @media(max-width:1100px){.thisweek-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.tw-head{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:10px}}
+  @media(max-width:640px){.thisweek-inner{grid-template-columns:1fr;gap:0}.tw-head{margin-bottom:8px}.tw-item{border-left:none;padding-left:0;padding:12px 0;border-top:1px solid rgba(250,245,235,.2)}}

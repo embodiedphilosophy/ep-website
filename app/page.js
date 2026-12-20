@@ -1,5 +1,7 @@
 import Events from '@/components/Events';
 import Collage from '@/components/Collage';
+import Spotlight from '@/components/Spotlight';
+import { getSpotlight } from '@/lib/spotlight';
 import KitForm from '@/components/KitForm';
 import { getEvents, todayET } from '@/lib/events';
 import { getEpisodes } from '@/lib/podcast';
@@ -19,7 +21,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 export default async function Home() {
   const site = await getSite();
   const quotes = (await getTestimonials('home')).slice(0, 3);
-  const [events, episodes] = await Promise.all([getEvents(), getEpisodes(5)]);
+  const [events, episodes, spotlight] = await Promise.all([getEvents(), getEpisodes(5), getSpotlight()]);
   // "Next live": the soonest public live event or course on the website — Living Room Lectures,
   // seasonal immersions, and Sādhana School rows marked Website = TRUE (season starts, weekend workshops).
   // Events already under way (start date past, end date not yet) show as "Live now".
@@ -29,6 +31,7 @@ export default async function Home() {
   const sadhanaNext = events.filter(e => e.program === 'sadhana').slice(0, 2);
   const wisdomNext = events.filter(e => e.program === 'wisdom').slice(0, 3);
   const [latest, ...older] = episodes;
+  const nextMM = events.find(e => e.series === 'meditation-mondays');
 
   return (
     <>
@@ -52,7 +55,34 @@ export default async function Home() {
                 : <a href="/events">See upcoming events</a>}
             </div>
           </div>
-          <div className="hero-aside"><Collage img="yogi-shiva" ground="navy" className="hero-collage" alt="Kalighat painting of a yogi" /></div>
+          {spotlight.length
+            ? <div className="hero-spot"><Spotlight items={spotlight} /></div>
+            : <div className="hero-aside"><Collage img="yogi-shiva" ground="navy" className="hero-collage" alt="Kalighat painting of a yogi" /></div>}
+        </div>
+      </section>
+
+      {/* THIS WEEK */}
+      <section className="thisweek" aria-label="This week at Embodied Philosophy">
+        <div className="wrap thisweek-inner">
+          <div className="tw-head"><span className="tw-eyebrow">This week</span><span className="tw-sub">at Embodied Philosophy</span></div>
+          <a className="tw-item" href="/meditation-pass">
+            <span className="tw-thumb bottom"><img src="/kalighat/yogi-padmasana.webp" alt="" width="46" /></span>
+            <span className="tw-text"><span className="tw-eyebrow">{nextMM ? `${longDate(nextMM.date).replace(/,.*/, '')} · ${nextMM.time || 'Mondays'}` : 'Every Monday'}</span>
+              <span className="tw-title">{nextMM ? `${nextMM.title}${nextMM.host && !nextMM.title.includes(nextMM.host) ? ` with ${nextMM.host}` : ''}` : 'Meditation Mondays, live'}</span></span>
+          </a>
+          <a className="tw-item" href={latest?.url || '/podcast'}>
+            <span className="tw-thumb"><img src="/kalighat/parrot.webp" alt="" height="48" /></span>
+            <span className="tw-text"><span className="tw-eyebrow">New · CHITHEADS{latest?.num ? ` ${latest.num}` : ''}</span>
+              <span className="tw-title">{latest?.title || 'The podcast'}{latest?.guest ? `, ${latest.guest}` : ''}</span></span>
+          </a>
+          <a className="tw-item" href="https://go.embodiedphilosophy.com/scaffolding">
+            <span className="tw-thumb bottom"><img src="/kalighat/lady-pitcher.webp" alt="" width="40" style={{ marginBottom: -18 }} /></span>
+            <span className="tw-text"><span className="tw-eyebrow">Every Sunday · Free</span><span className="tw-title">The Weekly Scaffolding e-zine</span></span>
+          </a>
+          <a className="tw-item" href="https://www.tarkajournal.com">
+            <span className="tw-thumb tarka" aria-hidden="true">T</span>
+            <span className="tw-text"><span className="tw-eyebrow">Tarka Journal</span><span className="tw-title">The journal, online and in print</span></span>
+          </a>
         </div>
       </section>
 

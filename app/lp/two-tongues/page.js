@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Two Tongues: Teaching the Subtle in Secular Rooms — Embodied Philosophy',
-  description: 'Open Session III with Mary Reilly Nichols, Saturday February 6, 2027, 10am ET. How to carry non-dual depth into clinics, classrooms, offices and studios full of skeptics, without thinning what it carries.',
+  description: 'SLBT Workshop III with Mary Reilly Nichols, Saturday February 6, 2027, 10am ET. How to carry non-dual depth into clinics, classrooms, offices and studios full of skeptics, without thinning what it carries.',
   openGraph: { images: ['/parrot.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function TwoTongues() {
     intro: [
       'Most of us did not learn this teaching in a temple. We learned it in Sanskrit-heavy rooms, from teachers who could assume a shared vocabulary of prāṇa, mantra and Śiva. Then we went out to teach it in a hospital wellness room, a school gym, a corporate offsite, a studio where half the class came for their lower back.',
       'The temptation is to choose. Either keep the vocabulary and lose the room, or keep the room and quietly drop what made the teaching worth carrying. Both are losses. There is a third way: learning to speak the same teaching in two tongues, knowing which words can change and which realities must not.',
-      'This Open Session is about that translation, and its limits.',
+      'This SLBT Workshop is about that translation, and its limits.',
     ],
     verse: { deva: 'सकारेण बहिर्याति हकारेण विशेत्पुनः', iast: 'sakāreṇa bahir yāti hakāreṇa viśet punaḥ', en: 'With sa it goes out; with ha it enters again.', cite: 'Vijñānabhairava, cited as v. 155 (not in the KSTS text)' },
     room: 'A hospital wellness room. A skeptical surgeon in the second row. No incense, no Sanskrit, no chanting. The same teaching.',

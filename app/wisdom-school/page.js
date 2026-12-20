@@ -4,11 +4,12 @@ import AttentionLead, { Ring, AttentionPlans, AttentionFinal } from '@/component
 import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET, withSessionTitles } from '@/lib/events';
 import { getSite, getPathways, getTeachers, photoKey } from '@/lib/content';
-import { heroEvent, withNames } from '@/lib/upnext';
+import { heroEvent, withNames, matchEvent } from '@/lib/upnext';
 import { landingRow, merged } from '@/lib/lp/content';
 import { ATT_CSS, ATT_FONTS } from './attention-css';
 import DEFAULTS from './content';
 import themesFallback from '@/data/themes.json';
+import hubCfg from '@/data/ws-hub.json';
 
 // /wisdom-school: an evergreen landing page that takes enrolments all year, in The Attention Project design (2027).
 // The year's theme leads; the header under it follows the next live lecture or seminar (or the one a monthly ad names:
@@ -30,6 +31,7 @@ export async function generateMetadata() {
 const fill = (t, site) => String(t ?? '').replace(/\{(\w+)\}/g, (m, k) => k === 'hours' ? String(site.libraryHours ?? '') : site.prices?.[k] != null ? String(site.prices[k]) : m);
 const isMM = e => e.series === 'meditation-mondays';
 const isSeminar = e => e.track === 'WSQ' || /workshop|seminar|book club|quarterly/i.test(e.title);
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayParts = d => ({ dow: DOW[new Date(d + 'T12:00:00Z').getUTCDay()], day: `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}` });
 const split = x => String(x).split('|').map(s => s.trim());
@@ -94,16 +96,35 @@ export default async function WisdomSchool() {
   for (const e of events.filter(e => !isMM(e) && Number(e.date.slice(0, 4)) === yearNum && e.track === 'WSML' && e.summary)) summaries[MON[+e.date.slice(5, 7) - 1].toLowerCase()] ||= e.summary;
   const months = theme?.months || [];
   const yearInfo = theme ? { year: theme.year, title: theme.title, months } : null;
-  // The featured lecture: its teacher's photo from the Teachers tab, else the one saved with the words, else initials
-  const fTeacher = S.feature.teacher && teachers.find(t => photoKey(t.name) === photoKey(S.feature.teacher));
-  const feature = S.feature.title ? { ...S.feature, summary: [].concat(S.feature.summary || []), photo: fTeacher?.photo_url || S.feature.image || '', initials: initials(S.feature.teacher || '') } : null;
+  // The upcoming lectures row: one card per coming lecture or seminar. Teacher photo from the Teachers tab, else the
+  // movement's plate; the lecture's Summary, else the month's note. The words in content.js → feature replace the sheet's
+  // for the one session they name.
+  const byName = Object.fromEntries(teachers.map(t => [photoKey(t.name), t]));
+  const firstTeacher = s => String(s || '').split(/,|&| and /)[0].trim();
+  const feat = S.feature;
+  const lectures = leadEvents.map(e => {
+    const n = +e.date.slice(5, 7), k = MON[n - 1].toLowerCase(), inY = +e.date.slice(0, 4) === yearNum, sem = isSeminar(e);
+    const m = inY && !sem ? months.find(x => monthNo(x.month) === n) : null;
+    const mv = MV_IMG[Math.floor((n - 1) / 3)] || {};
+    const own = feat.title && matchEvent([e], feat.match);
+    const who = own && feat.teacher ? feat.teacher : e.teachers;
+    const t = byName[photoKey(firstTeacher(who))];
+    const summary = own && feat.summary?.length ? [].concat(feat.summary) : [e.summary || (!sem && (summaries[k] || notes[k])) || ''].filter(Boolean);
+    return {
+      key: e.id || e.sched_id || e.date + e.title, date: e.date, time: e.time, ends: e.ends,
+      eyebrow: sem ? `Weekend seminar · ${MONTH_NAMES[n - 1]}` : `${MONTH_NAMES[n - 1]}${m ? ` · Lecture ${String(n).padStart(2, '0')} of 12` : ''}`,
+      title: own ? feat.title : (m?.title || e.title), question: m?.question || e.note || '',
+      teacher: who || '', role: (own && feat.role) || t?.role || '',
+      photo: t?.photo_url || (own ? feat.image : '') || '', img: mv.img || '', dark: !!mv.dark, summary,
+    };
+  });
   const showBegin = S.begin.heading && (!S.begin.until || today <= S.begin.until);
 
   return (
     <div className="att">
       <link rel="stylesheet" href={ATT_FONTS} precedence="default" />
       <style>{ATT_CSS}</style>
-      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow} feature={feature} middle={<>
+      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow} feature={feat} lectures={lectures} middle={<>
       {S.quotes.items?.length > 0 && (
         <section className="a-sec a-ink att-quotes" style={{ padding: 0 }}><div className="wrap">
           <p className="a-lbl" style={{ color: '#9A9384' }}>{S.quotes.label}</p>
@@ -205,32 +226,42 @@ export default async function WisdomSchool() {
           {movements.map((mv, i) => {
             const mine = months.filter(m => Math.floor((monthNo(m.month) - 1) / 3) === i);
             if (!mine.length) return null;
+            // One quarter open at a time (details with a shared name); the quarter of the next lecture starts open
+            const openMv = Math.min(3, Math.max(0, Math.floor((Math.min(12, Math.max(1, nextLectureMonth)) - 1) / 3)));
             return (
-              <div key={mv.num} className="att-mv">
-                <div className="a-stack" style={{ gap: 16 }}>
-                  <p className="a-num">{mv.num}</p>
-                  <p className="a-lbl a-mute">{mv.span}</p>
-                  <p className="a-name">{mv.name}</p>
-                  <div className={`a-pic${mv.dark ? ' a-dark' : ''}`}><img src={mv.img} alt={mv.alt} loading="lazy" /></div>
-                  <p className="a-fig">{mv.cap}</p>
-                </div>
-                <div>
-                  {mine.map(m => {
-                    const n = monthNo(m.month), k = MON[n - 1].toLowerCase(), now = n === nextLectureMonth, past = n < nextLectureMonth;
-                    const note = summaries[k] || notes[k];
-                    return (
-                      <div key={m.month} className={`att-mo${now ? ' a-now' : past ? ' a-past' : ''}`}>
-                        <div className="a-m"><span>{MON[n - 1]}</span>{(now || past) && <span className="a-tag">{now ? year.now_tag : year.past_tag}</span>}</div>
-                        <div className="a-stack" style={{ gap: 6 }}>
-                          <p className="a-t">{m.title}</p>
-                          {m.question && <p className="a-q">“{m.question}”</p>}
-                          {note && <p className="a-p">{note}</p>}
+              <details key={mv.num} className="att-mv" name="att-movements" open={i === openMv}>
+                <summary>
+                  <span className="a-num">{mv.num}</span>
+                  <span className="a-stack" style={{ gap: 8 }}>
+                    <span className="a-lbl a-mute">{mv.span}</span>
+                    <span className="a-name">{mv.name}</span>
+                    <span className="a-lbl a-sumlist">{mine.map(m => m.title).join(' · ')}</span>
+                  </span>
+                  <span className="a-tog" aria-hidden="true" />
+                </summary>
+                <div className="att-mv-body">
+                  <div className="a-stack" style={{ gap: 12 }}>
+                    <div className={`a-pic${mv.dark ? ' a-dark' : ''}`}><img src={mv.img} alt={mv.alt} loading="lazy" /></div>
+                    <p className="a-fig">{mv.cap}</p>
+                  </div>
+                  <div>
+                    {mine.map(m => {
+                      const n = monthNo(m.month), k = MON[n - 1].toLowerCase(), now = n === nextLectureMonth, past = n < nextLectureMonth;
+                      const note = summaries[k] || notes[k];
+                      return (
+                        <div key={m.month} className={`att-mo${now ? ' a-now' : past ? ' a-past' : ''}`}>
+                          <div className="a-m"><span>{MON[n - 1]}</span>{(now || past) && <span className="a-tag">{now ? year.now_tag : year.past_tag}</span>}</div>
+                          <div className="a-stack" style={{ gap: 6 }}>
+                            <p className="a-t">{m.title}</p>
+                            {m.question && <p className="a-q">“{m.question}”</p>}
+                            {note && <p className="a-p">{note}</p>}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </details>
             );
           })}
           {year.past_note && <p className="a-p" style={{ marginTop: 10, fontSize: 17 }}>{year.past_note}</p>}
@@ -256,7 +287,7 @@ export default async function WisdomSchool() {
           <div className="a-stack"><p className="a-lbl a-red">{S.mm.eyebrow}</p><h2 className="a-h2">{S.mm.heading}</h2></div>
           <p className="a-p">{S.mm.text} <a href="/meditation-pass" className="a-red">Meditation Pass →</a></p>
         </div>
-        <div className="att-streams">{S.mm.streams.map((x, i) => { const [a, b] = split(x); return <div key={a}><p className="a-lbl a-red">Stream {String(i + 1).padStart(2, '0')}</p><p className="a-t">{a}</p><p className="a-p" style={{ fontSize: 17 }}>with {b}</p></div>; })}</div>
+        {S.mm.points?.length > 0 && <div className="att-streams att-points">{S.mm.points.map(x => { const [a, b] = split(x); return <div key={a}><p className="a-t">{a}</p><p className="a-p" style={{ fontSize: 17 }}>{b}</p></div>; })}</div>}
       </div></section>
 
       {core.length > 0 && (
@@ -276,31 +307,61 @@ export default async function WisdomSchool() {
 
       {showBegin && (
         <section className="a-sec a-night att-medres">
-          <div className="a-bg"><img src={IMG + 'saturn.webp'} alt="Trouvelot, the planet Saturn" loading="lazy" /></div>
-          <div className="wrap"><div className="a-stack">
-            <p className="a-lbl a-red">{S.begin.eyebrow}</p>
-            <h2 className="a-h2">{S.begin.heading}</h2>
-            <p className="a-p">{S.begin.text}</p>
-            <div><a className="a-b" href={S.begin.cta_href}>{S.begin.cta_label}</a></div>
-            <p className="a-fig">FIG. 6 — Étienne Léopold Trouvelot, The Planet Saturn (1874)</p>
-          </div></div>
+          <div className="wrap">
+            <div className="a-stack">
+              <p className="a-lbl a-red">{S.begin.eyebrow}</p>
+              <h2 className="a-h2">{S.begin.heading}</h2>
+              <p className="a-p">{S.begin.text}</p>
+              <div><a className="a-b" href={S.begin.cta_href}>{S.begin.cta_label}</a></div>
+            </div>
+            <a className="a-art" href={S.begin.cta_href} tabIndex={-1} aria-hidden="true"><img src="/mr27/collage-01.webp" alt="" width="900" height="900" loading="lazy" /></a>
+          </div>
         </section>
       )}
 
-      {pathways.length > 0 && (
-        <section className="a-sec"><div className="wrap">
-          <div className="a-head">
-            <div className="a-stack"><p className="a-lbl a-red">{paths.eyebrow}</p><h2 className="a-h2">{paths.heading}</h2></div>
-            <p className="a-p">{paths.text} {site.links.wisdomCatalog && <a className="a-red" href={site.links.wisdomCatalog}>{paths.link_label}</a>}</p>
-          </div>
-          <div className="att-paths">
-            {pathways.slice(0, 6).map(p => {
-              const body = <><p className="a-q">“{p.question}”</p><p className="a-t">{p.title}</p>{Number(p.ce_hours) > 0 && <p className="a-lbl a-red">{p.ce_hours} CE hours</p>}</>;
-              return p.link ? <a key={p.title} href={p.link}>{body}</a> : <div key={p.title}>{body}</div>;
-            })}
-          </div>
-        </div></section>
-      )}
+      {pathways.length > 0 && (() => {
+        // Wisdom School Plus: what it adds, six pathways, and a fold-out with the rest and the certificate programmes
+        const certs = (hubCfg.circle?.certificates || []).map(c => c.title).filter(Boolean);
+        const stat = t => t.replace('{pathways}', pathways.length).replace('{hours}', site.libraryHours ?? '').replace('{certs}', certs.length);
+        const card = p => {
+          const body = <><p className="a-q">“{p.question}”</p><p className="a-t">{p.title}</p>{Number(p.ce_hours) > 0 && <p className="a-lbl a-red">{p.ce_hours} CE hours</p>}</>;
+          return p.link ? <a key={p.title} href={p.link}>{body}</a> : <div key={p.title}>{body}</div>;
+        };
+        const plusHref = site.links.wisdomPlusJoin || '#join';
+        return (
+          <section className="a-sec att-plus" id="plus"><div className="wrap">
+            <div className="a-head">
+              <div className="a-stack"><p className="a-lbl a-red">{paths.eyebrow}</p><h2 className="a-h2" dangerouslySetInnerHTML={H(paths.heading)} /></div>
+              <p className="a-p" style={{ fontSize: 20 }}>{paths.text}</p>
+            </div>
+            {paths.stats?.length > 0 && (
+              <div className="att-plus-stats">
+                {paths.stats.map(x => { const [n, l] = split(stat(x)); return n ? <div key={l}><p className="a-n">{n}</p><p className="a-lbl">{l}</p></div> : null; })}
+              </div>
+            )}
+            <div className="att-paths">{pathways.slice(0, 6).map(card)}</div>
+            <details className="att-more">
+              <summary><span className="a-b a-ghost"><span className="a-closed">{paths.more_label} ↓</span><span className="a-opened">{paths.less_label} ↑</span></span></summary>
+              <div className="att-more-body">
+                {pathways.length > 6 && <>
+                  <p className="a-lbl a-red">{paths.more_pathways}</p>
+                  <div className="att-paths">{pathways.slice(6).map(card)}</div>
+                </>}
+                {certs.length > 0 && (
+                  <div className="att-certs">
+                    <div className="a-stack" style={{ gap: 12 }}><p className="a-lbl a-red">{paths.certs_heading}</p><p className="a-p">{paths.certs_text}</p></div>
+                    <ul>{certs.map(c => <li key={c}>{c}</li>)}</ul>
+                  </div>
+                )}
+                <div className="att-plus-foot">
+                  <p className="a-p">{paths.price_line}</p>
+                  <a className="a-b" href={plusHref}>{paths.cta}</a>
+                </div>
+              </div>
+            </details>
+          </div></section>
+        );
+      })()}
 
       {S.voices.items?.length > 0 && (
         <section className="a-sec a-p2" style={{ padding: '90px 0' }}><div className="wrap">

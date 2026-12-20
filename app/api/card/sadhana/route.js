@@ -15,8 +15,6 @@ export const runtime = 'nodejs';
 const W = 1200, H = 700;
 const IVORY = '#FAF5EB', CREAM = '#F1E7D3', INK = '#1E1A14', TERRA = '#A5432A', OCHRE = '#B98A3E', SOFT = '#5A5346';
 const RINGS = { vermilion: '#F2E9D8', saffron: '#FFF6E0', leaf: '#F6D36B' }; // the ring is ochre-gold except where the ground is already warm
-// A hand-drawn heart in the ring's stroke (Summer: sahṛdaya, the one with heart)
-const HEART_PATH = 'M20 34C13 28.5 5.5 22.5 5.2 14.6C5 9.4 8.6 5.6 13.1 5.7C16.4 5.8 18.6 8 20 10.9C21.5 7.8 23.9 5.4 27.3 5.4C31.8 5.5 35.1 9.3 34.8 14.4C34.4 22 27.8 27.6 21.6 32.6';
 const RING_PATH = 'M21 4.5C31 4 37 12 35.5 21.5C34 31 26 36.5 17.5 35.5C8.5 34.5 3.5 26.5 5 17.5C6 11.5 10.5 6.5 16.5 5';
 const root = process.cwd();
 const file = (...p) => readFile(path.join(root, ...p));
@@ -30,10 +28,10 @@ const GROUNDS = ['navy', 'vermilion', 'black', 'slate', 'saffron', 'leaf'];
 // Ops' Seasons tab for the card only (the Sādhana School page still shows that tab). A painting is a Kalighat cutout in
 // lib/sscards/cut, or the address of a picture (drawn framed; if it can't be fetched, the season's cutout from Ops is used).
 const CARD = {
-  fall: { title: 'The Heart of Recognition', img: 'mirror' },
-  winter: { title: 'The Many Faces of Kālī', img: 'https://openaccess-cdn.clevelandart.org/2003.110.a/2003.110.a_web.jpg' },
-  spring: { title: 'The Philosophy of Poetry', img: 'woman-music' },
-  summer: { title: 'The Sahṛdaya Meditation Summer Retreat', img: 'yogi-padmasana', ground: 'saffron' },
+  fall: { title: 'The Heart of Recognition', img: 'yogi-shiva', ground: 'slate' },
+  winter: { title: 'The Many Faces of Kālī', img: 'https://openaccess-cdn.clevelandart.org/2003.110.a/2003.110.a_web.jpg', ground: 'vermilion' },
+  spring: { title: 'The Philosophy of Poetry', img: 'woman-music', ground: 'navy' },
+  summer: { title: 'The Sahṛdaya Meditation Summer Retreat', img: 'savitri-yama', ground: 'saffron' },
 };
 // A picture from elsewhere, fetched once and kept (4 seconds at most)
 async function remote(url) {
@@ -80,43 +78,47 @@ export async function GET(req) {
       ? once(`r-${want}`, () => remote(want)).catch(() => file('lib/sscards/cut', `${opsImg}.png`).catch(() => file('lib/sscards/cut/mirror.png')))
       : once(`c-${want}`, () => file('lib/sscards/cut', `${want}.png`).catch(() => file('lib/sscards/cut/mirror.png'))),
   ]);
-  // A fetched painting is drawn framed on the square; a cutout spills over it
+  // A fetched painting sits framed in the disc; a cutout stands on the disc's lower edge
   const framed = !!cut?.buf, art = framed ? uri(cut.buf, cut.type) : uri(cut);
-  const tryMark = q.get('mark') === 'heart' ? 'heart' : q.get('mark') === 'ring' ? 'ring' : '';
-  const mark = tryMark || card.mark || 'ring';
-  const ring = mark === 'heart' ? '#C4291C' : (RINGS[ground] || '#EBA329');
-  const ringUri = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="${mark === 'heart' ? HEART_PATH : RING_PATH}" fill="none" stroke="${ring}" stroke-width="${mark === 'heart' ? 2.6 : 1.4}" stroke-linecap="round"/></svg>`).toString('base64')}`;
   const caps = { fontFamily: 'Inter', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 4 };
 
+  const CREAM2 = '#EFE2C6', PALE = '#F4EAD5';
+  const ringsSvg = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="rgba(244,234,213,0.38)" stroke-width="1.6"><circle cx="300" cy="300" r="292"/><circle cx="300" cy="300" r="252"/><circle cx="300" cy="300" r="212"/></svg>`).toString('base64')}`;
+  // The workshop cards' pattern (components/opensessions): the painting in the middle on a cream disc with rings and a bindu,
+  // the season on the left (low, clear of the date overlay), the title on the right, over the term's riso-grain ground.
   return new ImageResponse(
-    <div style={{ width: W, height: H, display: 'flex', background: IVORY, color: INK, position: 'relative' }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', background: 'radial-gradient(ellipse at 25% 70%, rgba(241,231,211,1), rgba(250,245,235,0) 65%)' }} />
-      {/* The collage: grain square, ring, cutout spilling over the top */}
-      <div style={{ position: 'absolute', left: 670, top: 190, width: 440, height: 420, display: 'flex' }}>
-        <img src={uri(groundPng)} width={440} height={420} style={{ position: 'absolute', left: 0, top: 0, borderRadius: 3 }} />
-        {mark === 'heart' ? null : <img src={ringUri} width={250} height={250} style={{ position: 'absolute', right: 22, top: 24, opacity: 0.9 }} />}
+    <div style={{ width: W, height: H, display: 'flex', position: 'relative', color: PALE }}>
+      <img src={uri(groundPng)} width={700} height={700} style={{ position: 'absolute', left: 0, top: 0 }} />
+      <img src={uri(groundPng)} width={700} height={700} style={{ position: 'absolute', left: 600, top: 0 }} />
+      <div style={{ position: 'absolute', left: 26, top: 26, width: W - 52, height: H - 52, border: '1.5px solid rgba(244,234,213,0.45)', display: 'flex' }} />
+      {/* middle: rings, disc, painting, bindu */}
+      <img src={ringsSvg} width={640} height={640} style={{ position: 'absolute', left: 280, top: 30 }} />
+      <div style={{ position: 'absolute', left: 365, top: 115, width: 470, height: 470, borderRadius: 470, background: CREAM2, border: `7px solid ${PALE}`, overflow: 'hidden', display: 'flex', alignItems: framed ? 'center' : 'flex-end', justifyContent: 'center' }}>
+        {framed
+          ? <img src={art} width={300} height={360} style={{ objectFit: 'contain' }} />
+          : <img src={art} width={430} height={432} style={{ objectFit: 'contain', objectPosition: 'bottom' }} />}
       </div>
-      {framed
-        ? <img src={art} width={360} height={470} style={{ position: 'absolute', left: 710, top: 115, objectFit: 'contain', border: `6px solid ${IVORY}`, boxShadow: '4px 6px 0 rgba(0,0,0,0.28)' }} />
-        : <img src={art} width={430} height={540} style={{ position: 'absolute', left: 675, top: 70, objectFit: 'contain', objectPosition: 'bottom' }} />}
-      {/* Summer's heart sits in front, at the square's right edge */}
-      {mark === 'heart' ? <img src={ringUri} width={190} height={190} style={{ position: 'absolute', left: 1010, top: 330 }} /> : null}
-      {/* The words */}
-      <div style={{ position: 'absolute', left: 90, top: 0, width: 540, height: H, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingBottom: 80 }}>
-        <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: yearCard ? 132 : 120, lineHeight: 0.95 }}>{big}</div>
-        {title ? <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: title.length > 28 ? 44 : 52, lineHeight: 1.05, marginTop: 14, color: INK }}>{title}</div> : null}
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: title ? 28 : 34 }}>
+      <div style={{ position: 'absolute', left: 588, top: 100, width: 26, height: 26, borderRadius: 26, background: '#C4472B', border: `6px solid ${PALE}` }} />
+      {/* left: the season, low */}
+      <div style={{ position: 'absolute', left: 26, top: 0, width: 330, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 96 }}>
+        <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: yearCard ? 70 : 78, lineHeight: 1 }}>{big}</div>
+        <div style={{ ...caps, fontSize: 15, letterSpacing: 4, marginTop: 18, opacity: 0.85 }}>Sādhana School</div>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 22 }}>
           {seasons.slice(0, 4).map((x, i) => {
             const now = i === at;
             return (
               <div key={x.key} style={{ display: 'flex', alignItems: 'center' }}>
-                <div style={{ width: now ? 28 : 20, height: now ? 28 : 20, borderRadius: 28, background: now || yearCard ? TERRA : CREAM, border: `2.5px solid ${now || yearCard ? TERRA : OCHRE}` }} />
-                {i < 3 ? <div style={{ width: 54, height: 2.5, background: OCHRE, margin: '0 10px' }} /> : null}
+                <div style={{ width: now ? 18 : 12, height: now ? 18 : 12, borderRadius: 18, background: now || yearCard ? PALE : 'rgba(244,234,213,0)', border: `2px solid ${PALE}` }} />
+                {i < 3 ? <div style={{ width: 26, height: 2, background: 'rgba(244,234,213,0.6)', margin: '0 6px' }} /> : null}
               </div>
             );
           })}
         </div>
-        <div style={{ fontFamily: 'Cormorant', fontStyle: 'italic', fontSize: title ? 42 : 50, color: TERRA, marginTop: title ? 24 : 34, borderTop: `2px solid ${OCHRE}`, paddingTop: 22, lineHeight: 1.1 }}>{theme}</div>
+      </div>
+      {/* right: the title, and the year's theme */}
+      <div style={{ position: 'absolute', left: 870, top: 0, width: 300, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+        <div style={{ fontFamily: 'Cormorant', fontStyle: 'italic', fontSize: (yearCard ? theme : title).length > 26 ? 40 : 46, lineHeight: 1.12 }}>{yearCard ? theme : title}</div>
+        {yearCard ? null : <div style={{ ...caps, fontSize: 13, letterSpacing: 3, marginTop: 22, opacity: 0.8, lineHeight: 1.6 }}>{theme}</div>}
       </div>
     </div>,
     {

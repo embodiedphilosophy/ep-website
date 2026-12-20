@@ -21,6 +21,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/circle/community_members/search') return json({}, 404);
   if (u.pathname.startsWith('/circle/')) return json({ ok: true });
   if (u.pathname.startsWith('/meta/')) return json({ events_received: 1 });
+  { const m = /^\/stripe\/v1\/checkout\/sessions\/(cs_test_os1)$/.exec(u.pathname); if (m && stripeSessions[m[1]]) return json({ ...stripeSessions[m[1]], line_items: { data: [] } }); }
   if (u.pathname === '/stripe/v1/checkout/sessions' && req.method === 'POST') return json({ id: 'cs_new', url: 'https://checkout.stripe.test/cs_new' });
   // Stripe: the paid MedRes session read back with its line items (what was added on Stripe's page)
   if (u.pathname === '/stripe/v1/checkout/sessions/cs_test_mr') return json({ ...stripeSessions.cs_test_mr, line_items: { data: [{ price: { lookup_key: null } }, { price: { lookup_key: 'ep_meditation_resolution_hamsa_4700' } }, { price: { lookup_key: 'ep_meditation_resolution_chakra_4700' } }] } });
@@ -112,23 +113,35 @@ r = await send({ type: 'checkout.session.completed', data: { object: so } });
 assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
 const wo = log.filter(l => /^(POST|PUT)/.test(l));
 assert.ok(wo.some(l => l.includes('"space_id":2897912')) && wo.some(l => l.includes('"space_id":2900101')), 'Open Sessions + certificate spaces');
-assert.equal(wo.filter(l => l.startsWith('POST /kit/tags ')).length, 9, 'nine tags made: eight sessions + the certificate');
+assert.equal(wo.filter(l => l.startsWith('POST /kit/tags ')).length, 10, 'ten tags made: eight sessions + all eight + the certificate');
 assert.ok(wo.some(l => l.startsWith('POST /kit/tags ') && l.includes('Purchased: Two Tongues · Open Session (Sat Feb 6)')), 'the Two Tongues tag');
 assert.ok(!r.json.done.includes('credit') && !wo.some(l => l.includes('/sequences/')), 'no credit, no course follow-up');
 assert.ok(wo.find(l => l.startsWith('POST /meta/')).includes('"value":694'), 'Meta: the whole payment');
 console.log('ok open session: spaces, tags of all eight + certificate, no credit');
 
+// A single Open Session ticket (Dec 20 2026): its tag only, no Circle (the recording is in the library for a week)
+log.length = 0;
+const sso = { ...session, id: 'cs_test_os1', amount_total: 7900, metadata: S.sessionBody({ item: ot, cents: 7900, bumps: [], email: 'one@example.com' }).metadata, customer_details: { email: 'one@example.com' } };
+stripeSessions.cs_test_os1 = sso;
+r = await send({ type: 'checkout.session.completed', data: { object: sso } });
+assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+const w1 = log.filter(l => /^(POST|PUT)/.test(l));
+assert.ok(!w1.some(l => l.includes('/circle/')), 'no Circle for a single ticket');
+assert.ok(w1.some(l => l.startsWith('POST /kit/tags ') && l.includes('Purchased: Two Tongues · Open Session (Sat Feb 6)')), 'the Two Tongues tag');
+console.log('ok single Open Session ticket: its tag, no Circle');
+
 // Subtle Alignment: its Circle space found by address (spaceSlug), the Toolkit tick-box, the PWYC follow-up
 assert.ok(S.usesStripeCheckout('subtle-alignment'), 'Subtle Alignment can use the Stripe checkout');
 log.length = 0;
 const sa = F.funnel('subtle-alignment');
-const s4 = { ...session, id: 'cs_test_sa', amount_total: 7900 + 14700, metadata: S.sessionBody({ f: sa, cents: 7900, bump: true, email: 'sa@example.com' }).metadata, customer_details: { email: 'sa@example.com' } };
+const s4 = { ...session, id: 'cs_test_sa', amount_total: 7900 + 39700, metadata: S.sessionBody({ f: sa, cents: 7900, bump: true, email: 'sa@example.com' }).metadata, customer_details: { email: 'sa@example.com' } };
 r = await send({ type: 'checkout.session.completed', data: { object: s4 } });
 assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
 const w4 = log.filter(l => /^(POST|PUT)/.test(l));
-assert.ok(w4.some(l => l.includes('"space_id":3001')) && w4.some(l => l.includes('"space_id":2988101')), 'Subtle Alignment + Toolkit spaces');
+assert.ok(w4.some(l => l.includes('"space_id":3001')) && w4.some(l => l.includes('"space_id":2897912')), 'Subtle Alignment + Open Sessions spaces (its offer since Dec 20 2026)');
+assert.ok(w4.some(l => l.startsWith('POST /kit/tags ') && l.includes('Open Sessions · All eight 2026–27')), 'all eight: the series tag (the library keeps them for good)');
 assert.ok(w4.some(l => l.startsWith('POST /kit/sequences/2938980/subscribers')), 'Subtle Alignment: Study sequence at $79');
-assert.ok(w4.find(l => l.startsWith('POST /meta/')).includes('"value":226'), 'Subtle Alignment: one Meta event');
+assert.ok(w4.find(l => l.startsWith('POST /meta/')).includes('"value":476'), 'Subtle Alignment: one Meta event');
 
 // Outside its pay-what-you-can window (the seed's window is Feb 21 – Mar 6 2027): the route charges the regular $97, whatever amount is sent,
 // and a regular-price sale gets no pay-what-you-can follow-up

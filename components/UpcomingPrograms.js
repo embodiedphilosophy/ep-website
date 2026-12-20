@@ -21,15 +21,16 @@ export const upcomingWorkshops = (items = [], today = '', max = 6) => items
 // "Upcoming Programs": the programmes from app/courses/programs.js first, then the one-off workshops.
 // Heads /events (Dec 20 2026; it used to head the Course Library, which now shows a slim strip linking here).
 // Uses the Course Library's styles (app/courses/courses.css), so it must sit inside an element with class "cl".
-export default function UpcomingPrograms({ programs = [], workshops = [] }) {
+export default function UpcomingPrograms({ programs = [], workshops = [], heading = <>Upcoming <em>Programs</em></>, headingTag = 'h2' }) {
   if (!programs.length && !workshops.length) return null;
+  const H = headingTag;
   return (
     <section className="cl-ws" aria-label="Upcoming programs">
       <div className="cl-wrap">
         <div className="cl-ws-head">
           <div>
             <span className="eyebrow">Live on Zoom · open to everyone</span>
-            <h2 className="cl-ws-h2">Upcoming <em>Programs</em></h2>
+            <H className="cl-ws-h2">{heading}</H>
           </div>
           <p>Special events, Wisdom School, the Sādhana School terms and single workshops you can join on their own. Workshops are included for year-long Sādhana School students.</p>
         </div>

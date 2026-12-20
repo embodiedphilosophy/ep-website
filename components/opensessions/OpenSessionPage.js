@@ -4,11 +4,12 @@ import { SESSIONS, withStatus, longDate, shortDate, href } from './data';
 import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
 import InterestForm from './InterestForm';
 import { SeatButton, SeatDialog } from './OpenSessionPay';
+import { FreeInline, FreeSlideIn, FreeLink } from './FreeTeaching';
 import { openSessionOffer, OPEN_SESSIONS, OPEN_SESSIONS_ALL, usesStripeCheckout } from '@/lib/purchases/stripecourse';
 import Buy from '@/app/library/Buy';
 import '@/app/library/library.css';
 
-// One Open Session landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
+// One SLBT Workshop landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
 // and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
 const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
 const MARY = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/mary-reilly-nichols.jpg';
@@ -24,11 +25,11 @@ export default async function OpenSessionPage({ n, lp, c }) {
   const subject = encodeURIComponent(s.title);
   // Sold through our own Stripe checkout (a popup with add-ons) when STRIPE_COURSE_CHECKOUT names this session; otherwise the Circle paywall
   const offer = !past && s.course ? openSessionOffer(s.course) : null;
-  // A session already given, once the Open Sessions are on our Stripe checkout: its recording comes with all eight (Dec 20 2026: single
+  // A session already given, once the SLBT Workshops are on our Stripe checkout: its recording comes with all eight (Dec 20 2026: single
   // recordings are no longer sold; a single ticket's recording is in the buyer's library for a week)
   const pastAll = past && usesStripeCheckout(OPEN_SESSIONS_ALL);
   const Cta = ({ children, className = 'btn btn-primary' }) => pastAll
-    ? <Buy course={OPEN_SESSIONS_ALL} amount={OPEN_SESSIONS.all} className={className} title="All eight Open Sessions" price={`$${OPEN_SESSIONS.all}`}
+    ? <Buy course={OPEN_SESSIONS_ALL} amount={OPEN_SESSIONS.all} className={className} title="All eight SLBT Workshops" price={`$${OPEN_SESSIONS.all}`}
         line={`${s.title} and every other Saturday of 2026–27: the recordings in your library for good, and the sessions still to come live on Zoom. Already bought a single ticket? It counts toward the price at checkout.`}>{children}</Buy>
     : offer ? <SeatButton className={className}>{children}</SeatButton> : checkout
     ? <a className={className} href={checkout}>{children}</a>
@@ -38,11 +39,11 @@ export default async function OpenSessionPage({ n, lp, c }) {
   // the shared lines that still speak of Circle say so instead
   const stripe = !!(offer || pastAll);
   const SWAP = { 'The full recording, posted on the session page in Circle': 'The recording in your library for 7 days afterwards',
-    'The full 2.5-hour recording in Circle': 'The recording in your library for good, with all eight Open Sessions' };
+    'The full 2.5-hour recording in Circle': 'The recording in your library for good, with all eight SLBT Workshops' };
   const includes = stripe ? c.includes.map(x => SWAP[x] || x) : c.includes;
   const FAQ = {
     'What if I can’t make it live?': 'Book anyway. After the session its recording opens in your library for 7 days. Upgrade to all eight and it stays for good.',
-    'Can I still join?': `Yes. It was recorded on ${longDate(s.sat)}, and its recording now comes with all eight Open Sessions: get all eight and it’s in your library at once, with every session still to come.`,
+    'Can I still join?': `Yes. It was recorded on ${longDate(s.sat)}, and its recording now comes with all eight SLBT Workshops: get all eight and it’s in your library at once, with every session still to come.`,
   };
   const faq = stripe ? c.faq.map(([q, a]) => [q, FAQ[q] || a]) : c.faq;
   const photo = PHOTOS[s.teacher];
@@ -54,28 +55,32 @@ export default async function OpenSessionPage({ n, lp, c }) {
       <Strip />
 
       <section className="os-hero"><div className="wrap">
-        <span className="os-eyebrow">Open Session {s.rn} of VIII · {past ? `Recorded ${longDate(s.sat)} · On demand` : `${longDate(s.sat)} · Live on Zoom`}</span>
+        <span className="os-eyebrow">SLBT Workshop {s.rn} of VIII · {past ? `Recorded ${longDate(s.sat)} · On demand` : `${longDate(s.sat)} · Live on Zoom`}</span>
         <div className="os-hero-top">
           <div><h1>{s.title}</h1><p className="os-subt">{c.subtitle || s.sub}</p></div>
           <div>
             <p className="os-lede">{c.lede}</p>
             <div className="os-btns"><Cta className="btn btn-light">{buy}</Cta><a className="btn btn-ghost" href="#explore">What we’ll explore</a></div>
+            <FreeLink source={lp.slug || s.page} />
           </div>
         </div>
-        <Leaf numeral={s.rn} label="Open Session" deva={s.deva} term={s.term} pics={[{ img: s.img, alt: s.alt }]} />
+        <Leaf numeral={s.rn} label="SLBT Workshop" deva={s.deva} term={s.term} pics={[{ img: s.img, alt: s.alt }]} />
         <div className="os-facts">
           <div><div className="k">When</div><div className="v">{when}</div><div className="s">10:00am–12:30pm ET · 3:00–5:30pm UK</div></div>
-          <div><div className="k">Where</div><div className="v">{pastAll ? 'In your library' : past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{pastAll ? 'With all eight Open Sessions, for good' : past ? 'The full recording, for everyone who registers' : offer ? 'Then the recording in your library for 7 days' : 'Recording for everyone who registers'}</div></div>
+          <div><div className="k">Where</div><div className="v">{pastAll ? 'In your library' : past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{pastAll ? 'With all eight SLBT Workshops, for good' : past ? 'The full recording, for everyone who registers' : offer ? 'Then the recording in your library for 7 days' : 'Recording for everyone who registers'}</div></div>
           <div><div className="k">Teacher</div><div className="v">{s.teacher}</div><div className="s">With guided practice and Q&amp;A</div></div>
-          <div><div className="k">Open Session</div><div className="v">{s.rn} of VIII</div><div className="s">Practicum for apprentices {shortDate(s.sun)}</div></div>
+          <div><div className="k">SLBT Workshop</div><div className="v">{s.rn} of VIII</div><div className="s">Practicum for apprentices {shortDate(s.sun)}</div></div>
         </div>
       </div></section>
 
       <section className="os-sec"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">The haṃsa thread · 2026–27</span><h2>One breath, eight questions <em>a teacher has to answer</em></h2></div>
-          <p>Each Open Session takes one question every teacher meets, and answers it twice: once from the texts, once from the room. Past sessions stay on demand.</p></div>
+          <p>Each SLBT Workshop takes one question every teacher meets, and answers it twice: once from the texts, once from the room. Past sessions stay on demand.</p></div>
         <Thread current={n} />
       </div></section>
+
+      {/* The Subtle Alignment free teaching: between the haṃsa thread and the page's own teaching */}
+      <FreeInline source={lp.slug || s.page} />
 
       <section className="os-sec os-cream"><div className="wrap os-intro">
         <div><div className="stat">{c.stat[0]}</div><div className="stat-l">{c.stat[1]}</div></div>
@@ -104,9 +109,9 @@ export default async function OpenSessionPage({ n, lp, c }) {
 
       <section className="os-sec"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">What we’re building</span><h2>Saturday is open. <em>Sunday is the practicum.</em></h2></div>
-          <p>Every Open Session is half of a weekend in Sahṛdaya Upāya, our 100-hour teacher formation. Saturday is for everyone. Sunday belongs to this year’s apprentices, and next year’s cohort is forming now.</p></div>
+          <p>Every SLBT Workshop is half of a weekend in Sahṛdaya Upāya, our 100-hour teacher formation. Saturday is for everyone. Sunday belongs to this year’s apprentices, and next year’s cohort is forming now.</p></div>
         <div className="os-week">
-          <div className="os-sat"><span className="os-eyebrow">Saturday · Open Session · this page</span><h3>{s.title}</h3>
+          <div className="os-sat"><span className="os-eyebrow">Saturday · SLBT Workshop · this page</span><h3>{s.title}</h3>
             <p>{longDate(s.sat)} · 2.5 hours · open to everyone, {price} or included in the Sādhana School year.</p></div>
           <div className="os-sun"><div className="top"><span className="os-eyebrow">Sunday · Practicum · apprentices only</span><span className="os-lock"><Padlock /> Locked</span></div>
             <h3>The teachers in formation teach it back</h3>
@@ -123,7 +128,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
       </div></section>
 
       <section className="os-sec os-cream"><div className="wrap">
-        <div className="os-head"><div><span className="os-eyebrow">The thread · all eight Open Sessions</span><h2>Every session of the year, <em>live or on demand</em></h2></div>
+        <div className="os-head"><div><span className="os-eyebrow">The thread · all eight SLBT Workshops</span><h2>Every session of the year, <em>live or on demand</em></h2></div>
           <p>Past sessions are on demand now, and every upcoming one is open for registration.</p></div>
         <div className="os-else">{all.map(x => {
           const here = x.n === n;
@@ -139,7 +144,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
             ? <a key={x.n} href={link} style={{ '--g': x.ground }}>{inner}</a>
             : <div key={x.n} className={here ? 'here' : 'soon'} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
-        {offer && <div className="os-allbar"><p><b>All {all.length} Open Sessions for {`$${OPEN_SESSIONS.all}`}</b> instead of {`$${OPEN_SESSIONS.seat}`} each: this one, every recording so far and every session still to come.</p>
+        {offer && <div className="os-allbar"><p><b>All {all.length} SLBT Workshops for {`$${OPEN_SESSIONS.all}`}</b> instead of {`$${OPEN_SESSIONS.seat}`} each: this one, every recording so far and every session still to come.</p>
           <div className="os-btns"><SeatButton className="btn btn-primary" all>Get all {all.length}</SeatButton><a className="btn btn-ghost" href="/lp/slbt-workshops">About the series</a></div></div>}
       </div></section>
 
@@ -157,9 +162,9 @@ export default async function OpenSessionPage({ n, lp, c }) {
             <Cta className="btn btn-ghost" >{buy}</Cta></article>
           <article className="os-ticket dark"><span className="os-eyebrow">Sādhana School · the year</span>
             <div className="amt">$1,797</div>
-            <ul><li>All eight Open Sessions, live and on demand</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Teachers may add <a href="/sahrdaya-upaya">Sahṛdaya Upāya</a> (+$1,300)</li></ul>
+            <ul><li>All eight SLBT Workshops, live and on demand</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Teachers may add <a href="/sahrdaya-upaya">Sahṛdaya Upāya</a> (+$1,300)</li></ul>
             <a className="btn btn-primary" href="/sadhana-school">Explore Sādhana School</a>
-            <p className="note">Already a year-long student? Open Sessions are included: join from your Today page in Circle.</p></article>
+            <p className="note">Already a year-long student? SLBT Workshops are included: join from your Today page in Circle.</p></article>
         </div>
       </div></section>
 
@@ -176,6 +181,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
         <Cta className="btn btn-light">{buy}</Cta>
       </div></section>
       {offer && <SeatDialog offer={offer} />}
+      <FreeSlideIn source={lp.slug || s.page} />
     </div>
   );
 }

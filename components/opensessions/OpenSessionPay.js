@@ -4,7 +4,7 @@ import { getUtm, getFirstTouch } from '@/lib/utm';
 import { trackCheckout } from '../Tracking';
 import './osp.css';
 
-// An Open Session sold through our own Stripe checkout (lib/purchases/stripecourse.js openSessionItem). Every "Save your seat" button
+// An SLBT Workshop sold through our own Stripe checkout (lib/purchases/stripecourse.js openSessionItem). Every "Save your seat" button
 // on the page (SeatButton) opens one popup (SeatDialog): this session or all eight, the earlier sessions' recordings and the Yoga
 // Philosophy Certificate as add-ons, and an email. Then Stripe's checkout for the whole order. The server sets every price
 // (/api/course/checkout); this only says what was chosen.
@@ -77,7 +77,7 @@ export function SeatDialog({ offer }) {
           </label>
           <label className={`osp-plan${all ? ' on' : ''}`}>
             <input type="radio" name="osp-plan" checked={all} onChange={() => setPlan('all')} />
-            <span className="osp-plan-body"><b>All {offer.count} Open Sessions</b><small>Every Saturday of the year, live or on demand: this one, the recordings so far, and every session still to come.</small></span>
+            <span className="osp-plan-body"><b>All {offer.count} SLBT Workshops</b><small>Every Saturday of the year, live or on demand: this one, the recordings so far, and every session still to come.</small></span>
             <span className="osp-price"><b>{money(offer.all)}</b><s>{money(offer.allUsual)}</s>{saveAll > 0 && <em>Save {money(saveAll)}</em>}</span>
           </label>
         </fieldset>

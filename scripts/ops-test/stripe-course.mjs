@@ -13,6 +13,7 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   log.push(`${req.method} ${u.pathname}${req.method === 'GET' ? '' : ' ' + body}`);
   const json = (o, s = 200) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (u.pathname === '/kit/tags' && req.method === 'POST') return json({ tag: { id: 700 + log.filter(l => l.startsWith('POST /kit/tags ')).length, name: JSON.parse(body || '{}').name } });
   if (u.pathname === '/kit/tags') return json({ tags: [{ id: 9, name: 'Member: Wisdom School' }], pagination: {} });
   if (u.pathname === '/kit/subscribers' && req.method === 'GET') return json({ subscribers: [] });
   if (u.pathname.startsWith('/kit/')) return json({ subscriber: { id: 1 } });
@@ -100,6 +101,22 @@ assert.ok(w3.some(l => l.includes('"space_id":2896984')) && w3.some(l => l.inclu
 assert.ok(w3.some(l => l.startsWith('POST /kit/tags/24372059/subscribers')), 'Haṃsa tag');
 assert.ok(!w3.some(l => l.includes('/sequences/')), 'no course follow-up for MedRes');
 assert.ok(w3.find(l => l.startsWith('POST /meta/')).includes('"value":121'), 'Meta: the whole payment');
+
+// An Open Session (Two Tongues) with all eight and the YP certificate: the Open Sessions space and the certificate space, the
+// "Purchased: …" tag of all eight sessions (made in Kit when missing) and the certificate's, no membership credit, no course follow-up
+log.length = 0;
+const ot = S.itemFor('two-tongues');
+const so = { ...session, id: 'cs_test_os', amount_total: 7900 + 41800 + 19700, metadata: S.sessionBody({ item: ot, cents: 7900, bumps: ['s1', 'all', 'yp'], email: 'o@example.com' }).metadata, customer_details: { email: 'o@example.com' } };
+stripeSessions.cs_test_os = so;
+r = await send({ type: 'checkout.session.completed', data: { object: so } });
+assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+const wo = log.filter(l => /^(POST|PUT)/.test(l));
+assert.ok(wo.some(l => l.includes('"space_id":2897912')) && wo.some(l => l.includes('"space_id":2900101')), 'Open Sessions + certificate spaces');
+assert.equal(wo.filter(l => l.startsWith('POST /kit/tags ')).length, 9, 'nine tags made: eight sessions + the certificate');
+assert.ok(wo.some(l => l.startsWith('POST /kit/tags ') && l.includes('Purchased: Two Tongues · Open Session (Sat Feb 6)')), 'the Two Tongues tag');
+assert.ok(!r.json.done.includes('credit') && !wo.some(l => l.includes('/sequences/')), 'no credit, no course follow-up');
+assert.ok(wo.find(l => l.startsWith('POST /meta/')).includes('"value":694'), 'Meta: the whole payment');
+console.log('ok open session: spaces, tags of all eight + certificate, no credit');
 
 // Subtle Alignment: its Circle space found by address (spaceSlug), the Toolkit tick-box, the PWYC follow-up
 assert.ok(S.usesStripeCheckout('subtle-alignment'), 'Subtle Alignment can use the Stripe checkout');

@@ -59,11 +59,13 @@ const DEFAULTS = {
     credit_note: '',
     member_button: 'Join Wisdom School',
   },
-  // The featured lecture, shown under "We are living through a famine of attention" whenever the header's session matches
-  // `match` (its date, E### or title slug). The photo comes from the Teachers tab (photo_url) for `teacher`, else `image`.
+  // The upcoming lectures, a sideways-scrolling row under "We are living through a famine of attention": every coming
+  // lecture and seminar from the Master Schedule (title, question, teacher, Summary). The words below replace the sheet's for
+  // the one session `match` names (its date, E### or title slug). Photos come from the Teachers tab, else `image`.
   feature: {
+    eyebrow: 'Upcoming lectures',
+    heading: 'The months <em>ahead</em>.',
     match: '2027-01-12',
-    eyebrow: 'Featured lecture · January',
     title: 'The Scattered Mind in the <em>Modern World</em>',
     teacher: 'Dr. Joe Loizzo',
     role: 'Psychiatrist, Buddhist scholar and founder of the Nalanda Institute for Contemplative Science',
@@ -98,7 +100,7 @@ const DEFAULTS = {
   how: {
     eyebrow: '04 — How the year works', heading: 'A rhythm for the whole year.',
     aside: 'Join in any month. Everything you missed is waiting on demand.',
-    cards: ['Weekly|Meditation Mondays|A live guided meditation every Monday at 12pm ET, in five streams.', 'Monthly|Twelve lectures|One question to live with each month, explored across traditions by faculty and guests.', 'Quarterly|Weekend seminars|Longer experiential immersions that build your toolkit of contemplative methods.', 'Always|On demand|Every session recorded, plus a starter Learning Pathway, Meditation for Real Life.'],
+    cards: ['Weekly|Meditation Mondays|A live guided meditation every Monday at 12pm ET, led by experienced teachers.', 'Monthly|Twelve lectures|One question to live with each month, explored across traditions by faculty and guests.', 'Quarterly|Weekend seminars|Longer experiential immersions that build your toolkit of contemplative methods.', 'Always|On demand|Every session recorded, plus a starter Learning Pathway, Meditation for Real Life.'],
   },
   movements: {
     // One line per movement: Roman numeral|name|months. The months themselves come from the lectures and the Annual Themes tab.
@@ -126,8 +128,9 @@ const DEFAULTS = {
   },
   mm: {
     eyebrow: '07 — Meditation Mondays', heading: 'Every week, a place to practice.',
-    text: 'Live at 12pm ET every Monday and recorded for later. Each stream approaches attention through a different doorway, so the practice deepens across the year.',
-    streams: ['Mystical|Mary Reilly Nichols', 'Metta|Oneika Mays', 'Tantric|Nataraj Chaitanya', 'Somatic|Floss Harry', 'Neuroscience & Yoga|Dr. Abha Rajbhandari'],
+    text: 'Live at 12pm ET every Monday and recorded for later. Each week a teacher guides the group through one way into attention, drawn from the traditions we study through the year, so the practice deepens month by month.',
+    // Four short points under the text (label|line)
+    points: ['Live|A guided sit with the group every Monday at 12pm ET', 'Varied|Practices from yoga, Buddhism, mystical Christianity and more', 'Recorded|Every session on demand if you can’t make it live', 'Included|Part of Wisdom School, or on its own with the Meditation Pass'],
   },
   begin: {
     // The Meditation Resolution band. Empty heading hides it (e.g. once January is over).
@@ -161,7 +164,20 @@ const DEFAULTS = {
     plus_items: ['Everything in Wisdom School', 'Every learning pathway ({hours} hours)', 'Every course in the library', 'Certificate programmes', 'Continuing-education certificates for yoga teachers'],
     note: 'Only here for the meditations?', note_link: 'The Meditation Pass is {meditationMonthly}/month, first week free →',
   },
-  paths: { eyebrow: '09 — Go deeper with Plus', heading: 'Every Learning Pathway, alongside the year.', text: 'Wisdom School Plus adds the full library: {hours} hours of Learning Pathways, every course, certificate programs and continuing-education certificates for yoga teachers.', link_label: 'Browse the catalog →' },
+  paths: {
+    eyebrow: '09 — Go deeper with Wisdom School Plus',
+    heading: 'Everything in Wisdom School, <em>plus</em> the whole library.',
+    text: 'Wisdom School gives you this year: the lectures, the seminars and Meditation Mondays. Wisdom School Plus adds everything we have built since 2015, to study at your own pace alongside the year.',
+    // Three short tiles (number|label); {pathways} {hours} {certs} are filled from the library
+    stats: ['{pathways}|Learning Pathways', '{hours}|Hours of teaching', '{certs}|Certificate programmes'],
+    price_line: 'Wisdom School Plus is {wisdomPlusYear}/year or {wisdomPlusMonthly}/month, with continuing-education certificates for yoga teachers included.',
+    more_label: 'Show everything in Plus',
+    less_label: 'Show less',
+    more_pathways: 'More Learning Pathways',
+    certs_heading: 'Certificate programmes',
+    certs_text: 'Structured programmes with a certificate on completion. Each is included with Plus.',
+    cta: 'Join Wisdom School Plus',
+  },
   team: { eyebrow: '08 — Faculty', heading: 'Who you’ll learn with.', guests_lead: 'With guest faculty including', more_link: 'Meet all our teachers →' },
   faq: {
     eyebrow: '13 — Questions',

@@ -63,6 +63,7 @@ ck('a course keeps its own tick-box (no optional items)', !('optional_items' in 
 // Open Sessions (Two Tongues): $79 seat, earlier recordings $79 each, all eight $497 in all, the YP certificate $197
 const ot = S.itemFor('two-tongues');
 ck('Two Tongues is an Open Session item', ot && ot.kind === 'event' && ot.title === 'Two Tongues · Open Session (Sat Feb 6)' && ot.space === 2897912 && ot.credit === false);
+ck('the Open Sessions switch turns it on, and only for Open Sessions', S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'two-tongues' }) && !S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'embodied-anatomy' }));
 ck('on only when named', !S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x' }) && S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'two-tongues' }));
 ck('the seat is $79, no more and no less', S.checkAmount(ot, 79).cents === 7900 && !!S.checkAmount(ot, 5).error && !!S.checkAmount(ot, 80).error);
 ck('the earlier sessions are I and II at $79', ot.bumps.filter(b => b.inAll).map(b => `${b.key}:${b.cents}`).join() === 's1:7900,s2:7900');

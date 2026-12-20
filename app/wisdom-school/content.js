@@ -22,6 +22,8 @@ const DEFAULTS = {
     // ticket button and the "two ways" cards appear only when the session has a Registration URL (its one-time ticket).
     // The Attention Project header (2027). The theme line and headline stay all year; the month block below them follows
     // the next session. {n} = lectures already on demand, {lectures}/{are} agree with it, {theme} = the year's title.
+    // The line above the headline. {year} = the theme's year, {theme} = its title
+    top_label: 'Wisdom School · {year} · {theme}',
     headline: 'Take back your <em>attention.</em>',
     tagline: '',
     member_cta: 'Join for the year',
@@ -56,6 +58,20 @@ const DEFAULTS = {
     // Optional line under the membership card, e.g. a ticket-credit offer once there's a coupon for it. Empty hides it.
     credit_note: '',
     member_button: 'Join Wisdom School',
+  },
+  // The featured lecture, shown under "We are living through a famine of attention" whenever the header's session matches
+  // `match` (its date, E### or title slug). The photo comes from the Teachers tab (photo_url) for `teacher`, else `image`.
+  feature: {
+    match: '2027-01-12',
+    eyebrow: 'Featured lecture · January',
+    title: 'The Scattered Mind in the <em>Modern World</em>',
+    teacher: 'Dr. Joe Loizzo',
+    role: 'Psychiatrist, Buddhist scholar and founder of the Nalanda Institute for Contemplative Science',
+    image: '',
+    summary: [
+      'Why does the mind keep slipping away from the life in front of it? Dr. Joe Loizzo opens the Attention Project by laying the oldest maps of distraction beside the newest. Yoga’s account of the restless mind and the Buddhist image of the “monkey mind” sit next to what neuroscience now tells us about mind-wandering, stress and the brain’s default network.',
+      'From there he asks what screens, feeds and constant alerts are doing to a nervous system that was already inclined to scatter, and why the contemplative traditions treat noticing that scatter as the first real act of practice. The evening closes with a short guided practice for gathering the mind, and time for your questions.',
+    ],
   },
   // The sections below the hero (the evergreen design). Words only: sessions, months, prices, pathways and faculty are live.
   // ——— The Attention Project sections (2027). Numbered labels are part of the design.

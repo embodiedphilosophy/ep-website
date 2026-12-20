@@ -1,7 +1,7 @@
 // No network: the retreat booking rules (lib/retreat/rules.js) with synthetic places, bookings and Kit payloads.
 // node scripts/ops-test/retreat.mjs
 import assert from 'node:assert/strict';
-import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, STRIPE_RETREATS, codeDeposit, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
+import { availability, takesPlace, holdLapsed, fitsInOrder, purchasesIn, productFor, findProduct, tierOn, validEmail, groupFriends, friendRows, sharedRooms, balanceOptions, planChoices, LONG_PLANS, STRIPE_RETREATS, codeDeposit, codeDiscount, discountNote, discountOf, stripePlans, stripePayments, addMonths, signOff, takesPlace as tp } from '../../lib/retreat/rules.js';
 import { verifySignature } from '../../lib/retreat/stripe.js';
 import crypto from 'node:crypto';
 import places from '../../data/retreat-places.json' with { type: 'json' };
@@ -198,6 +198,24 @@ t('a private deposit code lowers the deposit only for that code; the price and t
   const plans = stripePlans(2650, 500, today, '2027-02-15', R);
   assert.deepEqual(plans.map(o => [o.n, o.total, o.each]), [[0, 2650, 0], [1, 2650, 2150], [2, 2650, 1075]], 'same total, bigger balance');
   assert.deepEqual(findProduct(withCode, R, 'triple', 'deposit', 'early').amount, '750');
+});
+
+t('a discount code takes its amount off the price, once', () => {
+  const ck = [...checkout, { retreat: 'way-of-the-waves', room_type: '', kind: 'discount', tier: '', amount: '200', code: 'ALUMNI200', publish: 'TRUE' }];
+  const plain = availability('way-of-the-waves', places, [], { checkout: ck, today: '2026-12-20' });
+  const coded = availability('way-of-the-waves', places, [], { checkout: ck, today: '2026-12-20', code: 'alumni200' });
+  coded.forEach((r, i) => { assert.equal(r.price, Math.max(0, plain[i].price - 200)); assert.equal(r.discount, 200); assert.equal(r.code, 'ALUMNI200'); assert.equal(r.deposit, plain[i].deposit); });
+  assert.equal(findProduct(ck, 'way-of-the-waves', 'triple', 'deposit', 'early').amount, '750'); // discount rows aren't products
+  const note = discountNote('alumni200', '200');
+  assert.equal(discountOf(`Something. ${note}`), 200);
+  const soon = new Date(Date.now() + 10 * 60e3).toISOString();
+  const paid = [{ retreat: 'way-of-the-waves', status: 'on payment plan', notes: note, email: 'a@x.com' }];
+  const held = [{ retreat: 'way-of-the-waves', status: 'held', hold_until: soon, notes: note, email: 'a@x.com' }];
+  assert.equal(codeDiscount(ck, 'way-of-the-waves', 'triple', 'ALUMNI200', paid), null);
+  assert.equal(codeDiscount(ck, 'way-of-the-waves', 'triple', 'ALUMNI200', held, { email: 'b@x.com' }), null);
+  assert.ok(codeDiscount(ck, 'way-of-the-waves', 'triple', 'ALUMNI200', held, { email: 'a@x.com' }));
+  assert.ok(codeDiscount(ck, 'way-of-the-waves', 'triple', 'ALUMNI200', [{ ...paid[0], status: 'cancelled' }]));
+  assert.equal(codeDiscount(ck, 'way-of-the-waves', 'triple', 'NOPE', []), null);
 });
 
 console.log(`\n${n} checks passed`);

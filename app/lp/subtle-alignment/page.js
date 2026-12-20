@@ -7,6 +7,9 @@ import { getSite } from '@/lib/content';
 import { pwycState } from '@/lib/learn/pwycwindows';
 import { withStatus, longDate, href } from '@/components/opensessions/data';
 import { Fonts, Thread } from '@/components/opensessions/parts';
+import { usesStripeCheckout } from '@/lib/purchases/stripecourse';
+import { funnel, tiersOf } from '@/lib/learn/funnels';
+import PayPopup from './PayPopup';
 import lp from './lp';
 
 // Subtle Alignment in the look of its Dec 2026 ads (Degas and Rodin dancers, pine, terra, sand, gold italics).
@@ -81,6 +84,14 @@ export default async function SubtleAlignment() {
   const checkout = fixed ? fixed.checkout : (site.links?.[lp.checkoutKey] || lp.checkout);
   const label = fixed ? (fixed.price ? `Enroll — ${fixed.price}` : 'Enroll') : 'Enroll — pay what you can';
   const mode = fixed ? 'On demand' : 'On demand · Pay what you can';
+  // With Subtle Alignment switched on in STRIPE_COURSE_CHECKOUT, every Enroll button opens the Stripe popup (PayPopup.js): pay what you
+  // can inside its window, the regular price outside it. Switched off, the page works exactly as before (Kit or the Circle checkout).
+  const regular = fixed ? Number(String(fixed.price || '').replace(/[^0-9.]/g, '')) : 0;
+  const pay = usesStripeCheckout('subtle-alignment') && (!fixed || regular > 0) ? { f: funnel('subtle-alignment'), tiers: tiersOf(79), fixedPrice: fixed ? regular : null } : null;
+  const Buy = ({ className = 'btn btn-primary', children = label, direct = !!fixed }) => pay
+    ? <PayPopup f={pay.f} tiers={pay.tiers} fixedPrice={pay.fixedPrice} label={children} className={className} />
+    : <Enroll href={checkout} direct={direct} className={className}>{children}</Enroll>;
+  const shownTiers = pay ? [['Community', `$${pay.tiers[0]}`, 'A meaningful offering when money is tight.'], ['Your place', `$${pay.tiers[1]}`, 'What the workshop costs us to offer.', true], ['Supporter', `$${pay.tiers[2]}`, 'Covers your place and helps fund a scholarship.']] : TIERS;
   const all = withStatus();
   const next = all.find(s => s.status === 'next');
   const byN = n => all.find(s => s.n === n);
@@ -94,7 +105,7 @@ export default async function SubtleAlignment() {
           <span className="os-eyebrow">For yoga teachers · {mode}</span>
           <h1>Your method is <em>your message.</em></h1>
           <p className="lede">Subtle Alignment: a methodology for the philosophy-informed yoga teacher, with Jacob Kyle. A four-hour workshop in eight themes, and the first step into our teacher formation.</p>
-          <div className="os-btns"><Enroll href={checkout} direct={!!fixed}>{label}</Enroll><a className="btn btn-ghost" href="#themes">See the eight themes</a></div>
+          <div className="os-btns"><Buy /><a className="btn btn-ghost" href="#themes">See the eight themes</a></div>
           <p className="facts">4-hour workshop · 8 themes · start today · yours for good</p>
           <Sig light />
         </div>
@@ -145,7 +156,7 @@ export default async function SubtleAlignment() {
         <div className="os-head"><div><span className="os-eyebrow">Where this leads</span><h2>One method, <em>eight Saturdays, one year</em></h2></div>
           <p>Subtle Alignment names the method. The rest of our teacher formation puts it to work, one question at a time, and then in front of a mentor.</p></div>
         <div className="sa-steps">
-          <div className="step on"><span className="k">Begin here · on demand</span><h3>Subtle Alignment</h3><p>The method, in four hours and eight themes. Start today, at your own pace.</p><Enroll href={checkout} direct={!!fixed} className="btn btn-primary">{label}</Enroll></div>
+          <div className="step on"><span className="k">Begin here · on demand</span><h3>Subtle Alignment</h3><p>The method, in four hours and eight themes. Start today, at your own pace.</p><Buy /></div>
           <div className="step"><span className="k">Then · eight Saturdays · $79 each</span><h3>The Open Sessions</h3><p>Each Saturday takes one question every teacher meets and answers it twice: from the texts, and from the room. Open to everyone, live or on demand.</p>
             {next && href(next) && <a className="go" href={href(next)}>Next live: {next.title}, {longDate(next.sat)} →</a>}</div>
           <div className="step"><span className="k">And · by application</span><h3>Sahṛdaya Upāya</h3><p>A 100-hour teacher formation held alongside the Sādhana School year. Apprentices rehearse each Saturday’s teaching on the Sunday, with a mentor and a cohort.</p><a className="go" href="/sahrdaya-upaya">Show your interest in 2027–28 →</a></div>
@@ -176,12 +187,12 @@ export default async function SubtleAlignment() {
           {fixed ? (
             <div className="sa-tiers one"><article className="os-ticket dark"><span className="os-eyebrow">Subtle Alignment</span><div className="amt">{fixed.price || ''}</div>
               <ul><li>4-hour lecture and seminar with Jacob Kyle</li><li>Eight themes of Subtle Liberation-Based Teaching</li><li>Lifetime access, at your own pace</li></ul>
-              <Enroll href={checkout} direct className="btn btn-primary">{label}</Enroll><p className="note">Refund requests within 30 days are fully honored.</p></article></div>
+              <Buy direct>{label}</Buy><p className="note">Refund requests within 30 days are fully honored.</p></article></div>
           ) : (<>
             <p className="sa-pwyc">A workshop like this would usually be priced at $249. We offer it by donation so that anyone who wants to study these teachings can. If you’re in a more fluid financial position, you help subsidize those who aren’t. No one is turned away for lack of funds.</p>
-            <div className="sa-tiers">{TIERS.map(([name, amt, desc, suggested]) => (
+            <div className="sa-tiers">{shownTiers.map(([name, amt, desc, suggested]) => (
               <article key={name} className={`os-ticket${suggested ? ' dark' : ''}`}><span className="os-eyebrow">{suggested ? 'Suggested · ' : ''}{name}</span><div className="amt">{amt}</div><p className="note" style={{ marginTop: 0 }}>{desc}</p></article>))}</div>
-            <div className="sa-cta"><Enroll href={checkout}>Enroll — choose your amount</Enroll><p>You’ll enter your amount at checkout. Every offering receives the full workshop: the 4-hour lecture and seminar, all eight themes, lifetime access. Refund requests within 30 days are fully honored.</p></div>
+            <div className="sa-cta"><Buy direct={false}>Enroll — choose your amount</Buy><p>You’ll enter your amount at checkout. Every offering receives the full workshop: the 4-hour lecture and seminar, all eight themes, lifetime access. Refund requests within 30 days are fully honored.</p></div>
           </>)}
         </div>
       </section>
@@ -194,7 +205,7 @@ export default async function SubtleAlignment() {
       <section className="sa-hero sa-close" style={{ backgroundImage: `url(${IMG('degas-barre')})` }}><div className="wrap">
         <p className="skt">mokṣa</p>
         <h2 className="sa-big">Alignment is more than <em>how your limbs are stacked.</em></h2>
-        <div className="os-btns" style={{ justifyContent: 'center' }}><Enroll href={checkout} direct={!!fixed}>{label}</Enroll></div>
+        <div className="os-btns" style={{ justifyContent: 'center' }}><Buy /></div>
         <p className="more">Already watched it? <a href={next && href(next) ? href(next) : '/sahrdaya-upaya'}>{next && href(next) ? `Take it further at ${next.title}, ${longDate(next.sat)} →` : 'See Sahṛdaya Upāya →'}</a></p>
       </div></section>
     </div>

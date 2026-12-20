@@ -101,3 +101,19 @@
   .sa-themes,.sa-terra .cols,.sa-steps,.sa-tiers{grid-template-columns:1fr}
   .sa-further .row{grid-template-columns:1fr}.sa-further .arrow{display:none}
 }
+
+/* The popup checkout (PayPopup.js) */
+.sa-pop{position:fixed;inset:0;margin:auto;height:fit-content;overflow:auto;border:0;padding:0;max-width:min(760px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 24px);background:var(--ivory);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sa-pop::backdrop{background:rgba(30,26,20,.62)}
+.sa-pop-in{position:relative;padding:28px clamp(18px,4vw,36px) 30px}
+.sa-pop-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:30px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:6px}
+.sa-pop-head{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center;padding-bottom:20px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.sa-pop-head img{width:110px;height:140px;object-fit:cover}
+.sa-pop-head .os-eyebrow{margin-bottom:8px}
+.sa-pop-head h2{font-family:var(--font-serif);font-weight:600;font-size:40px;line-height:1;margin:0 0 8px}
+.sa-pop-head h2 em{color:var(--terra-deep);font-weight:500}
+.sa-pop-head p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink-soft)}
+.sa-pop-form{background:transparent}
+.sa-pop .fn-tiers{gap:10px}.sa-pop .fn-tier{padding:18px 16px}.sa-pop .fn-tier .amt{font-size:32px}
+.sa-pop .fn-paybtn{width:100%;border-radius:2px}
+@media(max-width:640px){.sa-pop-head{grid-template-columns:72px 1fr}.sa-pop-head img{width:72px;height:92px}.sa-pop-head h2{font-size:32px}.sa-pop .fn-tiers{grid-template-columns:1fr}}

@@ -1,6 +1,7 @@
 import { itemFor, usesStripeCheckout, checkAmount, createCourseCheckout, registerFree } from '@/lib/purchases/stripecourse';
 import { recordIntent } from '@/lib/attribution/store';
 import { buyerCookie } from '@/lib/lp/buyer';
+import { pwycState } from '@/lib/learn/pwycwindows';
 
 // The pay-what-you-can form on a course's or an event's landing page (components/StripePay.js, the Meditation Resolution page), for what
 // is sold through our own Stripe checkout (lib/purchases/stripecourse.js; only what STRIPE_COURSE_CHECKOUT names). A free place (an event
@@ -17,7 +18,11 @@ export async function POST(req) {
   if (!item || !usesStripeCheckout(item.slug)) return Response.json({ error: 'This isn’t sold here.' }, { status: 404 });
   const email = String(b.email || '').trim();
   if (!EMAIL.test(email) || email.length > 200) return Response.json({ error: 'Please enter a full email address.' }, { status: 400 });
-  const a = checkAmount(item, b.amount);
+  // A course outside its pay-what-you-can window sells at its regular price (lib/learn/pwycwindows.js), whatever amount was sent
+  const st = item.kind === 'course' ? await pwycState(item.slug).catch(() => ({ fixed: null })) : { fixed: null };
+  const regular = st.fixed ? Number(String(st.fixed.price || '').replace(/[^0-9.]/g, '')) : 0;
+  if (st.fixed && !(regular > 0)) return Response.json({ error: 'This course isn’t on sale here just now.' }, { status: 404 });
+  const a = st.fixed ? { cents: Math.round(regular * 100) } : checkAmount(item, b.amount);
   const bumps = Array.isArray(b.bumps) ? b.bumps.filter(k => item.bumps.some(x => x.key === k)) : b.bump === true ? item.bumps.map(x => x.key) : [];
   if (a.error) return Response.json({ error: a.error }, { status: 400 });
   const utm = Object.fromEntries(Object.entries(b.utm || {}).filter(([k, v]) => /^utm_(source|medium|campaign|content)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 120)]));
@@ -33,7 +38,7 @@ export async function POST(req) {
       return Response.json({ url: r.url, free: true }, cookie ? { headers: { 'Set-Cookie': cookie } } : undefined);
     }
     if (a.cents === 0) return Response.json({ error: 'Please choose an amount for your place to add something to it.' }, { status: 400 });
-    const s = await createCourseCheckout({ item, cents: a.cents, bumps, email, utm, origin: new URL(req.url).origin });
+    const s = await createCourseCheckout({ item, cents: a.cents, bumps, email, utm, origin: new URL(req.url).origin, fixed: !!st.fixed });
     const cookie = buyerCookie(email);
     return Response.json({ url: s.url }, cookie ? { headers: { 'Set-Cookie': cookie } } : undefined);
   } catch (e) {

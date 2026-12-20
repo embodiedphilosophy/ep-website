@@ -12,11 +12,12 @@ function mayTrack() {
   return typeof window !== 'undefined' && !!window.fbq;
 }
 
-export default function StripePay({ f, tiers }) {
+// fixedPrice: outside the course's pay-what-you-can window, its regular price (a number): no amount to choose, the server charges it.
+export default function StripePay({ f, tiers, fixedPrice = null }) {
   const o = f.o, uid = useId(), [community, suggested, supporter] = tiers, min = f.min || 1;
   const [pick, setPick] = useState(String(suggested)), [other, setOther] = useState(''), [bump, setBump] = useState(false);
   const [email, setEmail] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  const amount = pick === 'other' ? Number(other) : Number(pick);
+  const amount = fixedPrice ?? (pick === 'other' ? Number(other) : Number(pick));
   const offerPrice = Number(o.price.replace(/[^0-9.]/g, ''));
   const total = (Number.isFinite(amount) && amount > 0 ? amount : 0) + (bump ? offerPrice : 0);
   const money = n => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
@@ -44,6 +45,7 @@ export default function StripePay({ f, tiers }) {
     </button>);
   return (
     <form className="fn-pay" onSubmit={pay} noValidate>
+      {fixedPrice ? <div className="fn-fixed"><b>{f.title}</b><span>{money(fixedPrice)}</span></div> : <>
       <div className="fn-tiers">
         {tier(community, 'Community', 'A meaningful offering when money is tight.')}
         {tier(suggested, 'Your place', 'What the course costs us to offer.', 'Suggested')}
@@ -56,7 +58,7 @@ export default function StripePay({ f, tiers }) {
         <span className="fn-other-box"><span aria-hidden="true">$</span><input type="number" inputMode="decimal" min={min} step="1" placeholder={String(min)} aria-label="Another amount, in US dollars" value={other}
           onFocus={() => setPick('other')} onChange={e => { setPick('other'); setOther(e.target.value); }} /></span>
         <span className="fn-small">From ${min}. Everyone receives the same course.</span>
-      </div>
+      </div></>}
       <label className={`fn-bump${bump ? ' on' : ''}`}>
         <input type="checkbox" checked={bump} onChange={e => setBump(e.target.checked)} />
         <span className="fn-bump-text">

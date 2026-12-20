@@ -111,20 +111,6 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
             <h1 className="cl-h1">Course <em>Library</em></h1>
             <p className="cl-sub">Live practice, the schools, pathways and on-demand courses, each with what you need to join it.</p>
           </div>
-          <div className="cl-tools">
-            <label className="cl-search">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A5346" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-              <input type="search" placeholder="Search title, teacher or tradition" aria-label="Search courses" value={q} onChange={e => setQ(e.target.value)} />
-            </label>
-            <div className="cl-seg" role="group" aria-label="View">
-              <button type="button" aria-pressed={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>Grid</button>
-              <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>List</button>
-            </div>
-            <button type="button" className="cl-btn ghost cl-mob" onClick={() => setSheet(true)}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>{active ? `Filters (${active})` : 'Filters'}</button>
-          </div>
         </header>
       </div>
 
@@ -196,6 +182,22 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
       </div>
 
       <div className="cl-wrap">
+        <div className="cl-bar">
+          <div className="cl-tools">
+            <label className="cl-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A5346" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input type="search" placeholder="Search title, teacher or tradition" aria-label="Search courses" value={q} onChange={e => setQ(e.target.value)} />
+            </label>
+            <div className="cl-seg" role="group" aria-label="View">
+              <button type="button" aria-pressed={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>Grid</button>
+              <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>List</button>
+            </div>
+            <button type="button" className="cl-btn ghost cl-mob" onClick={() => setSheet(true)}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>{active ? `Filters (${active})` : 'Filters'}</button>
+          </div>
+        </div>
         <div className="cl-layout">
           <aside className={`cl-filters${sheet ? ' open' : ''}`} aria-label="Filters">
             <div className="cl-sheethead">

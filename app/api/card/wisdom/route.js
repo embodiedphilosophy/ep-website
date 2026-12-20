@@ -27,6 +27,7 @@ export async function GET(req) {
   const q = new URL(req.url).searchParams;
   const year = Number(q.get('y')) || 2027, month = Math.max(0, Math.min(12, Number(q.get('m')) || 0));
   const w = await cardWords(year, month);
+  const tile = q.get('s') === 'tile';
   const [fonts, plate] = await Promise.all([
     Promise.all(FONTS.map(([name, f, style]) => once(f, () => file('fonts', f)).then(data => ({ name, data, style, weight: name.startsWith('PM') ? 500 : 400 })))),
     once(`p-${w.plate}`, () => file('plates', `${w.plate}.jpg`)),
@@ -36,6 +37,7 @@ export async function GET(req) {
   const big = w.title.length > 30 ? 64 : w.title.length > 22 ? 74 : 84;
   const question = month ? `“${w.question}”` : w.question;
   const mono = { fontFamily: 'PM, CG', fontSize: 16, letterSpacing: 2.2, textTransform: 'uppercase' };
+  if (tile) return tileCard({ w, fonts, plate, month, year });
   return new ImageResponse(
     <div style={{ width: W, height: H, display: 'flex', background: PAPER, color: INK }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 40px 54px 64px' }}>
@@ -58,5 +60,42 @@ export async function GET(req) {
       </div>
     </div>,
     { width: W, height: H, fonts, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' } },
+  );
+}
+
+// The Course Library tile (s=tile): shaped for the card's picture slot (shown "cover", so the edges may be trimmed; everything
+// sits inside a safe area). Few words, big, in the page's own language: the framed plate with its FIG. caption and the red
+// focus ring on it, the lecture number in red italic, and the twelve-month strip from the page's dial (this month in red).
+// The top-left corner stays empty for the date badge.
+const MONS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+function tileCard({ w, fonts, plate, month, year }) {
+  const TW = 1200, TH = 700;
+  const num = month ? String(month).padStart(2, '0') : String(year);
+  const mono = { fontFamily: 'PM, CG', textTransform: 'uppercase', letterSpacing: 3 };
+  return new ImageResponse(
+    <div style={{ width: TW, height: TH, display: 'flex', background: PAPER, color: INK, position: 'relative' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: TW, height: TH, display: 'flex', background: 'radial-gradient(ellipse at 70% 40%, rgba(255,255,255,0.45), rgba(255,255,255,0) 60%)' }} />
+      <div style={{ width: 600, display: 'flex', flexDirection: 'column', padding: '70px 0 70px 70px' }}>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: PAPER2, border: `2px solid ${INK}`, position: 'relative' }}>
+          <img src={`data:image/jpeg;base64,${plate.toString('base64')}`} width={480} height={450} style={{ objectFit: 'contain' }} />
+          <img src={RING} width={230} height={230} style={{ position: 'absolute', right: -115, bottom: 50, opacity: 0.95 }} />
+        </div>
+        <div style={{ ...mono, fontSize: 18, letterSpacing: 1.5, color: MUTE, marginTop: 14, display: 'flex' }}>{`FIG. ${month || ''} — ${String(w.credit).replace(/,.*$/, '')}`}</div>
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 70px 0 150px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+          <span style={{ fontFamily: 'IS, CG', fontStyle: 'italic', fontSize: month ? 240 : 180, lineHeight: 0.85, color: RED }}>{num}</span>
+          {month ? <span style={{ ...mono, fontSize: 28, color: MUTE, marginLeft: 16, marginBottom: 18 }}>of 12</span> : null}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 36 }}>
+          {MONS.map((m, i) => {
+            const now = i + 1 === month, past = month && i + 1 < month;
+            return <div key={i} style={{ width: now ? 26 : 18, height: now ? 26 : 18, borderRadius: 26, marginRight: 12, background: now ? RED : past ? INK : PAPER2, border: `2px solid ${now ? RED : INK}` }} />;
+          })}
+        </div>
+        <div style={{ ...mono, fontSize: 26, color: RED, marginTop: 30, borderTop: `2px solid ${INK}`, paddingTop: 22, display: 'flex' }}>The Attention Project</div>
+      </div>
+    </div>,
+    { width: TW, height: TH, fonts, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' } },
   );
 }

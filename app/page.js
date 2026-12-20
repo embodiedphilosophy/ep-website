@@ -31,7 +31,8 @@ export default async function Home() {
   const sadhanaNext = events.filter(e => e.program === 'sadhana').slice(0, 2);
   const wisdomNext = events.filter(e => e.program === 'wisdom').slice(0, 3);
   const [latest, ...older] = episodes;
-  const nextMM = events.find(e => e.series === 'meditation-mondays');
+  const nextMM = events.find(e => e.series === 'meditation-mondays' || /meditation mondays?/i.test(e.title || ''));
+  const mmHost = nextMM ? String(nextMM.host || nextMM.teachers || '').split(/[,;]/)[0].trim() : '';
 
   return (
     <>
@@ -68,7 +69,7 @@ export default async function Home() {
           <a className="tw-item" href="/meditation-pass">
             <span className="tw-thumb bottom"><img src="/kalighat/yogi-padmasana.webp" alt="" width="46" /></span>
             <span className="tw-text"><span className="tw-eyebrow">{nextMM ? `${longDate(nextMM.date).replace(/,.*/, '')} · ${nextMM.time || 'Mondays'}` : 'Every Monday'}</span>
-              <span className="tw-title">{nextMM ? `${nextMM.title}${nextMM.host && !nextMM.title.includes(nextMM.host) ? ` with ${nextMM.host}` : ''}` : 'Meditation Mondays, live'}</span></span>
+              <span className="tw-title">{nextMM ? `${nextMM.title.split(':')[0]}${mmHost && !nextMM.title.includes(mmHost) ? ` with ${mmHost}` : ''}` : 'Meditation Mondays, live'}</span></span>
           </a>
           <a className="tw-item" href={latest?.url || '/podcast'}>
             <span className="tw-thumb"><img src="/kalighat/parrot.webp" alt="" height="48" /></span>

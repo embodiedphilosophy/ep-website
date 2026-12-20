@@ -1,5 +1,6 @@
 // The programmes that head "Upcoming Programs" on the Course Library, before the one-off workshops.
-// Words follow each landing page (/lp/meditation-resolution, /wisdom-school, /lp/many-faces-of-kali).
+// Course Library entries marked "Show it under Upcoming Programs" in Ops come first (Meditation Resolution 2027, Dec 20 2026);
+// the cards below are written here until their programmes have such an entry. Words follow each landing page.
 // A card drops off by itself once its start date has passed.
 // Times are US Eastern. The keynote's time comes from its row in Ops (the Jan 12 Wisdom School lecture) when one is set.
 
@@ -9,18 +10,24 @@ const startsLine = (date, time) => `Starts ${longDay(date)}${time ? ` at ${time}
 
 const KEYNOTE_DATE = '2027-01-12';
 
-export function upcomingPrograms(today, wisdomEvents = []) {
+// Singular names and buttons by category (the button rule is the one Ops states under Upcoming Programs)
+const SINGULAR = { special_events: 'Special Event', seasonal: 'Seasonal Sādhana', sadhana_school: 'Sādhana School', wisdom_school: 'Wisdom School', meditation_pass: 'Meditation Pass', learning_pathways: 'Learning Pathway', specialization: 'Specialization', on_demand: 'Course' };
+const ctaOf = o => o.kind === 'Workshop' ? 'Sign Up' : o.programme === 'special_events' ? 'Save your spot'
+  : ['sadhana_school', 'seasonal'].includes(o.programme) ? 'Enroll Now' : ['wisdom_school', 'meditation_pass'].includes(o.programme) ? 'Become a Member' : 'Sign Up';
+
+// A Course Library entry as an Upcoming Programs card
+export const entryCard = o => ({
+  id: o.id, date: o.next, time: o.startTime,
+  label: [SINGULAR[o.programme], o.label].filter(Boolean).join(' · '),
+  title: o.title, promise: o.promise,
+  meta: [o.whenLabel, o.length, o.liveLabel].filter(Boolean).join(' · '),
+  price: o.priceLabel, cta: ctaOf(o),
+  href: o.pageUrl || `/courses/${o.id}`, cover: o.cover,
+});
+
+export function upcomingPrograms(today, wisdomEvents = [], items = []) {
   const keynote = wisdomEvents.find(e => e.date === KEYNOTE_DATE);
   const list = [
-    {
-      id: 'meditation-resolution', date: '2027-01-01', time: '9am ET',
-      label: 'Special Event · New Year’s Challenge',
-      title: 'Meditation Resolution',
-      promise: 'Begin 2027 in practice: five guided meditations on dhāraṇā, dhyāna and samādhi, and five lectures on how the world’s traditions have practised them.',
-      meta: 'Jan 1–5 · 5 meditations · 5 lectures · live on Zoom',
-      price: 'Pay what you can', cta: 'Save your spot',
-      href: '/lp/meditation-resolution', cover: '/mr27/collage-01.webp',
-    },
     {
       id: 'attention-project-keynote', date: KEYNOTE_DATE, time: String(keynote?.time || '').trim(),
       label: 'Opening Keynote · The Attention Project',
@@ -40,5 +47,8 @@ export function upcomingPrograms(today, wisdomEvents = []) {
       href: '/lp/many-faces-of-kali', cover: 'https://openaccess-cdn.clevelandart.org/2003.110.a/2003.110.a_web.jpg',
     },
   ];
-  return list.filter(p => p.date >= today).map(p => ({ ...p, when: startsLine(p.date, p.time) }));
+  const fromOps = items.filter(o => o.upcoming && o.next && o.kind !== 'Workshop').map(entryCard); // workshops show below on their own
+  const taken = new Set(fromOps.map(p => p.href));
+  return [...fromOps, ...list.filter(p => !taken.has(p.href))].filter(p => p.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date)).map(p => ({ ...p, when: startsLine(p.date, p.time) }));
 }

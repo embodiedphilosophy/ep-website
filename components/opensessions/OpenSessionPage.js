@@ -101,12 +101,12 @@ export default async function OpenSessionPage({ n, lp, c }) {
 
       <section className="os-sec os-cream"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">The thread · all eight Open Sessions</span><h2>Every session of the year, <em>live or on demand</em></h2></div>
-          <p>Past sessions are on demand now. Upcoming ones open for registration as their dates approach.</p></div>
+          <p>Past sessions are on demand now, and every upcoming one is open for registration.</p></div>
         <div className="os-else">{all.map(x => {
           const here = x.n === n;
           const link = !here && href(x);
           const k = here ? 'You’re here' : x.status === 'demand' ? 'On demand now' : x.status === 'next' ? 'Next live' : 'Coming';
-          const go = here ? 'This session' : !link ? 'Registration opens soon' : x.status === 'demand' ? 'Watch the recording →' : 'See the session →';
+          const go = here ? 'This session' : !link ? 'Registration opens soon' : x.status === 'demand' ? 'Watch the recording →' : 'Save your seat →';
           const inner = <>
             <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
             <div className="b"><span className="k">{k} · {longDate(x.sat)}</span>

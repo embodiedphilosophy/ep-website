@@ -1,7 +1,7 @@
 // The eight Sādhana School weekend immersions of 2026–27. Saturday is the public Open Session,
 // Sunday the Sahṛdaya Upāya practicum (current cohort only). One list for every Open Session page,
 // the thread rail and /sahrdaya-upaya, so the pages always agree about what is on demand, next and coming.
-// `page`: the /lp/ slug once a landing page exists (otherwise the session shows without a link).
+// `page`: the /lp/ slug once a landing page exists. `course`: the /courses/ page (with its Circle checkout), used when there is no /lp/ page.
 // Dates are New York days.
 export const SESSIONS = [
   { n: 1, rn: 'I', title: 'Beneath the Pose', sub: 'Guiding movement practitioners into the subtle', sat: '2026-11-14', sun: '2026-11-15',
@@ -12,28 +12,28 @@ export const SESSIONS = [
     teacher: 'Jacob Kyle', page: 'tasting-the-real', img: 'woman-music', alt: 'Kalighat painting of a woman playing a stringed instrument',
     ground: '#A5432A', deva: 'रस', term: 'rasa', competency: 'Philosophical grounding & transmission',
     thread: 'The fruit is camatkāra and vismaya (Śivasūtra 1.12), not calm.' },
-  { n: 3, rn: 'III', title: 'Two Tongues', sub: 'Teaching the subtle in secular rooms', sat: '2027-02-06', sun: '2027-02-07',
+  { n: 3, course: 'two-tongues', rn: 'III', title: 'Two Tongues', sub: 'Teaching the subtle in secular rooms', sat: '2027-02-06', sun: '2027-02-07',
     teacher: 'Mary Reilly Nichols', page: 'two-tongues', img: 'parrot', alt: 'Kalighat painting of a parrot',
     ground: '#6B4E1F', deva: 'हंस', term: 'haṃsa', competency: 'Ethical speech & cultural responsibility',
     thread: 'Teaching the haṃsa without Sanskrit.' },
-  { n: 4, rn: 'IV', title: 'Shadow Speech', sub: 'Ferocity, discomfort and discernment', sat: '2027-02-20', sun: '2027-02-21',
+  { n: 4, course: 'shadow-speech', rn: 'IV', title: 'Shadow Speech', sub: 'Ferocity, discomfort and discernment', sat: '2027-02-20', sun: '2027-02-21',
     teacher: 'Jacob Kyle', page: 'shadow-speech', img: 'shyamakanta-tiger', alt: 'Kalighat painting of a man wrestling a tiger',
     ground: '#1E1A14', deva: 'विवेक', term: 'viveka', competency: 'Relational pedagogy & language ethics',
     thread: 'Transference and longing, savoured not grasped.' },
   // Teacher: Tias Little has been offered this weekend (Dec 2026); change `teacher` here once he confirms.
-  { n: 5, rn: 'V', title: 'Dying Before Death', sub: 'Embracing dissolution on the path of sādhana', sat: '2027-03-13', sun: '2027-03-14',
+  { n: 5, course: 'dying-before-death', rn: 'V', title: 'Dying Before Death', sub: 'Embracing dissolution on the path of sādhana', sat: '2027-03-13', sun: '2027-03-14',
     teacher: 'Jacob Kyle', page: 'dying-before-death', img: 'savitri-yama', alt: 'Kalighat painting of Sāvitrī pleading with Yama',
     ground: '#34383A', deva: 'काल', term: 'kāla', competency: 'Embodied observation & holding intensity',
     thread: 'Breath as time, kalayan jagat (Svacchandatantra 7.146); when to refer.' },
-  { n: 6, rn: 'VI', title: 'Grace & Initiation', sub: 'Śaktipāta, dīkṣā and the timing of transmission', sat: '2027-04-10', sun: '2027-04-11',
+  { n: 6, course: 'grace-and-initiation', rn: 'VI', title: 'Grace & Initiation', sub: 'Śaktipāta, dīkṣā and the timing of transmission', sat: '2027-04-10', sun: '2027-04-11',
     teacher: 'Jacob Kyle', page: null, img: 'yogi-shiva', alt: 'Kalighat painting of a yogi',
     ground: '#83341F', deva: 'शक्तिपात', term: 'śaktipāta', competency: 'Thresholds, rituals & curriculum design',
     thread: 'Ritual and upadeśa; the āṇava, śākta, śāmbhava arc.' },
-  { n: 7, rn: 'VII', title: 'Cult or Community?', sub: 'Authority, consent and dependency in spiritual groups', sat: '2027-05-08', sun: '2027-05-09',
+  { n: 7, course: 'cult-or-community', rn: 'VII', title: 'Cult or Community?', sub: 'Authority, consent and dependency in spiritual groups', sat: '2027-05-08', sun: '2027-05-09',
     teacher: 'Jacob Kyle', page: null, img: 'two-lovers', alt: 'Kalighat painting of two figures',
     ground: '#39432C', deva: 'स्वातन्त्र्य', term: 'svātantrya', competency: 'Institutional structures, consent & community',
     thread: 'Consent and dependency in the room.' },
-  { n: 8, rn: 'VIII', title: 'The Practice (& Spectre) of Authenticity', sub: 'Tradition, imagination and your own teaching voice', sat: '2027-05-29', sun: '2027-05-30',
+  { n: 8, course: 'spectre-of-authenticity', rn: 'VIII', title: 'The Practice (& Spectre) of Authenticity', sub: 'Tradition, imagination and your own teaching voice', sat: '2027-05-29', sun: '2027-05-30',
     teacher: 'Jacob Kyle', page: null, img: 'mirror', alt: 'Kalighat painting of a woman holding a mirror',
     ground: '#5B2B36', deva: 'प्रसिद्धि', term: 'prasiddhi', competency: 'Lineage-informed creativity & teaching integrity',
     thread: 'A voice of one’s own, rooted in the teachings.' },
@@ -55,7 +55,7 @@ const W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const parts = iso => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
 export const shortDate = iso => { const p = parts(iso); return `${p.d} ${M[p.m - 1]}`; };                 // 14 Nov
 export const longDate = iso => { const p = parts(iso); return `${W[p.w]} ${p.d} ${M[p.m - 1]} ${p.y}`; }; // Sat 14 Nov 2026
-export const href = s => (s.page ? `/lp/${s.page}` : null);
+export const href = s => (s.page ? `/lp/${s.page}` : s.course ? `/courses/${s.course}` : null);
 
 // The questions every Open Session page answers, in past or future tense. `extra` goes after the first two.
 export function standardFaq(s, past, extra = []) {

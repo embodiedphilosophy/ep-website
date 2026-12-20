@@ -72,7 +72,7 @@ export function SeatDialog({ offer }) {
           <legend>Your ticket</legend>
           <label className={`osp-plan${!all ? ' on' : ''}`}>
             <input ref={first} type="radio" name="osp-plan" checked={!all} onChange={() => setPlan('one')} />
-            <span className="osp-plan-body"><b>This session</b><small>Live on Zoom, with the recording in Circle afterwards.</small></span>
+            <span className="osp-plan-body"><b>This session</b><small>Live on Zoom, then the recording in your library for 7 days.</small></span>
             <span className="osp-price"><b>{money(offer.seat)}</b></span>
           </label>
           <label className={`osp-plan${all ? ' on' : ''}`}>

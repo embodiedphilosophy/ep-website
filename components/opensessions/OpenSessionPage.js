@@ -4,7 +4,9 @@ import { SESSIONS, withStatus, longDate, shortDate, href } from './data';
 import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
 import InterestForm from './InterestForm';
 import { SeatButton, SeatDialog } from './OpenSessionPay';
-import { openSessionOffer, OPEN_SESSIONS } from '@/lib/purchases/stripecourse';
+import { openSessionOffer, OPEN_SESSIONS, OPEN_SESSIONS_ALL, usesStripeCheckout } from '@/lib/purchases/stripecourse';
+import Buy from '@/app/library/Buy';
+import '@/app/library/library.css';
 
 // One Open Session landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
 // and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
@@ -22,10 +24,16 @@ export default async function OpenSessionPage({ n, lp, c }) {
   const subject = encodeURIComponent(s.title);
   // Sold through our own Stripe checkout (a popup with add-ons) when STRIPE_COURSE_CHECKOUT names this session; otherwise the Circle paywall
   const offer = !past && s.course ? openSessionOffer(s.course) : null;
-  const Cta = ({ children, className = 'btn btn-primary' }) => offer ? <SeatButton className={className}>{children}</SeatButton> : checkout
+  // A session already given, once the Open Sessions are on our Stripe checkout: its recording comes with all eight (Dec 20 2026: single
+  // recordings are no longer sold; a single ticket's recording is in the buyer's library for a week)
+  const pastAll = past && usesStripeCheckout(OPEN_SESSIONS_ALL);
+  const Cta = ({ children, className = 'btn btn-primary' }) => pastAll
+    ? <Buy course={OPEN_SESSIONS_ALL} amount={OPEN_SESSIONS.all} className={className} title="All eight Open Sessions" price={`$${OPEN_SESSIONS.all}`}
+        line={`${s.title} and every other Saturday of 2026–27: the recordings in your library for good, and the sessions still to come live on Zoom. Already bought a single ticket? It counts toward the price at checkout.`}>{children}</Buy>
+    : offer ? <SeatButton className={className}>{children}</SeatButton> : checkout
     ? <a className={className} href={checkout}>{children}</a>
     : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;
-  const buy = past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
+  const buy = pastAll ? `Get all eight — $${OPEN_SESSIONS.all}` : past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
   const photo = PHOTOS[s.teacher];
   const when = past ? `${longDate(s.sat)} (recorded)` : longDate(s.sat);
 
@@ -46,7 +54,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
         <Leaf numeral={s.rn} label="Open Session" deva={s.deva} term={s.term} pics={[{ img: s.img, alt: s.alt }]} />
         <div className="os-facts">
           <div><div className="k">When</div><div className="v">{when}</div><div className="s">10:00am–12:30pm ET · 3:00–5:30pm UK</div></div>
-          <div><div className="k">Where</div><div className="v">{past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{past ? 'The full recording, for everyone who registers' : 'Recording for everyone who registers'}</div></div>
+          <div><div className="k">Where</div><div className="v">{pastAll ? 'In your library' : past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{pastAll ? 'With all eight Open Sessions, for good' : past ? 'The full recording, for everyone who registers' : offer ? 'Then the recording in your library for 7 days' : 'Recording for everyone who registers'}</div></div>
           <div><div className="k">Teacher</div><div className="v">{s.teacher}</div><div className="s">With guided practice and Q&amp;A</div></div>
           <div><div className="k">Open Session</div><div className="v">{s.rn} of VIII</div><div className="s">Practicum for apprentices {shortDate(s.sun)}</div></div>
         </div>

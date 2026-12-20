@@ -4,6 +4,8 @@ import { buyerCookie } from '@/lib/lp/buyer';
 import { pwycState } from '@/lib/learn/pwycwindows';
 import { lectureIdOf, lectureItem, onSale } from '@/lib/lectures/tickets';
 import { lectureRow } from '@/lib/lectures/load';
+import { upgradePrice, libraryState } from '@/lib/opensessions/library';
+import { tagsOf } from '@/lib/opensessions/libraryload';
 
 // The pay-what-you-can form on a course's or an event's landing page (components/StripePay.js, the Meditation Resolution page), for what
 // is sold through our own Stripe checkout (lib/purchases/stripecourse.js; only what STRIPE_COURSE_CHECKOUT names). A free place (an event
@@ -30,7 +32,15 @@ export async function POST(req) {
   const st = item.kind === 'course' ? await pwycState(item.slug).catch(() => ({ fixed: null })) : { fixed: null };
   const regular = st.fixed ? Number(String(st.fixed.price || '').replace(/[^0-9.]/g, '')) : 0;
   if (st.fixed && !(regular > 0)) return Response.json({ error: 'This course isn’t on sale here just now.' }, { status: 404 });
-  const a = st.fixed ? { cents: Math.round(regular * 100) } : checkAmount(item, b.amount);
+  // The Open Sessions: someone who already has all eight isn't charged again; all eight costs $497 less their single tickets
+  let osCents = null;
+  if (item.openSession || item.openSessionsAll) {
+    const t = await tagsOf(email).catch(() => null);
+    const names = t?.names || [];
+    if (libraryState(names).series) return Response.json({ error: 'You already have all eight Open Sessions: they’re in your library at embodiedphilosophy.com/library.' }, { status: 400 });
+    if (item.openSessionsAll) osCents = upgradePrice(names) * 100;
+  }
+  const a = osCents != null ? { cents: osCents } : st.fixed ? { cents: Math.round(regular * 100) } : checkAmount(item, b.amount);
   const bumps = Array.isArray(b.bumps) ? b.bumps.filter(k => item.bumps.some(x => x.key === k)) : b.bump === true ? item.bumps.map(x => x.key) : [];
   if (a.error) return Response.json({ error: a.error }, { status: 400 });
   const utm = Object.fromEntries(Object.entries(b.utm || {}).filter(([k, v]) => /^utm_(source|medium|campaign|content)$/.test(k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 120)]));

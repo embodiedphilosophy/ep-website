@@ -209,3 +209,20 @@ console.log('library: ok');
   if (saved) process.env.CIRCLE_HEADLESS_TOKEN = saved;
   console.log('library progress budget: ok');
 }
+
+// Dec 20 2026: a course the member has joined in Circle is theirs, whatever their plan says (never "Locked · See how to join")
+{
+  const owned = L.ownedFrom([{ id: 2900104, name: 'Awakened Body Certificate', slug: 'awakened-body-certificate' }, { id: 1, name: 'Not mine', is_space_member: false }]);
+  const r = [
+    { department: 'Yoga', title: 'Awakened Body Certificate', url: 'https://www.embodiedphilosophy.com/courses/awakened-body-certificate', access: 'wisdom plus', space_id: '2900104', checkout: 'https://ss.embodiedphilosophy.com/checkout/x' },
+    { department: 'Yoga', title: 'Wisdom item', url: 'https://ss.embodiedphilosophy.com/c/w', access: 'wisdom plus' },
+    { department: 'Yoga', title: 'Not mine', url: 'https://ss.embodiedphilosophy.com/c/n', access: 'wisdom plus', space_id: '1' },
+  ];
+  const it = L.shapeLibrary(r, 'none', false, [], owned).items;
+  assert.equal(it[0].locked, false, 'a bought certificate is open to a member with no plan'); assert.equal(it[0].owned, true); assert.equal(it[0].bought, true);
+  assert.equal(it[0].url, 'https://ss.embodiedphilosophy.com/c/awakened-body-certificate', '…and its card opens the Circle space');
+  assert.equal(it[1].locked, true, 'what they have not joined stays locked'); assert.equal(it[2].locked, true, 'a space they are not a member of is not theirs');
+  assert.equal(L.shapeLibrary(r, 'wisdom_plus', false, [], owned).items[0].bought, false, 'on the plan that opens it, it is not counted as bought');
+  assert.equal(L.shapeLibrary(r, 'none', false).items[0].locked, true, 'without the Circle lookup, the plan decides as before');
+}
+console.log('library owned-course checks passed');

@@ -63,10 +63,10 @@ export async function GET(req) {
   );
 }
 
-// The Course Library tile (s=tile): shaped for the card's picture slot (shown "cover", so the edges may be trimmed; everything
-// sits inside a safe area). Few words, big, in the page's own language: the framed plate with its FIG. caption and the red
-// focus ring on it, the lecture number in red italic, and the twelve-month strip from the page's dial (this month in red).
-// The top-left corner stays empty for the date badge.
+// The Course Library tile (s=tile): shaped for the card's picture slot (shown whole, on its own paper colour). The card puts
+// its red date box over the top-left corner, so nothing is drawn there (the left third of the tile, down to about y=330):
+// the framed plate with its FIG. caption and the red focus ring sit on the right, and the lecture number in red italic and the
+// twelve-month strip from the page's dial (this month in red) sit low on the left, under where the date box goes.
 const MONS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 function tileCard({ w, fonts, plate, month, year }) {
   const TW = 1200, TH = 700;
@@ -75,25 +75,25 @@ function tileCard({ w, fonts, plate, month, year }) {
   return new ImageResponse(
     <div style={{ width: TW, height: TH, display: 'flex', background: PAPER, color: INK, position: 'relative' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: TW, height: TH, display: 'flex', background: 'radial-gradient(ellipse at 70% 40%, rgba(255,255,255,0.45), rgba(255,255,255,0) 60%)' }} />
-      <div style={{ width: 600, display: 'flex', flexDirection: 'column', padding: '70px 0 70px 70px' }}>
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: PAPER2, border: `2px solid ${INK}`, position: 'relative' }}>
-          <img src={`data:image/jpeg;base64,${plate.toString('base64')}`} width={480} height={450} style={{ objectFit: 'contain' }} />
-          <img src={RING} width={230} height={230} style={{ position: 'absolute', right: -115, bottom: 50, opacity: 0.95 }} />
-        </div>
-        <div style={{ ...mono, fontSize: 18, letterSpacing: 1.5, color: MUTE, marginTop: 14, display: 'flex' }}>{`FIG. ${month || ''} — ${String(w.credit).replace(/,.*$/, '')}`}</div>
-      </div>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 70px 0 150px' }}>
+      <div style={{ width: 610, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 0 110px 100px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <span style={{ fontFamily: 'IS, CG', fontStyle: 'italic', fontSize: month ? 240 : 180, lineHeight: 0.85, color: RED }}>{num}</span>
-          {month ? <span style={{ ...mono, fontSize: 28, color: MUTE, marginLeft: 16, marginBottom: 18 }}>of 12</span> : null}
+          <span style={{ fontFamily: 'IS, CG', fontStyle: 'italic', fontSize: month ? 170 : 130, lineHeight: 0.85, color: RED }}>{num}</span>
+          {month ? <span style={{ ...mono, fontSize: 26, color: MUTE, marginLeft: 16, marginBottom: 14 }}>of 12</span> : null}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 36 }}>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 28 }}>
           {MONS.map((m, i) => {
             const now = i + 1 === month, past = month && i + 1 < month;
-            return <div key={i} style={{ width: now ? 26 : 18, height: now ? 26 : 18, borderRadius: 26, marginRight: 12, background: now ? RED : past ? INK : PAPER2, border: `2px solid ${now ? RED : INK}` }} />;
+            return <div key={i} style={{ width: now ? 24 : 16, height: now ? 24 : 16, borderRadius: 24, marginRight: 11, background: now ? RED : past ? INK : PAPER2, border: `2px solid ${now ? RED : INK}` }} />;
           })}
         </div>
-        <div style={{ ...mono, fontSize: 26, color: RED, marginTop: 30, borderTop: `2px solid ${INK}`, paddingTop: 22, display: 'flex' }}>The Attention Project</div>
+        <div style={{ ...mono, fontSize: 24, color: RED, marginTop: 24, borderTop: `2px solid ${INK}`, paddingTop: 20, width: 400, display: 'flex' }}>The Attention Project</div>
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '96px 100px 96px 0' }}>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: PAPER2, border: `2px solid ${INK}`, position: 'relative' }}>
+          <img src={`data:image/jpeg;base64,${plate.toString('base64')}`} width={400} height={380} style={{ objectFit: 'contain' }} />
+          <img src={RING} width={200} height={200} style={{ position: 'absolute', left: -100, bottom: 40, opacity: 0.95 }} />
+        </div>
+        <div style={{ ...mono, fontSize: 18, letterSpacing: 1.5, color: MUTE, marginTop: 14, display: 'flex' }}>{`FIG. ${month || ''} — ${String(w.credit).replace(/,.*$/, '')}`}</div>
       </div>
     </div>,
     { width: TW, height: TH, fonts, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' } },

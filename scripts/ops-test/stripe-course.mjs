@@ -16,17 +16,18 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/kit/tags') return json({ tags: [{ id: 9, name: 'Member: Wisdom School' }], pagination: {} });
   if (u.pathname === '/kit/subscribers' && req.method === 'GET') return json({ subscribers: [] });
   if (u.pathname.startsWith('/kit/')) return json({ subscriber: { id: 1 } });
-  if (u.pathname === '/circle/spaces' && req.method === 'GET') return json({ records: [{ id: 2956179, name: 'Embodied Anatomy', slug: 'embodied-anatomy' }], has_next_page: false });
+  if (u.pathname === '/circle/spaces' && req.method === 'GET') return json({ records: [{ id: 2956179, name: 'Embodied Anatomy', slug: 'embodied-anatomy' }, { id: 3001, name: 'Subtle Alignment: Half-Day Workshop', slug: 'subtle-alignment-half-day-workshop' }], has_next_page: false });
   if (u.pathname === '/circle/community_members/search') return json({}, 404);
   if (u.pathname.startsWith('/circle/')) return json({ ok: true });
   if (u.pathname.startsWith('/meta/')) return json({ events_received: 1 });
+  if (u.pathname === '/stripe/v1/checkout/sessions' && req.method === 'POST') return json({ id: 'cs_new', url: 'https://checkout.stripe.test/cs_new' });
   // Stripe: the paid MedRes session read back with its line items (what was added on Stripe's page)
   if (u.pathname === '/stripe/v1/checkout/sessions/cs_test_mr') return json({ ...stripeSessions.cs_test_mr, line_items: { data: [{ price: { lookup_key: null } }, { price: { lookup_key: 'ep_meditation_resolution_hamsa_4700' } }, { price: { lookup_key: 'ep_meditation_resolution_chakra_4700' } }] } });
   json({ error: 'unexpected' }, 500);
 });
 await new Promise(r => server.listen(4567, r));
 const WH = 'whsec_test';
-Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_API_BASE: 'http://localhost:4567/stripe', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy,meditation-resolution' });
+Object.assign(process.env, { KIT_API_KEY: 'test', KIT_BASE: 'http://localhost:4567/kit', CIRCLE_API_TOKEN: 'test', CIRCLE_API_BASE: 'http://localhost:4567/circle', META_GRAPH_BASE: 'http://localhost:4567/meta', META_CAPI_TOKEN: 'test', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_API_BASE: 'http://localhost:4567/stripe', STRIPE_WEBHOOK_SECRET: WH, STRIPE_COURSE_CHECKOUT: 'embodied-anatomy,meditation-resolution,subtle-alignment' });
 delete process.env.DATABASE_URL; delete process.env.PURCHASE_PIPELINE;
 
 const db = new PGlite();
@@ -99,6 +100,36 @@ assert.ok(w3.some(l => l.includes('"space_id":2896984')) && w3.some(l => l.inclu
 assert.ok(w3.some(l => l.startsWith('POST /kit/tags/24372059/subscribers')), 'Haṃsa tag');
 assert.ok(!w3.some(l => l.includes('/sequences/')), 'no course follow-up for MedRes');
 assert.ok(w3.find(l => l.startsWith('POST /meta/')).includes('"value":121'), 'Meta: the whole payment');
+
+// Subtle Alignment: its Circle space found by address (spaceSlug), the Toolkit tick-box, the PWYC follow-up
+assert.ok(S.usesStripeCheckout('subtle-alignment'), 'Subtle Alignment can use the Stripe checkout');
+log.length = 0;
+const sa = F.funnel('subtle-alignment');
+const s4 = { ...session, id: 'cs_test_sa', amount_total: 7900 + 14700, metadata: S.sessionBody({ f: sa, cents: 7900, bump: true, email: 'sa@example.com' }).metadata, customer_details: { email: 'sa@example.com' } };
+r = await send({ type: 'checkout.session.completed', data: { object: s4 } });
+assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+const w4 = log.filter(l => /^(POST|PUT)/.test(l));
+assert.ok(w4.some(l => l.includes('"space_id":3001')) && w4.some(l => l.includes('"space_id":2988101')), 'Subtle Alignment + Toolkit spaces');
+assert.ok(w4.some(l => l.startsWith('POST /kit/sequences/2938980/subscribers')), 'Subtle Alignment: Study sequence at $79');
+assert.ok(w4.find(l => l.startsWith('POST /meta/')).includes('"value":226'), 'Subtle Alignment: one Meta event');
+
+// Outside its pay-what-you-can window (the seed's window is Feb 21 – Mar 6 2027): the route charges the regular $97, whatever amount is sent,
+// and a regular-price sale gets no pay-what-you-can follow-up
+const { POST: CHECKOUT } = await import('../../app/api/course/checkout/route.js');
+const { pwycState } = await import('../../lib/learn/pwycwindows.js');
+if ((await pwycState('subtle-alignment')).fixed) {
+  log.length = 0;
+  const cr = await CHECKOUT(new Request('http://x/api/course/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course: 'subtle-alignment', amount: 5, bumps: ['offer'], email: 'fx@example.com' }) }));
+  assert.equal(cr.status, 200, await cr.clone().text());
+  const sent = decodeURIComponent(log.find(l => l.startsWith('POST /stripe/v1/checkout/sessions')) || '');
+  assert.ok(sent.includes('[unit_amount]=9700') && sent.includes('[unit_amount]=14700') && !sent.includes('[unit_amount]=500'), 'regular $97 + Toolkit, not the $5 sent');
+  assert.ok(sent.includes('[fixed]=1'), 'marked as a regular-price sale');
+  log.length = 0;
+  const s5 = { ...session, id: 'cs_test_fx', amount_total: 9700, metadata: S.sessionBody({ f: sa, cents: 9700, email: 'fx@example.com', fixed: true }).metadata, customer_details: { email: 'fx@example.com' } };
+  r = await send({ type: 'checkout.session.completed', data: { object: s5 } });
+  assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+  assert.ok(log.some(l => l.includes('"space_id":3001')) && !log.some(l => l.includes('/sequences/')), 'regular price: the course, no PWYC follow-up');
+} else console.log('(skipped the regular-price case: Subtle Alignment is inside its pay-what-you-can window today)');
 
 // A free place: no Stripe, just the registered tag
 log.length = 0;

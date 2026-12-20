@@ -98,3 +98,5 @@
 .fn-err{margin:0;color:#A5432A;font-weight:600}
 .fn-paybtn{align-self:flex-start;font-size:17px;padding:16px 30px}.fn-paybtn[disabled]{opacity:.7;cursor:wait}
 @media (max-width:860px){.fn-paybtn{align-self:stretch}}
+.fn-fixed{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px;background:#FAF5EB;border:1px solid #D8C9AE;border-radius:4px}
+.fn-fixed b{font-size:17px}.fn-fixed span{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:600}

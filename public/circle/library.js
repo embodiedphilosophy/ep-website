@@ -107,9 +107,13 @@
   // no purchase is ever missing. Live events, then pay-what-you-can courses, then the rest.
   var EVENT = /event|symposium/i;
   function myCourses(items) {
-    if (!state.joined) return [];
-    var seen = {}, out = [];
-    items.forEach(function (i) { var sl = slugOf(i.url); if (sl && state.joined[sl] === true && !seen[sl]) { seen[sl] = 1; out.push(i); } });
+    var seen = {}, seenT = {}, out = [];
+    items.forEach(function (i) {
+      var sl = slugOf(i.url), mineNow = i.owned || (state.joined && sl && state.joined[sl] === true);
+      if (!mineNow || (sl && seen[sl]) || seenT[fold(i.title)]) return;
+      if (sl) seen[sl] = 1; seenT[fold(i.title)] = 1; out.push(i);
+    });
+    if (!state.joined && !out.length) return [];
     (state.spaces || []).forEach(function (sp) {
       if (seen[sp.slug] || sp.type !== 'course') return;
       seen[sp.slug] = 1;
@@ -127,7 +131,7 @@
     var mine = [], included = [];
     myCourses(items).forEach(function (i) {
       var p = progressOf(i), started = !!(p && p.done > 0);
-      var enrolled = !admin && (!i.plan || i.locked || /^circle-/.test(i.id || ''));
+      var enrolled = !admin && (!i.plan || i.locked || i.bought || /^circle-/.test(i.id || ''));
       (started || enrolled ? mine : included).push(i);
     });
     var rank = function (i) { var p = progressOf(i); return EVENT.test(i.label || '') ? 0 : p && p.done > 0 && p.done < p.total ? 1 : i.feature ? 2 : 3; };
@@ -136,6 +140,7 @@
   }
   // A card is the member's own when it points at a Circle space they have joined
   function joinedItem(i) {
+    if (i.owned) return true; // the server found it among the member's own Circle spaces
     if (!state.joined) return false;
     var m = /^https:\/\/[^\/]+\/c\/([^\/?#]+)/.exec(i.url || '');
     return !!(m && state.joined[m[1]] === true);

@@ -1,0 +1,91 @@
+import { ImageResponse } from 'next/og';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { getSeasons } from '@/lib/seasons';
+import { getSite } from '@/lib/content';
+import builtIn from '@/data/seasons.json';
+
+export const runtime = 'nodejs';
+
+// A Sādhana School card in the school's own look (the Practice Report collage: a Kalighat cutout spilling over a riso-grain
+// square, the hand-drawn ring, ivory paper, Cormorant and terra): /api/card/sadhana?k=winter-2027, or k=year for the year.
+// 1200×700, shaped for the Course Library's picture slot (shown "cover"; everything sits inside a safe area, and the
+// top-left corner is left to the date badge). Few words: the season, the four-term strip with this one marked, the year's theme.
+// Everything comes from Ops: Content → Website → Seasons (image, ground) and the Sādhana theme in Links & prices.
+const W = 1200, H = 700;
+const IVORY = '#FAF5EB', CREAM = '#F1E7D3', INK = '#1E1A14', TERRA = '#A5432A', OCHRE = '#B98A3E', SOFT = '#5A5346';
+const RINGS = { vermilion: '#F2E9D8' }; // the ring is ochre-gold except where the ground is already warm
+const RING_PATH = 'M21 4.5C31 4 37 12 35.5 21.5C34 31 26 36.5 17.5 35.5C8.5 34.5 3.5 26.5 5 17.5C6 11.5 10.5 6.5 16.5 5';
+const root = process.cwd();
+const file = (...p) => readFile(path.join(root, ...p));
+const cache = new Map();
+const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
+const uri = (buf, type = 'png') => `data:image/${type};base64,${buf.toString('base64')}`;
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const GROUNDS = ['navy', 'vermilion', 'black', 'slate'];
+
+export async function GET(req) {
+  const q = new URL(req.url).searchParams;
+  const k = slug(q.get('k') || 'year');
+  const [{ seasons: fromOps }, site] = await Promise.all([getSeasons('sadhana').catch(() => ({ seasons: [] })), getSite().catch(() => ({}))]);
+  // The year's terms from Ops, with any term Ops doesn't list yet taken from the built-in list, in calendar order
+  const have = new Set(fromOps.map(x => x.key));
+  const seasons = [...fromOps, ...builtIn.filter(x => x.program === 'sadhana' && !have.has(x.key))]
+    .filter(x => !fromOps[0]?.school_year || !x.school_year || x.school_year === fromOps[0].school_year)
+    .sort((a, b) => String(a.start || a.start_date || '').localeCompare(String(b.start || b.start_date || '')));
+  // one per season name (Fall, Winter, Spring, Summer), keeping the first
+  for (let i = seasons.length - 1; i >= 0; i--) if (seasons.findIndex(x => slug(x.key).split('-')[0] === slug(seasons[i].key).split('-')[0]) !== i) seasons.splice(i, 1);
+  const theme = String(site.sadhanaTheme || 'The Path of Recognition').trim();
+  const s = seasons.find(x => slug(x.key) === k);
+  const yearCard = !s;
+  const schoolYear = String((s || seasons[0])?.school_year || '').trim();
+  const img = yearCard ? 'holyman-tigers' : (s.image || 'mirror');
+  const ground = GROUNDS.includes(yearCard ? 'vermilion' : s.ground) ? (yearCard ? 'vermilion' : s.ground) : 'slate';
+  const big = yearCard ? (schoolYear || 'The Year') : String(s.key).split(/\s+/)[0];
+  const at = yearCard ? -1 : seasons.findIndex(x => x.key === s.key);
+
+  const [serif, italic, sans, groundPng, cut] = await Promise.all([
+    once('f1', () => file('lib/ce/fonts/Cormorant-SemiBold.ttf')),
+    once('f2', () => file('lib/ce/fonts/Cormorant-MediumItalic.ttf')),
+    once('f3', () => file('lib/ce/fonts/Inter-SemiBold.ttf')),
+    once(`g-${ground}`, () => file('lib/sscards/grounds', `${ground}.png`)),
+    once(`c-${img}`, () => file('lib/sscards/cut', `${img}.png`).catch(() => file('lib/sscards/cut/mirror.png'))),
+  ]);
+  const ring = RINGS[ground] || '#EBA329';
+  const ringUri = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="${RING_PATH}" fill="none" stroke="${ring}" stroke-width="1.4" stroke-linecap="round"/></svg>`).toString('base64')}`;
+  const caps = { fontFamily: 'Inter', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 4 };
+
+  return new ImageResponse(
+    <div style={{ width: W, height: H, display: 'flex', background: IVORY, color: INK, position: 'relative' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex', background: 'radial-gradient(ellipse at 75% 30%, rgba(241,231,211,1), rgba(250,245,235,0) 65%)' }} />
+      {/* The collage: grain square, ring, cutout spilling over the top */}
+      <div style={{ position: 'absolute', left: 90, top: 190, width: 440, height: 420, display: 'flex' }}>
+        <img src={uri(groundPng)} width={440} height={420} style={{ position: 'absolute', left: 0, top: 0, borderRadius: 3 }} />
+        <img src={ringUri} width={250} height={250} style={{ position: 'absolute', right: 22, top: 24, opacity: 0.9 }} />
+      </div>
+      <img src={uri(cut)} width={430} height={540} style={{ position: 'absolute', left: 95, top: 70, objectFit: 'contain', objectPosition: 'bottom' }} />
+      {/* The words */}
+      <div style={{ position: 'absolute', left: 620, top: 0, width: 520, height: H, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <div style={{ ...caps, fontSize: 24, color: TERRA }}>Sādhana School</div>
+        <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: yearCard ? 132 : 150, lineHeight: 0.95, marginTop: 18 }}>{big}</div>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 34 }}>
+          {seasons.slice(0, 4).map((x, i) => {
+            const now = i === at;
+            return (
+              <div key={x.key} style={{ display: 'flex', alignItems: 'center' }}>
+                <div style={{ width: now ? 28 : 20, height: now ? 28 : 20, borderRadius: 28, background: now || yearCard ? TERRA : CREAM, border: `2.5px solid ${now || yearCard ? TERRA : OCHRE}` }} />
+                {i < 3 ? <div style={{ width: 54, height: 2.5, background: OCHRE, margin: '0 10px' }} /> : null}
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ fontFamily: 'Cormorant', fontStyle: 'italic', fontSize: 50, color: TERRA, marginTop: 34, borderTop: `2px solid ${OCHRE}`, paddingTop: 22, lineHeight: 1.1 }}>{theme}</div>
+      </div>
+    </div>,
+    {
+      width: W, height: H,
+      fonts: [{ name: 'Cormorant', data: serif, weight: 600, style: 'normal' }, { name: 'Cormorant', data: italic, weight: 500, style: 'italic' }, { name: 'Inter', data: sans, weight: 600, style: 'normal' }],
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400' },
+    },
+  );
+}

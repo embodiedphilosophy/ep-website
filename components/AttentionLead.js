@@ -17,7 +17,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const monthIndex = m => MON.indexOf(String(m).slice(0, 3).toLowerCase());
 const two = n => String(n).padStart(2, '0');
 
-export function Ring({ color = '#D7341F', sw = 1.5, op = 1 }) {
+export function Ring({ color = '#E0573A', sw = 1.5, op = 1 }) {
   return (
     <svg viewBox="0 0 220 220" width="100%" height="100%" aria-hidden="true" style={{ opacity: op }}>
       <circle cx="110" cy="110" r="92" fill="none" stroke={color} strokeWidth={sw} />
@@ -33,14 +33,14 @@ function Dial({ cur }) {
   const [x0, y0] = pt(0, r), [x1, y1] = pt(cur, r);
   return (
     <svg className="a-d" viewBox={`0 0 ${S} ${S}`} aria-hidden="true">
-      <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(22,20,15,.18)" />
-      {cur > 0 && <path d={`M${x0} ${y0}A${r} ${r} 0 ${cur > 6 ? 1 : 0} 1 ${x1} ${y1}`} fill="none" stroke="#16140F" strokeWidth="2" />}
+      <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(28,30,44,.14)" />
+      {cur > 0 && <path d={`M${x0} ${y0}A${r} ${r} 0 ${cur > 6 ? 1 : 0} 1 ${x1} ${y1}`} fill="none" stroke="#2D4DB0" strokeWidth="2" />}
       {MON.map((m, i) => {
         const [x, y] = pt(i, r), [lx, ly] = pt(i, r - 34), now = i === cur;
         return (
           <g key={m}>
-            <circle cx={x} cy={y} r={now ? 11 : 7} fill={now ? '#D7341F' : i < cur ? '#16140F' : '#E4DDCD'} stroke={now ? '#D7341F' : '#16140F'} strokeWidth="1.5" />
-            <text x={lx} y={ly + 4} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="11" letterSpacing="1" fill={now ? '#D7341F' : '#5E584D'}>{m.toUpperCase()}</text>
+            <circle cx={x} cy={y} r={now ? 11 : 7} fill={now ? '#E0573A' : i < cur ? '#2D4DB0' : '#ECE5F7'} stroke={now ? '#E0573A' : '#1C1E2C'} strokeWidth="1.5" />
+            <text x={lx} y={ly + 4} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="11" letterSpacing="1" fill={now ? '#E0573A' : '#555A6E'}>{m.toUpperCase()}</text>
           </g>
         );
       })}

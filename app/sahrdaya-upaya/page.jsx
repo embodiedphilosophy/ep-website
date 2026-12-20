@@ -38,12 +38,12 @@ const QUOTES = [
   ['Your deep knowledge, dedication and commitment to the path is what is needed for such precious information.', 'Serena'],
 ];
 const FAQ = [
-  ['Can I join this year?', 'The 2026–27 cohort began in October and is full. Every Saturday Open Session is still open to everyone, live or on demand. Applications for the 2027–28 cohort are open now.'],
+  ['Can I join this year?', 'The 2026–27 cohort began in October and is full. Every Saturday SLBT Workshop is still open to everyone, live or on demand. Applications for the 2027–28 cohort are open now.'],
   ['Do I need to be enrolled in Sādhana School?', 'Yes. The Sādhana School process of study and practice is foundational to the apprenticeship, so every apprentice is also a year-long Sādhana School student.'],
-  ['Do I need teaching experience?', 'In most cases. We look for past experience in teaching, training, coaching or facilitation, though some applicants are accepted on the strength of their interest and background. Without it, you’re very welcome in Sādhana School, including the Open Session half of every immersion.'],
+  ['Do I need teaching experience?', 'In most cases. We look for past experience in teaching, training, coaching or facilitation, though some applicants are accepted on the strength of their interest and background. Without it, you’re very welcome in Sādhana School, including the SLBT Workshop half of every immersion.'],
   ['What did it cost in 2026–27?', '$1,300 on top of the $1,797 Sādhana School year, with pay-over-time options at checkout. Tuition for 2027–28 is confirmed with each offer; nothing is paid unless you’re accepted.'],
   ['Is it online?', 'Yes. The year runs October to July online. The retreat practicum can be completed in person or in the online facilitated version.'],
-  ['How much time does it take?', 'About 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most, with a 2.5-hour Open Session and a 2.5-hour Practicum.'],
+  ['How much time does it take?', 'About 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most, with a 2.5-hour SLBT Workshop and a 2.5-hour Practicum.'],
   ['Do I need to know Sanskrit?', 'No.'],
 ];
 
@@ -127,7 +127,7 @@ export default function SahrdayaUpayaPage() {
 
       <section className="os-sec" id="immersions"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">The eight immersions · November to May</span><h2>Eight colours, <em>one thread</em></h2></div>
-          <p>Each weekend opens with a public Saturday Open Session anyone can join, then closes with a Sunday practicum for apprentices. Past Saturdays stay on demand.</p></div>
+          <p>Each weekend opens with a public Saturday SLBT Workshop anyone can join, then closes with a Sunday practicum for apprentices. Past Saturdays stay on demand.</p></div>
         <div className="su-imm">{all.map(s => {
           const inner = <>
             <span className="rn">{s.rn}</span><span className="dv" lang="sa">{s.deva}</span>
@@ -146,7 +146,7 @@ export default function SahrdayaUpayaPage() {
         <div className="os-head"><div><span className="os-eyebrow">How each immersion works</span><h2>One weekend a month, <em>in two halves</em></h2></div>
           <p>Saturday’s teachings become Sunday’s exercises: apprentices rehearse, embody and translate concepts into teaching skill, with supervision and feedback.</p></div>
         <div className="os-week">
-          <div className="os-sat"><span className="os-eyebrow">Saturday · 10am ET · 2.5 hours</span><h3>The Open Session</h3>
+          <div className="os-sat"><span className="os-eyebrow">Saturday · 10am ET · 2.5 hours</span><h3>The SLBT Workshop</h3>
             <p>A complete, standalone workshop on one pedagogical theme. Open to every year-long Sādhana School student, and to anyone for a single ticket.{next && href(next) && <> Next: <a href={href(next)} style={{ color: 'var(--gold)' }}>{next.title}, {shortDate(next.sat)}</a>.</>}</p></div>
           <div className="os-sun"><div className="top"><span className="os-eyebrow">Sunday · 10am ET · 2.5 hours</span><span className="os-lock"><Padlock /> Apprentices only</span></div>
             <h3>The Practicum</h3>
@@ -206,7 +206,7 @@ export default function SahrdayaUpayaPage() {
           <p>Sahṛdaya Upāya is open only to students in the Sādhana School year, by application. Applications for 2027–28 are open now and read as they arrive. Nothing is paid unless you’re accepted.</p></div>
         <div className="su-price">
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sādhana School · the year</span><div className="amt">$1,797</div>
-            <ul><li>Three live seasons, with recordings</li><li>All eight Open Sessions</li><li>The summer immersion</li></ul>
+            <ul><li>Three live seasons, with recordings</li><li>All eight SLBT Workshops</li><li>The summer immersion</li></ul>
             <a className="btn btn-ghost" href="/sadhana-school">Explore Sādhana School</a></article>
           <span className="plus" aria-hidden="true">+</span>
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sahṛdaya Upāya</span><div className="amt">$1,300</div>
@@ -219,7 +219,7 @@ export default function SahrdayaUpayaPage() {
             <p style={{ marginTop: 18, fontSize: 14 }}>Not ready to apply? Leave your email for updates.</p>
             <InterestForm source="sahrdaya-upaya" cta="Keep me posted" /></article>
         </div>
-        {next && href(next) && <p style={{ marginTop: 24, fontSize: 15 }}>Not ready for a year? <a href={href(next)}>Join the next Open Session, {next.title}, {longDate(next.sat)} →</a></p>}
+        {next && href(next) && <p style={{ marginTop: 24, fontSize: 15 }}>Not ready for a year? <a href={href(next)}>Join the next SLBT Workshop, {next.title}, {longDate(next.sat)} →</a></p>}
       </div></section>
 
       <section className="os-sec"><div className="wrap">

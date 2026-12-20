@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { longDate } from '@/lib/dates';
 import { matchEvent, countdown } from '@/lib/upnext';
 import { useNow, useParam } from './LeadParts';
+import { TicketButton, TicketDialog } from './LectureTicket';
 
 // The top of /wisdom-school in The Attention Project design (2027 on). The year's theme stays at the centre; underneath
 // it, the month block always shows the next live lecture or seminar from the Master Schedule and moves on by itself the
@@ -68,7 +69,9 @@ export default function AttentionLead({ events, past, year, movements = [], copy
   })[k]);
   const left = countdown(e.at - now);
   const big = left.d >= 1 ? [left.d, left.d === 1 ? 'day' : 'days'] : [left.h, left.h === 1 ? 'hour' : 'hours'];
-  const ticket = e.registration_url;
+  // A single ticket on our own Stripe checkout (lib/lectures/tickets.js), when that's switched on; else the sheet's Registration URL
+  const offer = e.ticket && e.at > now ? e.ticket : null;   // sold until the lecture starts
+  const ticket = offer ? '#two-ways' : e.registration_url;
   const showTitle = month ? month.title : e.title;
   const question = month?.question || e.note;
   const last = cur === 11;
@@ -139,9 +142,10 @@ export default function AttentionLead({ events, past, year, movements = [], copy
           <div className="a-card">
             <p className="a-lbl a-red">{fill(copy.ticket_kicker)}</p>
             <p className="a-t">{e.title}</p>
-            {/^\$/.test(e.price) && <p className="a-pr">{e.price}<small> one-time</small></p>}
-            {ticket ? <ul>{copy.ticket_items.map(x => <li key={x}>{fill(x)}</li>)}</ul> : <p className="a-p">{fill(copy.ticket_soon)}</p>}
-            {ticket ? <a className="a-b a-ghost" href={ticket}>{copy.ticket_button}</a> : <span className="a-b a-ghost" aria-disabled="true" style={{ opacity: 0.5 }}>{copy.ticket_soon_button}</span>}
+            {offer ? <p className="a-pr">${offer.price}<small> one-time</small></p> : /^\$/.test(e.price) && <p className="a-pr">{e.price}<small> one-time</small></p>}
+            {ticket ? <ul>{[...copy.ticket_items, ...(offer && copy.ticket_replay_item ? [copy.ticket_replay_item.replace('{days}', offer.days)] : [])].map(x => <li key={x}>{fill(x)}</li>)}</ul> : <p className="a-p">{fill(copy.ticket_soon)}</p>}
+            {offer ? <TicketButton className="a-b a-ghost">{copy.ticket_button}</TicketButton>
+              : ticket ? <a className="a-b a-ghost" href={ticket}>{copy.ticket_button}</a> : <span className="a-b a-ghost" aria-disabled="true" style={{ opacity: 0.5 }}>{copy.ticket_soon_button}</span>}
           </div>
           <div className="a-card a-deep">
             <p className="a-lbl a-red">{fill(copy.member_kicker)}</p>
@@ -152,6 +156,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
             <a className="a-b" href={links?.wisdomJoin || '#join'}>{copy.member_button}</a>
           </div>
         </div>
+        {offer && <TicketDialog key={offer.slug} offer={offer} memberUrl={links?.wisdomJoin} memberPrice={prices?.wisdomMonthly ? `${prices.wisdomMonthly} a month` : ''} />}
       </div></section>
     </>
   );

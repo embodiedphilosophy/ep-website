@@ -1,0 +1,16 @@
+{
+  "_about": "Single tickets for Wisdom School monthly lectures, sold through our own Stripe checkout (lib/lectures/tickets.js). Switched on by adding 'lectures' to the Vercel setting STRIPE_COURSE_CHECKOUT. Prices in whole dollars.",
+  "tracks": ["WSML"],
+  "price": 17,
+  "replay_days": 7,
+  "exclude": [],
+  "bumps": [
+    { "key": "hamsa", "name": "21-Day Haṃsa Sādhana", "price": 47, "usual": 79, "space": 2896984, "tag": 24372059,
+      "text": "Twenty-one days of the breath-mantra practice, recorded. The simplest way to carry tonight’s lecture into daily attention." },
+    { "key": "pilgrimage", "name": "Wisdom School 2026 · The Pilgrimage Project", "price": 97, "usual": 197, "space": 2897436,
+      "tagName": "Purchased: The Pilgrimage Project 2026 (on demand)",
+      "text": "Last year’s whole Wisdom School on demand: twelve lectures and the seminars, yours to keep." },
+    { "key": "yp", "name": "Yoga Philosophy Certificate", "price": 197, "usual": 297, "space": 2900101,
+      "text": "The whole map in order, from Sāṃkhya and the Yoga Sūtras onward, with a certificate at the end." }
+  ]
+}

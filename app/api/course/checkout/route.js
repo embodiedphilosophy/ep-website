@@ -2,6 +2,8 @@ import { itemFor, usesStripeCheckout, checkAmount, createCourseCheckout, registe
 import { recordIntent } from '@/lib/attribution/store';
 import { buyerCookie } from '@/lib/lp/buyer';
 import { pwycState } from '@/lib/learn/pwycwindows';
+import { lectureIdOf, lectureItem, onSale } from '@/lib/lectures/tickets';
+import { lectureRow } from '@/lib/lectures/load';
 
 // The pay-what-you-can form on a course's or an event's landing page (components/StripePay.js, the Meditation Resolution page), for what
 // is sold through our own Stripe checkout (lib/purchases/stripecourse.js; only what STRIPE_COURSE_CHECKOUT names). A free place (an event
@@ -14,8 +16,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export async function POST(req) {
   let b = {};
   try { b = await req.json(); } catch {}
-  const item = itemFor(String(b.course || ''));
+  let item = itemFor(String(b.course || ''));
   if (!item || !usesStripeCheckout(item.slug)) return Response.json({ error: 'This isn’t sold here.' }, { status: 404 });
+  // A lecture ticket: priced and named from its calendar row, and only before the lecture starts
+  if (item.lecture) {
+    const row = await lectureRow(lectureIdOf(item.slug)).catch(() => null);
+    if (!row || !onSale(row)) return Response.json({ error: 'Tickets for this lecture aren’t on sale any more.' }, { status: 404 });
+    item = lectureItem(item.lecture, row);
+  }
   const email = String(b.email || '').trim();
   if (!EMAIL.test(email) || email.length > 200) return Response.json({ error: 'Please enter a full email address.' }, { status: 400 });
   // A course outside its pay-what-you-can window sells at its regular price (lib/learn/pwycwindows.js), whatever amount was sent

@@ -4,6 +4,7 @@ import './series.css';
 import { withStatus, longDate, href } from '@/components/opensessions/data';
 import { Fonts, Strip, Leaf, BreathLine } from '@/components/opensessions/parts';
 import Buy from '@/app/library/Buy';
+import { FreeInline, FreeSlideIn, FreeLink } from '@/components/opensessions/FreeTeaching';
 import { OPEN_SESSIONS, OPEN_SESSIONS_ALL, usesStripeCheckout, seriesAddOn } from '@/lib/purchases/stripecourse';
 
 // The whole series: all eight Open Sessions of 2026–27 for $497 on our own Stripe checkout (the same item as the library's upgrade, so a
@@ -58,7 +59,8 @@ export default function OpenSessionsSeries() {
         <span className="os-eyebrow">Subtle Liberation-Based Teaching (SLBT) Workshops · November 2026 to May 2027</span>
         <div className="os-hero-top">
           <div><h1>Eight Saturdays on teaching, <em>ancient and modern.</em></h1>
-            <p className="os-lede">Subtle Liberation-Based Teaching treats a class as transmission, not information: eight questions every teacher meets, answered from the texts and from the room. {status}</p></div>
+            <p className="os-lede">Subtle Liberation-Based Teaching treats a class as transmission, not information: eight questions every teacher meets, answered from the texts and from the room. {status}</p>
+            <FreeLink source="slbt-workshops" /></div>
           <div className="sr-price">
             <span className="os-eyebrow">All eight workshops</span>
             <div className="amt">${O.all}<s>${full}</s></div>
@@ -91,6 +93,8 @@ export default function OpenSessionsSeries() {
           return link ? <a key={x.n} href={link} style={{ '--g': x.ground }}>{inner}</a> : <div key={x.n} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
       </div></section>
+
+      <FreeInline source="slbt-workshops" ink />
 
       <section className="os-sec os-dark"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Why the whole series</span><h2>One Saturday answers a question. <em>Eight make a teacher’s year.</em></h2></div>
@@ -166,6 +170,7 @@ export default function OpenSessionsSeries() {
         <BreathLine color="var(--gold)" />
         <Get className="btn btn-light" />
       </div></section>
+      <FreeSlideIn source="slbt-workshops" />
     </div>
   );
 }

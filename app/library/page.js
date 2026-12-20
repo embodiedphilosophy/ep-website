@@ -64,7 +64,7 @@ export default async function Library({ searchParams }) {
             <li><b>Just paid?</b> You’ll have been brought here automatically. If not, the email from Stripe and ours both have the way in.</li>
             <li><b>In Sādhana School?</b> Your Open Sessions are in Circle. <a href="https://ss.embodiedphilosophy.com">Open Circle →</a></li></ol>
           <div className="lib-grid lib-grid-out">{st.sessions.map(s => <Card key={s.n} s={s} seat={seatOn(s)} email="" />)}</div>
-          <div className="lib-row">{allBuy('lib-btn lib-btn-p', `Get all eight — $${ALL}`)}<a className="lib-link" href="/lp/open-sessions">About the series →</a></div>
+          <div className="lib-row">{allBuy('lib-btn lib-btn-p', `Get all eight — $${ALL}`)}<a className="lib-link" href="/lp/slbt-workshops">About the series →</a></div>
         </section>
       ) : (
         <div className="wrap lib-body">

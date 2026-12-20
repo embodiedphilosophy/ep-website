@@ -140,7 +140,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
             : <div key={x.n} className={here ? 'here' : 'soon'} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
         {offer && <div className="os-allbar"><p><b>All {all.length} Open Sessions for {`$${OPEN_SESSIONS.all}`}</b> instead of {`$${OPEN_SESSIONS.seat}`} each: this one, every recording so far and every session still to come.</p>
-          <div className="os-btns"><SeatButton className="btn btn-primary" all>Get all {all.length}</SeatButton><a className="btn btn-ghost" href="/lp/open-sessions">About the series</a></div></div>}
+          <div className="os-btns"><SeatButton className="btn btn-primary" all>Get all {all.length}</SeatButton><a className="btn btn-ghost" href="/lp/slbt-workshops">About the series</a></div></div>}
       </div></section>
 
       <section className="os-sec"><div className="wrap os-teacher">

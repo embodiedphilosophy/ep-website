@@ -64,6 +64,8 @@ const nextConfig = {
       r('/tibetan-book-of-the-dead', '/lp/tibetan-book-of-the-dead'),
       r('/navaratri', '/lp/navaratri'),
       r('/christian-mysticism', '/lp/christian-mysticism'),
+      // The whole-series page was renamed SLBT Workshops (Dec 2026)
+      r('/lp/open-sessions', '/lp/slbt-workshops'),
       // Short links shared for the Costa Rica retreat
       r('/way-of-the-waves', '/lp/way-of-the-waves'),
       r('/costa-rica', '/lp/way-of-the-waves'),

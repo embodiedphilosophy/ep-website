@@ -20,7 +20,7 @@ const NOT_ARTICLE = `(?!(?:${ARTICLE_SLUGS.map(escapeRe).join('|')})$)`;
 
 const nextConfig = {
   // The certificate PDF reads its fonts from disk (lib/ce/pdf.js)
-  outputFileTracingIncludes: { '/api/ce/certificate/[id]': ['./lib/ce/fonts/**'], '/api/thumb/meditation': ['./lib/ce/fonts/**', './lib/hub/thumb-art/**'] },
+  outputFileTracingIncludes: { '/api/ce/certificate/[id]': ['./lib/ce/fonts/**'], '/api/thumb/meditation': ['./lib/ce/fonts/**', './lib/hub/thumb-art/**'], '/api/card/wisdom': ['./lib/wscards/**'] },
   async rewrites() {
     return {
       beforeFiles: [],

@@ -107,6 +107,11 @@ export const ATT_CSS = `
 .att-slide .a-st{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(34px,3.8vw,52px);line-height:1}
 .att-slide .a-st em{color:var(--red)}
 .att-slide .a-q{margin:0;font-style:italic;font-size:20px;line-height:1.4;color:var(--mute)}
+.att-slide.has-card{grid-template-columns:1.25fr .75fr;gap:44px}
+.att-card{border:1px solid var(--ink);background:#EEE9DE;line-height:0}
+.att-card img{width:100%;height:auto;display:block}
+.att-who{display:flex;align-items:center;gap:14px}
+.att-who img{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(1);flex:none;border:1px solid var(--ink)}
 .att-feat-pic{position:relative;aspect-ratio:1;width:100%}
 .att-feat-pic .a-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--paper2);border:1px solid var(--ink)}
 .att-feat-pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
@@ -254,7 +259,7 @@ export const ATT_CSS = `
   .att-medres .a-art{justify-self:start;max-width:360px}
   .att .a-whys div{grid-template-columns:1fr;gap:8px}
   .att-ways .a-deep ul{grid-template-columns:1fr}
-  .att-slide{flex-basis:88%;grid-template-columns:1fr;gap:26px;padding:26px}
+  .att-slide,.att-slide.has-card{flex-basis:88%;grid-template-columns:1fr;gap:26px;padding:26px}
   .att-feat-pic{max-width:220px}
   .att-row-head{flex-direction:column;align-items:flex-start}
   .att-mv summary{grid-template-columns:56px 1fr 40px;gap:16px;padding:24px 0}

@@ -139,7 +139,7 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
                 const d = day(o.date);
                 return (
                   <a key={o.id} className="cl-ws-card prog" href={o.href}>
-                    <span className="cl-ws-art" style={o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined}>
+                    <span className="cl-ws-art" style={o.cover ? { backgroundImage: `url("${o.cover}")`, ...(o.coverBg ? { backgroundColor: o.coverBg } : {}) } : undefined}>
                       <span className="cl-ws-date"><b>{d.d}</b>{d.m}</span>
                     </span>
                     <span className="cl-ws-body">

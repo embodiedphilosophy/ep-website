@@ -2,6 +2,8 @@ import CourseLP, { JACOB, tiersFor } from '@/components/CourseLP';
 import { learnCourse } from '@/lib/learn/courses';
 import { getSite } from '@/lib/content';
 import lp from './lp';
+import { funnel } from '@/lib/learn/funnels';
+import { usesStripeCheckout } from '@/lib/purchases/stripecourse';
 
 export const revalidate = 300;
 export const metadata = {
@@ -150,5 +152,9 @@ const COURSE = {
 export default async function Page() {
   const site = await getSite();
   const checkout = site.links[lp.checkoutKey] || lp.checkout;
-  return <CourseLP c={COURSE} checkout={checkout} />;
+  // With 'shiva-sutras' in STRIPE_COURSE_CHECKOUT the unlock buttons open our own Stripe checkout (amount from $5, the Chakra Sādhanā as a
+  // tick-box); otherwise the Kit checkout, as before.
+  const pay = usesStripeCheckout('shiva-sutras') ? { f: funnel('shiva-sutras'), tiers: [19, L.suggested, L.suggested * 2], heading: 'Śiva Sūtras',
+    text: 'All four modules and three bonus lectures with Jacob Kyle. Pay what you can, from $5. Yours for good, in Circle.', img: COURSE.hero } : null;
+  return <CourseLP c={COURSE} checkout={checkout} pay={pay} />;
 }

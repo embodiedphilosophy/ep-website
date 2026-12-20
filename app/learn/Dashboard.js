@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import ReplayPlayer from '@/components/ReplayPlayer';
 import StartFree, { KEYS, store } from '@/components/StartFree';
 import { trackStep } from '@/components/Tracking';
+import StripePay from '@/components/StripePay';
+import '@/components/funnel.css';
 
 // A "first module free" course dashboard (lib/learn/courses.js): Module 1 plays; the other modules and the bonus lectures are
 // listed with what's in them and a lock, and one unlock: the course's pay-what-you-can checkout. Someone who has paid (the welcome
@@ -12,7 +14,7 @@ import { trackStep } from '@/components/Tracking';
 const Lock = () => <svg className="ld-lock" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /><rect x="4.5" y="10" width="15" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>;
 const Check = () => <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>;
 
-export default function Dashboard({ c, slug, checkout }) {
+export default function Dashboard({ c, slug, checkout, pay = null }) {
   const k = KEYS(c.lesson);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false), [done, setDone] = useState(false), [paid, setPaid] = useState(false), [welcome, setWelcome] = useState(false);
@@ -107,8 +109,9 @@ export default function Dashboard({ c, slug, checkout }) {
                 <li>{c.practice}</li>
                 <li>Lifetime access, at your own pace</li>
               </ul>
-              <a className="btn btn-primary" href={checkout}>Unlock the full course — you choose the amount</a>
-              <p className="ld-small">You’ll enter your amount at checkout. Everyone receives the same course, in your Embodied Philosophy dashboard on Circle. Refund requests within 30 days are fully honored.</p>
+              {pay ? <div className="fn ld-pay"><StripePay f={pay.f} tiers={pay.tiers} /></div>
+                : <a className="btn btn-primary" href={checkout}>Unlock the full course — you choose the amount</a>}
+              <p className="ld-small">{pay ? '' : 'You’ll enter your amount at checkout. '}Everyone receives the same course, in your Embodied Philosophy dashboard on Circle. Refund requests within 30 days are fully honored.</p>
             </section>
           )}
 

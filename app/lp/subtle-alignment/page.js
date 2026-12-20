@@ -14,7 +14,7 @@ import lp from './lp';
 
 // Subtle Alignment in the look of its Dec 2026 ads (Degas and Rodin dancers, pine, terra, sand, gold italics).
 // The page is the first step of Embodied Philosophy's teacher formation: the method (this workshop), then the eight
-// Open Sessions that put it to work, then Sahṛdaya Upāya. Pay what you can only inside the course's window
+// SLBT Workshops that put it to work, then Sahṛdaya Upāya. Pay what you can only inside the course's window
 // (lib/learn/pwycwindows.js); otherwise the regular price and Circle checkout, exactly as CourseLP does.
 export const revalidate = 300;
 const DESCRIPTION = { pwyc: 'A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: eight themes for teaching with depth, and the first step into Embodied Philosophy’s teacher formation. Pay what you can.', fixed: 'A 4-hour on-demand workshop for yoga teachers with Jacob Kyle: eight themes for teaching with depth, and the first step into Embodied Philosophy’s teacher formation.' };
@@ -52,7 +52,7 @@ const OUTCOMES = [
   ['Embody mokṣa', 'Make liberation the felt orientation of your teaching, not just an idea.'],
 ];
 
-// Where each theme is taken further in this year's Open Sessions (n = session number in components/opensessions/data.js).
+// Where each theme is taken further in this year's SLBT Workshops (n = session number in components/opensessions/data.js).
 const FURTHER = [
   [5, 'A deeper kind of alignment', 1],
   [8, 'Presence & pedagogical flow', 2],
@@ -65,8 +65,8 @@ const FURTHER = [
 const FAQ = [
   ['Is this only for yoga teachers?', 'It’s written for yoga teachers, educators and facilitators, but any serious practitioner interested in how yoga is taught, and what it is for, will get a great deal from it.'],
   ['How does the on-demand format work?', 'You get immediate access to the full recorded workshop. Watch at your own pace; access does not expire.'],
-  ['How does it connect to the Open Sessions?', 'Subtle Alignment names the method in one sitting. Each of the eight Saturday Open Sessions takes one question a teacher meets and works it through, from the texts and from the room. You can join any of them on its own.'],
-  ['And to Sahṛdaya Upāya?', 'Sahṛdaya Upāya is our 100-hour teacher formation, by application, held alongside the Sādhana School year. Apprentices rehearse what the Open Sessions teach, with a mentor. If that’s where you’re heading, Subtle Alignment is the best place to begin.'],
+  ['How does it connect to the SLBT Workshops?', 'Subtle Alignment names the method in one sitting. Each of the eight Saturday SLBT Workshops takes one question a teacher meets and works it through, from the texts and from the room. You can join any of them on its own.'],
+  ['And to Sahṛdaya Upāya?', 'Sahṛdaya Upāya is our 100-hour teacher formation, by application, held alongside the Sādhana School year. Apprentices rehearse what the SLBT Workshops teach, with a mentor. If that’s where you’re heading, Subtle Alignment is the best place to begin.'],
   ['What happens after I register?', 'You’ll receive an email right away with your access details. If anything goes wrong, reply to that email and our team will help.'],
   ['What if it isn’t right for me?', 'Refund requests made within 30 days of purchase are fully honored. Write to hello@embodiedphilosophy.com and we’ll issue your refund within 5 business days.'],
 ];
@@ -157,7 +157,7 @@ export default async function SubtleAlignment() {
           <p>Subtle Alignment names the method. The rest of our teacher formation puts it to work, one question at a time, and then in front of a mentor.</p></div>
         <div className="sa-steps">
           <div className="step on"><span className="k">Begin here · on demand</span><h3>Subtle Alignment</h3><p>The method, in four hours and eight themes. Start today, at your own pace.</p><Buy /></div>
-          <div className="step"><span className="k">Then · eight Saturdays · $79 each</span><h3>The Open Sessions</h3><p>Each Saturday takes one question every teacher meets and answers it twice: from the texts, and from the room. Open to everyone, live or on demand.</p>
+          <div className="step"><span className="k">Then · eight Saturdays · $79 each</span><h3>The SLBT Workshops</h3><p>Each Saturday takes one question every teacher meets and answers it twice: from the texts, and from the room. Open to everyone, live or on demand.</p>
             {next && href(next) && <a className="go" href={href(next)}>Next live: {next.title}, {longDate(next.sat)} →</a>}</div>
           <div className="step"><span className="k">And · by application</span><h3>Sahṛdaya Upāya</h3><p>A 100-hour teacher formation held alongside the Sādhana School year. Apprentices rehearse each Saturday’s teaching on the Sunday, with a mentor and a cohort.</p><a className="go" href="/sahrdaya-upaya">Show your interest in 2027–28 →</a></div>
         </div>

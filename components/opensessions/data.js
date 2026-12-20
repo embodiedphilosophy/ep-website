@@ -1,5 +1,5 @@
-// The eight Sādhana School weekend immersions of 2026–27. Saturday is the public Open Session,
-// Sunday the Sahṛdaya Upāya practicum (current cohort only). One list for every Open Session page,
+// The eight Sādhana School weekend immersions of 2026–27. Saturday is the public SLBT Workshop,
+// Sunday the Sahṛdaya Upāya practicum (current cohort only). One list for every SLBT Workshop page,
 // the thread rail and /sahrdaya-upaya, so the pages always agree about what is on demand, next and coming.
 // `page`: the /lp/ slug once a landing page exists. `course`: the /courses/ page (with its Circle checkout), used when there is no /lp/ page.
 // Dates are New York days.
@@ -57,17 +57,17 @@ export const shortDate = iso => { const p = parts(iso); return `${p.d} ${M[p.m -
 export const longDate = iso => { const p = parts(iso); return `${W[p.w]} ${p.d} ${M[p.m - 1]} ${p.y}`; }; // Sat 14 Nov 2026
 export const href = s => (s.page ? `/lp/${s.page}` : s.course ? `/courses/${s.course}` : null);
 
-// The questions every Open Session page answers, in past or future tense. `extra` goes after the first two.
+// The questions every SLBT Workshop page answers, in past or future tense. `extra` goes after the first two.
 export function standardFaq(s, past, extra = []) {
   return [
-    ['Do I need to be a teacher?', 'No. Each Open Session is a complete, standalone workshop. You don’t need to teach, or intend to, for it to change how you practice.'],
+    ['Do I need to be a teacher?', 'No. Each SLBT Workshop is a complete, standalone workshop. You don’t need to teach, or intend to, for it to change how you practice.'],
     ['Do I need to know Sanskrit or the texts?', 'No. Every Sanskrit term is translated and explained, and the passages we need are brought into the room.'],
     ...extra,
     past
       ? ['Can I still join?', `Yes. The session was recorded on ${longDate(s.sat)}. Register and the full recording is waiting on the session page in Circle.`]
       : ['When is it, and how long?', `${longDate(s.sat)}, 10:00am–12:30pm ET (3:00–5:30pm in the UK), live on Zoom. You’ll receive the link by email after you register.`],
     ...(past ? [] : [['What if I can’t make it live?', 'Register anyway: the recording goes to everyone who signs up.']]),
-    ['I’m already in Sādhana School. Do I need to buy this?', 'No. Open Sessions are included for year-long Sādhana School students. Join from your Today page in Circle as usual.'],
+    ['I’m already in Sādhana School. Do I need to buy this?', 'No. SLBT Workshops are included for year-long Sādhana School students. Join from your Today page in Circle as usual.'],
     ['Is the Sunday practicum included?', 'No. Sundays are for the apprentices of Sahṛdaya Upāya, this year’s cohort only. Applications for next year’s cohort are open: apply on this page.'],
     ['What if it isn’t right for me?', 'Write to hello@embodiedphilosophy.com within 30 days and we’ll refund you in full.'],
   ];

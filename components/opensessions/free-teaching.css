@@ -1,0 +1,87 @@
+/* The Subtle Alignment free teaching (components/opensessions/FreeTeaching.js). Every class starts with ft-. */
+.ft-inline{background:var(--pine);color:var(--ivory);padding:clamp(48px,6vw,80px) 0}
+.ft-inline .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,4vw,56px);align-items:center}
+.ft-leaf{background:#E9DCC2;padding:14px;color:var(--ink)}
+.ft-leaf .in{display:flex;align-items:stretch;gap:12px;border:1px solid #B9A47E;outline:1px solid #B9A47E;outline-offset:-5px;padding:12px;min-height:250px}
+.ft-leaf .l{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0}
+.ft-leaf .num{font-family:var(--font-serif);font-size:30px;color:#83341F;line-height:1}
+.ft-leaf .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:#5A5346}
+.ft-leaf .c{position:relative;flex:1;background:#E3D3B4;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.ft-leaf .c img{height:92%;max-height:240px;width:auto}
+.ft-leaf .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(30,26,20,.82);color:var(--ivory);display:flex;align-items:center;justify-content:center;padding-left:3px}
+.ft-leaf .r{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.ft-leaf .r .skt-d{font-family:'Noto Serif Devanagari',serif;font-weight:500;font-size:22px}
+.ft-leaf .r i{font-family:var(--font-serif);font-size:15px;color:#83341F}
+.ft-leaf.sm{padding:8px}
+.ft-leaf.sm .in{min-height:0;height:104px;padding:8px;gap:8px}
+.ft-leaf.sm .l{width:26px}.ft-leaf.sm .num{font-size:20px}
+.ft-leaf.sm .c img{height:94%}
+.ft-leaf.sm .r{width:58px}.ft-leaf.sm .r .skt-d{font-size:16px}.ft-leaf.sm .r i{font-size:12.5px}
+
+.ft-form,.ft-sent{display:flex;flex-direction:column;gap:10px;color:var(--ivory)}
+.ft-eb{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold,#D9B36A)}
+.ft-form h3,.ft-sent h3{font-family:var(--font-serif);font-weight:500;font-size:34px;line-height:1.02;margin:2px 0 0;color:inherit}
+.ft-form h3 em{font-style:italic;color:var(--gold,#D9B36A)}
+.ft-line{margin:0;font-size:15px;line-height:1.55;color:rgba(250,245,235,.85);max-width:46ch}
+.ft-lbl{margin-top:6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:rgba(250,245,235,.75)}
+.ft-form input{width:100%;min-height:50px;padding:0 14px;box-sizing:border-box;background:rgba(250,245,235,.06);border:1px solid rgba(250,245,235,.35);color:var(--ivory);font:inherit;font-size:15px}
+.ft-form input::placeholder{color:rgba(250,245,235,.5)}
+.ft-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border:0;background:var(--gold,#D9B36A);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;width:100%}
+.ft-btn:hover{background:#E4C27F;color:var(--ink)}
+.ft-btn[disabled]{opacity:.7;cursor:default}
+.ft-row{display:flex;gap:10px}
+.ft-row input{flex:1}
+.ft-row .ft-btn{width:auto;flex:none}
+.ft-small{margin:2px 0 0;font-size:12.5px;color:rgba(250,245,235,.65)}
+.ft-err{margin:0;font-size:13.5px;color:#F2B8A8}
+.ft-sent .skt-d{font-family:'Noto Serif Devanagari',serif;font-size:26px;color:var(--gold,#D9B36A);line-height:1.2}
+.ft-sent p{margin:0;font-size:15px;line-height:1.55;color:rgba(250,245,235,.85)}
+.ft-sent .ft-btn{margin-top:8px}
+
+/* light (the popup) */
+.ft-form.light,.ft-sent.light{color:var(--ink)}
+.ft-form.light .ft-eb,.ft-sent.light .ft-eb{color:var(--terra)}
+.ft-form.light h3 em{color:var(--terra)}
+.ft-form.light .ft-line,.ft-sent.light p{color:var(--ink-soft)}
+.ft-form.light .ft-lbl{color:var(--ink-soft)}
+.ft-form.light input{background:#fff;border-color:var(--line);color:var(--ink)}
+.ft-form.light input::placeholder{color:#8A8172}
+.ft-form.light .ft-btn{background:var(--ink);color:var(--ivory)}
+.ft-form.light .ft-btn:hover{background:#000}
+.ft-form.light .ft-small{color:var(--ink-soft)}
+.ft-form.light .ft-err{color:#A5432A}
+.ft-sent.light{background:var(--pine);color:var(--ivory);padding:26px;margin:-4px}
+.ft-sent.light .ft-eb{color:var(--gold,#D9B36A)}.ft-sent.light p{color:rgba(250,245,235,.85)}
+
+/* B: the slide-in, bottom-right */
+.ft-slide{position:fixed;right:24px;bottom:24px;z-index:60;width:360px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow:auto;background:var(--pine);color:var(--ivory);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px;animation:ft-rise .35s ease-out}
+@keyframes ft-rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.ft-x{position:absolute;right:10px;top:6px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;opacity:.75}
+.ft-x:hover{opacity:1}
+.ft-grab{display:none}
+.ft-slide .ft-leaf{margin-top:12px}
+
+/* C: the hero link and its popup */
+.ft-hero-link{display:inline-block;margin-top:16px;border:0;background:none;padding:0;font:inherit;font-size:14.5px;color:var(--gold,#D9B36A);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.ft-hero-link:hover{color:#E4C27F}
+.ft-modal{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 24px);overflow:auto;border:0;padding:0;width:min(760px,calc(100vw - 24px));background:var(--ivory);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.ft-modal::backdrop{background:rgba(30,26,20,.6)}
+.ft-modal-in{display:grid;grid-template-columns:.8fr 1.2fr}
+.ft-modal .pic{background:#E9DCC2;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:340px}
+.ft-modal .pic img{width:88%;height:auto}
+.ft-modal .body{position:relative;padding:34px 30px 28px}
+.ft-modal .ft-x{color:var(--ink-soft)}
+
+@media (max-width:900px){.ft-inline .wrap{grid-template-columns:1fr}}
+/* D: phones: the slide-in becomes a bottom sheet */
+@media (max-width:720px){
+  .ft-slide{left:0;right:0;bottom:0;width:auto;max-width:none;padding:16px 18px 22px;animation-name:ft-sheet}
+  @keyframes ft-sheet{from{transform:translateY(100%)}to{transform:none}}
+  .ft-grab{display:block;align-self:center;width:44px;height:4px;border-radius:4px;background:rgba(250,245,235,.35)}
+  .ft-slide .ft-leaf{margin-top:0}
+  .ft-row{flex-direction:column}.ft-row .ft-btn{width:100%}
+  .ft-modal-in{grid-template-columns:1fr}.ft-modal .pic{min-height:0;height:150px}.ft-modal .pic img{width:auto;height:140%;margin-bottom:-30%}
+  .ft-leaf .in{min-height:190px}.ft-leaf .r{width:64px}
+}
+@media (prefers-reduced-motion:reduce){.ft-slide{animation:none}}
+.ft-inline.ink{background:var(--ink)}

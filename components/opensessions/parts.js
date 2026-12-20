@@ -55,7 +55,7 @@ export function Thread({ current }) {
 }
 
 // The strip above every page: names the next live Saturday.
-export function Strip({ label = 'The Open Sessions' } = {}) {
+export function Strip({ label = 'The SLBT Workshops' } = {}) {
   const next = withStatus().find(s => s.status === 'next');
   return (
     <div className="os-strip">

@@ -9,7 +9,7 @@ const DRAFT_KEY = 'su-apply-draft-2027';
 
 const COMMITMENTS = [
   'A daily Sahṛdaya Meditation practice, kept across the year',
-  'The monthly weekend immersion: the Saturday Open Session and the Sunday Practicum (apprentices only)',
+  'The monthly weekend immersion: the Saturday SLBT Workshop and the Sunday Practicum (apprentices only)',
   'Ten one-to-ones with a mentor, usually Jacob, sometimes a guest mentor',
   'A written reflection each month, shared with the cohort',
   'Monthly articulation practice with a partner you arrange within the cohort',
@@ -175,7 +175,7 @@ export default function ApplyForm() {
             <li><b>If you&apos;re offered a place</b>, we send a link to enroll in Sādhana School {COHORT} and Sahṛdaya Upāya together, with pay-over-time options.</li>
             <li><b>Nothing is paid</b> until you&apos;ve been accepted.</li>
           </ol>
-          <p>In the meantime, every Saturday Open Session is open to you. <a href="/sahrdaya-upaya#immersions">See the immersions →</a></p>
+          <p>In the meantime, every Saturday SLBT Workshop is open to you. <a href="/sahrdaya-upaya#immersions">See the immersions →</a></p>
         </div>
         <p className="hint" style={{ marginTop: 22 }}>Questions? Write to <a href="mailto:hello@embodiedphilosophy.com">hello@embodiedphilosophy.com</a>.</p>
       </div>

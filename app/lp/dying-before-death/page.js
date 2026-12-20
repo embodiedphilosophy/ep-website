@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Dying Before Death: Embracing Dissolution on the Path of Sādhana — Embodied Philosophy',
-  description: 'Open Session V, Saturday March 13, 2027, 10am ET. Every serious path passes through dissolution. On holding intensity, the breath as the measure of time, and knowing where a teacher’s competence ends.',
+  description: 'SLBT Workshop V, Saturday March 13, 2027, 10am ET. Every serious path passes through dissolution. On holding intensity, the breath as the measure of time, and knowing where a teacher’s competence ends.',
   openGraph: { images: ['/savitri-yama.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function DyingBeforeDeath() {
     intro: [
       'Contemplative practice is often sold as a way to feel better. Anyone who has practised seriously knows it also takes things apart: a sense of self, a story, the ground you thought you stood on. The traditions knew this, and many of them spoke of learning to die before death.',
       'For a teacher this is not abstract. Sooner or later a student’s practice opens onto fear, grief or a sense of dissolving, on retreat, in a quiet room, sometimes in an ordinary class. What you do next matters: deepen, pause, or refer.',
-      'This Open Session is about meeting that threshold well.',
+      'This SLBT Workshop is about meeting that threshold well.',
     ],
     verse: { deva: 'कलयन् जगत्', iast: 'kalayan jagat', en: 'Reckoning the world as time.', cite: 'Svacchandatantra 7.146' },
     room: 'Mid-retreat, a student’s practice opens onto a fear of dissolving. Do you deepen, pause, or refer?',

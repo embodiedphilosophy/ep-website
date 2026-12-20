@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Grace & Initiation: Śaktipāta, Dīkṣā and the Timing of Transmission — Embodied Philosophy',
-  description: 'Open Session VI, Saturday April 10, 2027, 10am ET. What the tradition’s account of grace and initiation means for people who teach today: letting go of performance, waiting for readiness, and courses with real thresholds in them.',
+  description: 'SLBT Workshop VI, Saturday April 10, 2027, 10am ET. What the tradition’s account of grace and initiation means for people who teach today: letting go of performance, waiting for readiness, and courses with real thresholds in them.',
   openGraph: { images: ['/yogi-shiva.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function GraceAndInitiation() {
     intro: [
       'Modern teaching runs on delivery. A course has modules, the modules have outcomes, and a good teacher is one who gets everyone through on schedule. The tradition we study tells a different story. In it, the decisive turn in a student’s practice is grace, śaktipāta, the descent of power, and it arrives when it arrives.',
       'That can sound like an excuse for doing nothing. It isn’t. The texts on initiation, dīkṣā, are full of careful design: stages, thresholds, ritual and instruction placed so that a student is ready when the moment comes. They describe a teacher who prepares the ground and then knows when to step back.',
-      'This Open Session asks what that looks like in a studio, a training or an online course, with no hierarchy and no secrets.',
+      'This SLBT Workshop asks what that looks like in a studio, a training or an online course, with no hierarchy and no secrets.',
     ],
     verse: { deva: 'आणव · शाक्त · शाम्भव', iast: 'āṇava · śākta · śāmbhava', en: 'The individual, the empowered and the divine means.', cite: 'Mahārthamañjarī 56' },
     room: 'A student asks when she will be “ready” for the next practice. You have to decide what readiness means.',

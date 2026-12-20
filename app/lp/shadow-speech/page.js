@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Shadow Speech: Ferocity, Discomfort & Discernment — Embodied Philosophy',
-  description: 'Open Session IV with Jacob Kyle, Saturday February 20, 2027, 10am ET. On speaking with clarity, and staying silent, when the teaching room turns charged: grief, conflict, longing, and a student’s devotion turning toward the teacher.',
+  description: 'SLBT Workshop IV with Jacob Kyle, Saturday February 20, 2027, 10am ET. On speaking with clarity, and staying silent, when the teaching room turns charged: grief, conflict, longing, and a student’s devotion turning toward the teacher.',
   openGraph: { images: ['/shyamakanta-tiger.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function ShadowSpeech() {
     intro: [
       'Most teacher trainings prepare you for the class that goes to plan. Very few prepare you for the moment after class when a student’s grief spills over, when a disagreement turns personal, or when gratitude toward you begins to turn into something else.',
       'The tradition has a word for the capacity those moments ask of a teacher: viveka, discernment. It also has an unexpected resource for it. Rasa theory, which treats feeling as something to be savoured rather than grasped, gives a teacher a way to hold desire, longing and transference without being drawn into them, and without shaming them away.',
-      'This Open Session is about speaking well when it matters most, and knowing when not to speak.',
+      'This SLBT Workshop is about speaking well when it matters most, and knowing when not to speak.',
     ],
     verse: { deva: 'विभावानुभावव्यभिचारिसंयोगाद्रसनिष्पत्तिः', iast: 'vibhāvānubhāva-vyabhicāri-saṃyogād rasa-niṣpattiḥ', en: 'Rasa ripens from the coming-together of the causes, the expressions and the passing moods.', cite: 'Nāṭyaśāstra 6, the rasa-sūtra' },
     room: 'After class a student lingers. Her grief is raw, and her gratitude toward you is turning into something else.',

@@ -1,7 +1,7 @@
 // The Attention Project look (Wisdom School 2027): warm paper and ink, one vermilion accent, scientific plates of
 // seeing and listening, a red focus ring. Instrument Serif headlines, Newsreader text, IBM Plex Mono labels.
 // Everything is scoped to .att so the rest of the site keeps its own look.
-export const ATT_FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap';
+export const ATT_FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600&display=swap';
 
 export const ATT_CSS = `
 .att{--paper:#EEE9DE;--paper2:#E4DDCD;--ink:#16140F;--red:#D7341F;--mute:#5E584D;--night:#0F0E0C;--rule:rgba(22,20,15,.18);
@@ -280,4 +280,52 @@ export const ATT_CSS = `
   .att .a-b{width:100%}
   .att-count{right:0}
 }
+
+/* ── Soft Spectrum (Dec 2026): the 2027 page brought closer to the main site. Peach and lilac grounds, one cobalt
+   focal colour, a single warm red-orange mark (the focus ring and live dots), Cormorant Garamond headings and Inter text
+   like the homepage, IBM Plex Mono kept only for labels and numbers. This block overrides the colours and type above. */
+.att{--paper:#FCF7F1;--paper2:#ECE5F7;--peach:#F6C3A8;--ink:#1C1E2C;--navy:#22336E;--red:#2D4DB0;--warm:#E0573A;--mute:#555A6E;--night:#22336E;--line:#DDD6EA;--rule:rgba(28,30,44,.14);
+  --disp:'Cormorant Garamond',Georgia,serif;--body:'Inter',system-ui,sans-serif}
+.att .a-h2,.att-hero h1,.att-month .a-no,.att-month .a-t,.att-count .a-n,.att-ways .a-t,.att-ways .a-pr,.att-slide .a-st,.att .a-bigq,.att-rhythm .a-card .a-t,
+.att-mv .a-num,.att-mv .a-name,.att-mo .a-t,.att .a-whys .a-t,.att-soon .a-day,.att-soon .a-ttl,.att-streams .a-t,.att-fac .a-n,.att-plus-stats .a-n,.att-certs li,
+.att-paths .a-t,.att-voices p,.att-plan .a-amt,.att-faq summary,.att-final .a-t,.att-quiet .a-h3{font-weight:600;letter-spacing:-.3px}
+.att-hero h1{letter-spacing:-1px;line-height:.95}
+.att .a-h2 em,.att-hero h1 em{font-weight:600}
+.att .a-lede{font-size:19px;line-height:1.6}
+.att .a-p{font-size:17px;line-height:1.65}
+.att-month .a-q{font-family:var(--disp);font-size:23px}
+/* Buttons: the site's own — Inter, sentence case, slightly rounded */
+.att .a-b{font-family:var(--body);font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;border-radius:4px;padding:16px 28px}
+.att .a-b.a-ghost{color:var(--red);border-color:var(--red)}
+.att .a-b.a-inkb{background:var(--navy);border-color:var(--navy)}
+.att-quiet .a-b{font-size:15px}
+/* Dark bands: deep navy, peach highlights */
+.att .a-sec.a-ink,.att .a-sec.a-night,.att-strip,.att-count{background:var(--navy)}
+.att .a-sec.a-ink .a-p,.att .a-sec.a-night .a-p{color:#C9CEE6}
+.att .a-sec.a-ink .a-fig,.att .a-sec.a-night .a-fig,.att-quotes span{color:#A9B0D3}
+.att .a-sec.a-ink .a-red,.att .a-sec.a-night .a-red,.att .a-sec.a-ink .a-h2 em,.att .a-sec.a-night .a-h2 em{color:var(--peach)}
+.att-strip .a-live,.att-strip .a-dot{color:var(--warm)}.att-strip .a-dot{background:var(--warm)}
+.att-strip a{color:var(--peach)}
+.att-count{border-radius:12px}
+.att-count .a-lbl{color:var(--peach)}
+/* The hero dial sits on a peach disc */
+.att-dial .a-img{background:var(--peach)}
+/* Rounded cards with soft lilac rules, like the site */
+.att-ways .a-card,.att-plan{border:1px solid var(--line);border-radius:16px;background:#fff}
+.att-ways .a-card.a-deep,.att-plan.a-deep{background:var(--navy);border-color:var(--navy)}
+.att-ways .a-deep .a-b,.att-plan.a-deep .a-b{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+.att-rhythm .a-card{border-radius:16px;border-top:0}
+.att-rhythm .a-card.a-hi{box-shadow:inset 0 3px 0 var(--peach)}
+.att-slide{border-radius:16px;border-top:0;box-shadow:inset 0 3px 0 var(--line)}
+.att-slide:first-child{box-shadow:inset 0 3px 0 var(--red)}
+.att .a-plate,.att-card,.att-certs,.att-mv .a-pic{border-radius:16px;border-color:var(--line);overflow:hidden}
+.att-feat-pic .a-face,.att-who img{border-color:var(--line)}
+.att-arrows button,.att-mv .a-tog{border-color:var(--line);border-radius:50%}
+.att-toggle{border-color:var(--line);border-radius:999px;overflow:hidden}
+.att-toggle button[aria-pressed="true"]{background:var(--red);color:#fff}
+.att-mo.a-now,.att-soon .a-r.a-hi{background:var(--paper2);border-radius:10px}
+.att-fac .a-ph{border-color:var(--warm)}
+.att-final{background:var(--navy)}
+.att-card{background:var(--paper2)}
+.att-final .a-t em{color:var(--peach)}
 `;

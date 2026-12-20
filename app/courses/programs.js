@@ -2,13 +2,14 @@
 // Course Library entries marked "Show it under Upcoming Programs" in Ops come first (Meditation Resolution 2027, Dec 20 2026);
 // the cards below are written here until their programmes have such an entry. Words follow each landing page.
 // A card drops off by itself once its start date has passed.
-// Times are US Eastern. The keynote's time comes from its row in Ops (the Jan 12 Wisdom School lecture) when one is set.
+// Times are US Eastern. The Wisdom School card is always the next monthly lecture (track WSML in the Master Schedule): its
+// title, question and time come from that row in Ops, and its picture is drawn from the same words (lib/wscards).
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const longDay = d => `${DOW[new Date(d + 'T12:00:00Z').getUTCDay()]}, ${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
 const startsLine = (date, time) => `Starts ${longDay(date)}${time ? ` at ${time}` : ''}`;
 
-const KEYNOTE_DATE = '2027-01-12';
+import { cardUrl } from '@/lib/wscards';
 
 // Singular names and buttons by category (the button rule is the one Ops states under Upcoming Programs)
 const SINGULAR = { special_events: 'Special Event', seasonal: 'Seasonal Sādhana', sadhana_school: 'Sādhana School', wisdom_school: 'Wisdom School', meditation_pass: 'Meditation Pass', learning_pathways: 'Learning Pathway', specialization: 'Specialization', on_demand: 'Course' };
@@ -26,7 +27,10 @@ export const entryCard = o => ({
 });
 
 export function upcomingPrograms(today, wisdomEvents = [], items = []) {
-  const keynote = wisdomEvents.find(e => e.date === KEYNOTE_DATE);
+  // The next Wisdom School lecture (the first of the year is the Attention Project's opening keynote)
+  const lecture = wisdomEvents.filter(e => String(e.track).toUpperCase() === 'WSML' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const ly = lecture ? Number(lecture.date.slice(0, 4)) : 0, lm = lecture ? Number(lecture.date.slice(5, 7)) : 0;
+  const lTitle = String(lecture?.public_title || lecture?.title || '').trim();
   const list = [
     // Kept here as well (Dec 20 2026): the Ops entry's start date is "Jan 1–5", not a date, so it dropped off the strip. The Ops entry
     // replaces this card as soon as it is marked for Upcoming Programs with a start date (same page, so only one shows).
@@ -39,15 +43,16 @@ export function upcomingPrograms(today, wisdomEvents = [], items = []) {
       price: 'Pay what you can', cta: 'Save your spot',
       href: '/lp/meditation-resolution', cover: '/mr27/collage-01.webp',
     },
-    {
-      id: 'attention-project-keynote', date: KEYNOTE_DATE, time: String(keynote?.time || '').trim(),
-      label: 'Opening Keynote · The Attention Project',
-      title: 'A Scattered Mind in the Modern World',
-      promise: 'Where did my attention go? The first live lecture of Wisdom School 2027 opens a twelve-month inquiry into attention.',
-      meta: 'Wisdom School 2027 · live on Zoom, recorded',
+    ...(lecture ? [{
+      id: `wisdom-lecture-${lecture.date}`, date: lecture.date, time: String(lecture.time || '').trim(),
+      label: lm === 1 ? 'Opening Keynote · The Attention Project' : `Wisdom School · Lecture ${String(lm).padStart(2, '0')} of 12`,
+      title: lTitle,
+      promise: lm === 1 ? 'Where did my attention go? The first live lecture of Wisdom School 2027 opens a twelve-month inquiry into attention.'
+        : `${String(lecture.public_note || lecture.note || '').trim() ? `“${String(lecture.public_note || lecture.note).trim()}” ` : ''}This month’s live lecture in The Attention Project.`,
+      meta: `Wisdom School ${ly} · live on Zoom, recorded`,
       price: 'With Wisdom School', cta: 'Become a Member',
-      href: `/wisdom-school?event=${KEYNOTE_DATE}`, cover: '/mirror.webp',
-    },
+      href: `/wisdom-school?event=${lecture.date}`, cover: cardUrl(ly, lm, lTitle), coverBg: '#EEE9DE',
+    }] : []),
     {
       id: 'many-faces-of-kali', date: '2027-01-27', time: '9am ET',
       label: 'Winter 2027 · Sādhana School',

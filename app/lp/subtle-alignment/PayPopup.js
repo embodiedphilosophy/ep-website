@@ -5,7 +5,7 @@ import '@/components/funnel.css';
 
 // The popup checkout for Subtle Alignment (Dec 2026), when the course is sold through
 // our own Stripe checkout (pay what you can in its window, the regular price outside it) (lib/purchases/stripecourse.js, STRIPE_COURSE_CHECKOUT). Every Enroll button on the page opens the same popup:
-// choose an amount, optionally tick the Yoga Teacher's Toolkit at its new-student price, give an email, then one Stripe payment.
+// choose an amount, optionally tick all eight Open Sessions at the new-student price, give an email, then one Stripe payment.
 // After paying, Stripe sends the buyer to /welcome/subtle-alignment (the 72-hour offer page, components/FunnelThanks.js).
 // Every price is set on the server; the popup only says what was chosen. Without JavaScript the button is a link to the page's #join.
 export default function PayPopup({ f, tiers, fixedPrice = null, label = 'Enroll — pay what you can', className = 'btn btn-primary' }) {

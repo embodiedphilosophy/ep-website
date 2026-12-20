@@ -12,10 +12,12 @@ const slugs = F.funnelSlugs();
 ck('nine courses', slugs.length === 9, slugs.length);
 for (const s of slugs) {
   const f = F.funnel(s);
-  ck(`${s}: has an offer, a reason, an image and a Kit checkout`, f.o && f.o.newStudent && f.why && f.img && /^https:\/\/go\.embodiedphilosophy\.com\/products\/[a-z0-9-]+$/.test(f.checkout));
+  ck(`${s}: has an offer, a reason, an image and a Kit checkout`, f.o && (f.o.newStudent || f.o.stripe) && f.why && f.img && /^https:\/\/go\.embodiedphilosophy\.com\/products\/[a-z0-9-]+$/.test(f.checkout));
   if (!f.lp.startsWith(`/lp/${s}`) || !F.FUNNELS[s].lp) ck(`${s}: a drawn landing page has its words`, f.lede && f.about?.length && f.included?.length && f.bio && f.suggested);
 }
 for (const [k, o] of Object.entries(F.OFFERS)) {
+  // An offer paid through our own Stripe checkout (the Open Sessions) has no Circle paywall, and its price was set by Jacob ($397, Dec 20 2026)
+  if (o.stripe) { ck(`${k}: a Stripe offer has a price, a usual price and a public page`, money(o.price) >= 79 && money(o.price) < money(o.usual) && o.standard.startsWith('/')); continue; }
   ck(`${k}: the new-student price follows the rule (usual ${o.usual} → ${o.price})`, money(o.price) === rule(money(o.usual)) && money(o.price) >= 79);
   ck(`${k}: the new-student checkout is a secret Circle paywall, the usual one is not`, /\/checkout\/ns-/.test(o.newStudent) && !/\/checkout\/ns-/.test(o.standard) && o.newStudent.startsWith('https://ss.embodiedphilosophy.com/'));
 }

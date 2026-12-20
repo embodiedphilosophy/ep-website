@@ -71,3 +71,10 @@
 /* A mentor without a photo yet: initials in the photo's place */
 .sr-ini{flex:none;width:160px;height:200px;display:flex;align-items:center;justify-content:center;background:var(--pine);color:var(--gold);font-family:var(--font-serif);font-size:56px}
 @media (max-width:560px){.sr-ini{width:140px;height:170px}}
+/* Sahṛdaya Upāya card in parchment, like the banner, so it doesn't stack a second dark block under the green series card */
+.sr-tiers .sr-su{background:var(--leaf);color:var(--ink);border:1px solid #B9A47E;outline:1px solid #B9A47E;outline-offset:-7px}
+.sr-tiers .sr-su .os-eyebrow{color:var(--terra-deep)}
+.sr-tiers .sr-su h3 em{color:var(--terra)}
+.sr-tiers .sr-su>p{color:var(--ink-soft)}
+.sr-tiers .sr-su>.btn{background:var(--terra);color:#fff;border-color:var(--terra)}
+.sr-tiers .sr-su>.more{color:var(--terra-deep)}

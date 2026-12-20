@@ -75,11 +75,11 @@ import { site } from '@/lib/site';
 
 const FILTERS = [
   ['all', 'All'], ['free', 'Free'], ['lrl', 'Living Room Lectures'],
-  ['wisdom', 'Wisdom School'], ['sadhana', 'Sādhana School'], ['seasonal', 'Seasonal'], ['chitheads', 'CHITHEADS Live'],
+  ['wisdom', 'Wisdom School'], ['meditation-pass', 'Meditation Pass'], ['sadhana', 'Sādhana School'], ['seasonal', 'Seasonal'], ['chitheads', 'CHITHEADS Live'],
 ];
 const EMPTY = {
   all: 'Nothing is scheduled right now.', free: 'No free events are scheduled yet.',
-  lrl: 'The next Living Room Lecture hasn’t been announced yet.', wisdom: 'No member sessions are scheduled yet.',
+  lrl: 'The next Living Room Lecture hasn’t been announced yet.', 'meditation-pass': 'No Meditation Mondays are scheduled yet.', wisdom: 'No member sessions are scheduled yet.',
   sadhana: 'No Sādhana School dates are scheduled yet.', seasonal: 'No seasonal immersions are scheduled yet.', chitheads: 'No CHITHEADS Live dates are scheduled yet.',
 };
 const lower = s => String(s || '').toLowerCase();
@@ -125,18 +125,32 @@ function Action({ e, links }) {
   return <a className="reg" href="/#join">Get updates →</a>;
 }
 
-export default function Events({ events, limit = 6, hideFilters = false, links = site.links, allSessions = false, expandSeries = [], photos = {}, layout = 'grid' }) {
+// The Meditation Pass filter: every Meditation Monday (Dec 20 2026)
+const MM = 'meditation-mondays';
+const inFilter = (e, f) => f === 'all' ? true : f === 'free' ? isFree(e) : f === 'meditation-pass' ? e.series === MM : e.program === f;
+// A weekly series shown once (weeklySeries): its next date, with "Every Monday · time · Next: <stream> with <teacher>" under the title
+const asWeekly = e => {
+  const stream = String(e.title || '').split('·')[1]?.trim();
+  const next = [stream, e.teachers ? `with ${String(e.teachers).split(',')[0].trim()}` : ''].filter(Boolean).join(' ');
+  const dow = new Date(e.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  return { ...e, title: String(e.title || '').split('·')[0].trim() || e.title, host: [`Every ${dow}${e.time ? ` · ${e.time}` : ''}`, next ? `Next: ${next}` : ''].filter(Boolean).join(' · ') };
+};
+
+export default function Events({ events, limit = 6, hideFilters = false, links = site.links, allSessions = false, expandSeries = [], weeklySeries = [], photos = {}, layout = 'grid' }) {
   const [filter, setFilter] = useState('all');
   const seen = new Set();
+  // Under the Meditation Pass filter every Monday shows with its own stream; elsewhere a weekly series shows once
+  const expand = filter === 'meditation-pass' ? [...expandSeries, MM] : expandSeries;
   const list = events
-    .filter(e => filter === 'all' ? true : filter === 'free' ? isFree(e) : e.program === filter)
+    .filter(e => inFilter(e, filter))
     // A course's sessions show once (its next date); series in expandSeries (weekly drop-ins) show every date
-    .filter(e => allSessions || !e.series || expandSeries.includes(e.series) || (!seen.has(e.series) && seen.add(e.series)))
+    .filter(e => allSessions || !e.series || expand.includes(e.series) || (!seen.has(e.series) && seen.add(e.series)))
+    .map(e => (weeklySeries.includes(e.series) && !expand.includes(e.series) ? asWeekly(e) : e))
     .slice(0, limit);
   return (
     <>
       {!hideFilters && <div className="filters" role="group" aria-label="Filter events">
-        {FILTERS.filter(([k]) => k === 'all' || k === filter || events.some(e => k === 'free' ? isFree(e) : e.program === k)).map(([k, label]) => (
+        {FILTERS.filter(([k]) => k === 'all' || k === filter || events.some(e => inFilter(e, k))).map(([k, label]) => (
           <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>}

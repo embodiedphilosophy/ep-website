@@ -206,7 +206,13 @@
 .cl .cl-up-all:hover{color:#FAF5EB}
 /* On /events the cards sit under the page title, so they need less room above them */
 .cl.ev-up{background:transparent}
-.cl.ev-up .cl-ws{margin-top:36px}
+.cl.ev-up .cl-ws{padding-top:44px;padding-bottom:48px}
+.cl.ev-up .cl-ws-h2{font-size:56px}
+/* The dated list under the band: its heading, then the offering filters, then the rows */
+.sec.ev-list{padding-top:56px}
+.ev-list-h{font:600 40px/1.1 'Cormorant Garamond',serif;text-align:center;margin:0 0 20px}
+.ev-list .filters{margin:0 0 36px}
+@media(max-width:720px){.cl.ev-up .cl-ws{padding-top:30px;padding-bottom:34px}.cl.ev-up .cl-ws-h2{font-size:42px}.sec.ev-list{padding-top:40px}.ev-list-h{font-size:32px}}
 .cl.ev-up .cl-wrap{max-width:var(--maxw,1360px);padding:0 32px}
 @media(max-width:520px){.cl.ev-up .cl-wrap{padding:0 20px}}
 @media(max-width:720px){.cl-up-in{padding-top:12px;padding-bottom:12px}.cl-up-all{white-space:normal}}

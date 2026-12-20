@@ -7,7 +7,8 @@ import InterestForm from './InterestForm';
 // One Open Session landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
 // and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
 const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
-const PHOTOS = { 'Jacob Kyle': JACOB };
+const MARY = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/mary-reilly-nichols.jpg';
+const PHOTOS = { 'Jacob Kyle': JACOB, 'Mary Reilly Nichols': MARY };
 
 export default async function OpenSessionPage({ n, lp, c }) {
   const site = await getSite();
@@ -21,9 +22,6 @@ export default async function OpenSessionPage({ n, lp, c }) {
     ? <a className={className} href={checkout}>{children}</a>
     : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;
   const buy = past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
-  const prev = all.filter(x => x.n !== n && x.status === 'demand' && href(x)).slice(-2);
-  const next = all.find(x => x.n !== n && x.status !== 'demand' && href(x));
-  const elsewhere = [...prev, ...(next ? [next] : [])];
   const photo = PHOTOS[s.teacher];
   const when = past ? `${longDate(s.sat)} (recorded)` : longDate(s.sat);
 
@@ -101,15 +99,24 @@ export default async function OpenSessionPage({ n, lp, c }) {
         </div>
       </div></section>
 
-      {elsewhere.length > 0 && <section className="os-sec os-cream"><div className="wrap">
-        <div className="os-head"><div><span className="os-eyebrow">Elsewhere on the thread</span><h2>{prev.length ? 'Begin where the year began, ' : 'Where the thread goes next, '}<em>{next ? 'or meet us at the next one' : 'all on demand'}</em></h2></div></div>
-        <div className="os-else">{elsewhere.map(x => (
-          <a key={x.n} href={href(x)} style={{ '--g': x.ground }}>
+      <section className="os-sec os-cream"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The thread · all eight Open Sessions</span><h2>Every session of the year, <em>live or on demand</em></h2></div>
+          <p>Past sessions are on demand now. Upcoming ones open for registration as their dates approach.</p></div>
+        <div className="os-else">{all.map(x => {
+          const here = x.n === n;
+          const link = !here && href(x);
+          const k = here ? 'You’re here' : x.status === 'demand' ? 'On demand now' : x.status === 'next' ? 'Next live' : 'Coming';
+          const go = here ? 'This session' : !link ? 'Registration opens soon' : x.status === 'demand' ? 'Watch the recording →' : 'See the session →';
+          const inner = <>
             <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
-            <div className="b"><span className="k">{x.status === 'demand' ? 'On demand now' : x.status === 'next' ? 'Next live' : 'Coming'} · {longDate(x.sat)}</span>
-              <h3>{x.title}</h3><div className="sub">{x.sub}</div><span className="go">{x.status === 'demand' ? 'Watch the recording →' : 'Save your seat →'}</span></div>
-          </a>))}</div>
-      </div></section>}
+            <div className="b"><span className="k">{k} · {longDate(x.sat)}</span>
+              <h3>{x.title}</h3><div className="sub">{x.sub}</div><span className="go">{go}</span></div>
+          </>;
+          return link
+            ? <a key={x.n} href={link} style={{ '--g': x.ground }}>{inner}</a>
+            : <div key={x.n} className={here ? 'here' : 'soon'} style={{ '--g': x.ground }}>{inner}</div>;
+        })}</div>
+      </div></section>
 
       <section className="os-sec"><div className="wrap os-teacher">
         {photo ? <img src={photo} alt={s.teacher} /> : <div className="ph" aria-hidden="true" />}

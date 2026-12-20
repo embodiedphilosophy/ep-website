@@ -131,7 +131,7 @@
 
 /* elsewhere on the thread */
 .os-else{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.os-else a{display:block;background:var(--ivory);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.os-else a,.os-else>div{display:block;background:var(--ivory);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .os-else .top{position:relative;height:130px;background:var(--g);display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px 10px;overflow:hidden}
 .os-else .top .rn{font-family:var(--font-serif);font-size:40px;color:var(--ivory);line-height:1}
 .os-else .top img{height:110%;width:auto;margin-bottom:-14px}
@@ -140,6 +140,9 @@
 .os-else h3{font-size:22px;margin:6px 0 2px}
 .os-else .sub{font-family:var(--font-serif);font-style:italic;color:var(--ink-soft);font-size:16px}
 .os-else .go{display:block;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--terra)}
+.os-else .here{outline:2px solid var(--terra);outline-offset:-2px}
+.os-else .here .go,.os-else .soon .go{color:var(--ink-soft);font-weight:500}
+.os-else .soon .top img{opacity:.85}
 
 /* teacher, ticket, faq, close */
 .os-teacher{display:grid;grid-template-columns:220px 1fr;gap:clamp(28px,5vw,64px);align-items:center}

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getUtm, getFirstTouch } from '@/lib/utm';
 import { trackCheckout } from '../Tracking';
+import './osp.css';
 
 // An Open Session sold through our own Stripe checkout (lib/purchases/stripecourse.js openSessionItem). Every "Save your seat" button
 // on the page (SeatButton) opens one popup (SeatDialog): this session or all eight, the earlier sessions' recordings and the Yoga
@@ -63,7 +64,7 @@ export function SeatDialog({ offer }) {
     <dialog ref={dlg} className="osp-dlg" aria-labelledby="osp-title" onClick={e => { if (e.target === dlg.current && !busy) dlg.current.close(); }}>
       <form className="osp-box" onSubmit={go} noValidate>
         <button type="button" className="osp-x" aria-label="Close" onClick={() => dlg.current?.close()}>×</button>
-        <span className="os-eyebrow">Save your seat</span>
+        <span className="osp-eyebrow">Save your seat</span>
         <h2 id="osp-title">{offer.title}</h2>
         <p className="osp-when">{offer.when}</p>
 

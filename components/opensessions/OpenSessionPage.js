@@ -1,0 +1,148 @@
+import './os.css';
+import { getSite } from '@/lib/content';
+import { SESSIONS, withStatus, longDate, shortDate, href } from './data';
+import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
+import InterestForm from './InterestForm';
+
+// One Open Session landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
+// and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
+const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
+const PHOTOS = { 'Jacob Kyle': JACOB };
+
+export default async function OpenSessionPage({ n, lp, c }) {
+  const site = await getSite();
+  const all = withStatus();
+  const s = all.find(x => x.n === n);
+  const past = s.status === 'demand';
+  const checkout = site.links?.[lp.checkoutKey] || lp.checkout;
+  const price = site.prices?.[lp.priceKey] || lp.price;
+  const subject = encodeURIComponent(s.title);
+  const Cta = ({ children, className = 'btn btn-primary' }) => checkout
+    ? <a className={className} href={checkout}>{children}</a>
+    : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;
+  const buy = past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
+  const prev = all.filter(x => x.n !== n && x.status === 'demand' && href(x)).slice(-2);
+  const next = all.find(x => x.n !== n && x.status !== 'demand' && href(x));
+  const elsewhere = [...prev, ...(next ? [next] : [])];
+  const photo = PHOTOS[s.teacher];
+  const when = past ? `${longDate(s.sat)} (recorded)` : longDate(s.sat);
+
+  return (
+    <div className="os" style={{ '--g': s.ground }}>
+      <Fonts />
+      <Strip />
+
+      <section className="os-hero"><div className="wrap">
+        <span className="os-eyebrow">Open Session {s.rn} of VIII · {past ? `Recorded ${longDate(s.sat)} · On demand` : `${longDate(s.sat)} · Live on Zoom`}</span>
+        <div className="os-hero-top">
+          <div><h1>{s.title}</h1><p className="os-subt">{c.subtitle || s.sub}</p></div>
+          <div>
+            <p className="os-lede">{c.lede}</p>
+            <div className="os-btns"><Cta className="btn btn-light">{buy}</Cta><a className="btn btn-ghost" href="#explore">What we’ll explore</a></div>
+          </div>
+        </div>
+        <Leaf numeral={s.rn} label="Open Session" deva={s.deva} term={s.term} pics={[{ img: s.img, alt: s.alt }]} />
+        <div className="os-facts">
+          <div><div className="k">When</div><div className="v">{when}</div><div className="s">10:00am–12:30pm ET · 3:00–5:30pm UK</div></div>
+          <div><div className="k">Where</div><div className="v">{past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{past ? 'The full recording, for everyone who registers' : 'Recording for everyone who registers'}</div></div>
+          <div><div className="k">Teacher</div><div className="v">{s.teacher}</div><div className="s">With guided practice and Q&amp;A</div></div>
+          <div><div className="k">Open Session</div><div className="v">{s.rn} of VIII</div><div className="s">Practicum for apprentices {shortDate(s.sun)}</div></div>
+        </div>
+      </div></section>
+
+      <section className="os-sec"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The haṃsa thread · 2026–27</span><h2>One breath, eight questions <em>a teacher has to answer</em></h2></div>
+          <p>Each Open Session takes one question every teacher meets, and answers it twice: once from the texts, once from the room. Past sessions stay on demand.</p></div>
+        <Thread current={n} />
+      </div></section>
+
+      <section className="os-sec os-cream"><div className="wrap os-intro">
+        <div><div className="stat">{c.stat[0]}</div><div className="stat-l">{c.stat[1]}</div></div>
+        <div className="prose">{c.intro.map((p, i) => <p key={i} className={i === c.intro.length - 1 ? 'ask' : undefined}>{p}</p>)}</div>
+      </div></section>
+
+      <section className="os-sec"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">Two registers</span><h2>The same teaching, <em>heard in the text and in the room</em></h2></div></div>
+        <div className="os-reg">
+          <div className="text"><div className="k">The text · ancient</div>
+            <p className="v-d skt-d" lang="sa">{c.verse.deva}</p><p className="v-i">{c.verse.iast}</p><p className="v-e">“{c.verse.en}”</p><cite>— {c.verse.cite}</cite></div>
+          <div className="room"><div className="k">The room · modern</div><p className="big">{c.room}</p><p>This session holds both. The texts give the teaching its depth; the room is where it has to land.</p></div>
+        </div>
+      </div></section>
+
+      {c.extra}
+
+      <section className="os-sec os-sand" id="explore"><div className="wrap">
+        <div className="os-two">
+          <div><span className="os-eyebrow">What we’ll explore</span><h2>{c.exploreTitle}</h2><p className="lede">{c.exploreLede}</p><BreathLine color="var(--terra)" /></div>
+          <ol className="os-explore">{c.explore.map(([h, p, src], i) => <li key={h}><span className="n">{String(i + 1).padStart(2, '0')}</span><div><h3>{h}</h3><p>{p}</p>{src && <span className="src">{src}</span>}</div></li>)}</ol>
+        </div>
+        <div style={{ marginTop: 56 }}><span className="os-eyebrow">Who it’s for</span>
+          <div className="os-cards">{c.who.map(([h, p]) => <div key={h} className="os-card"><h3>{h}</h3><p>{p}</p></div>)}</div></div>
+      </div></section>
+
+      <section className="os-sec"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">What we’re building</span><h2>Saturday is open. <em>Sunday is the practicum.</em></h2></div>
+          <p>Every Open Session is half of a weekend in Sahṛdaya Upāya, our 100-hour teacher formation. Saturday is for everyone. Sunday belongs to this year’s apprentices, and next year’s cohort is forming now.</p></div>
+        <div className="os-week">
+          <div className="os-sat"><span className="os-eyebrow">Saturday · Open Session · this page</span><h3>{s.title}</h3>
+            <p>{longDate(s.sat)} · 2.5 hours · open to everyone, {price} or included in the Sādhana School year.</p></div>
+          <div className="os-sun"><div className="top"><span className="os-eyebrow">Sunday · Practicum · apprentices only</span><span className="os-lock"><Padlock /> Locked</span></div>
+            <h3>The teachers in formation teach it back</h3>
+            <p>{longDate(s.sun).replace(/ \d{4}$/, '')} · 2.5 hours · rehearsal in front of a mentor, with affirming and critical feedback. Open only to the 2026–27 cohort.</p>
+            <p className="thr"><b>Haṃsa thread</b>{s.thread}</p></div>
+          <div className="os-interest"><span className="os-eyebrow">Sahṛdaya Upāya · 2027–28</span>
+            <h3>Teach it back next year. <em>Show your interest.</em></h3>
+            <p>Leave your email and we’ll write to you first, before applications for the next cohort are announced.</p>
+            <InterestForm source={lp.slug || s.page} />
+            <a className="more" href="/sahrdaya-upaya">About the formation →</a></div>
+        </div>
+      </div></section>
+
+      {elsewhere.length > 0 && <section className="os-sec os-cream"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">Elsewhere on the thread</span><h2>{prev.length ? 'Begin where the year began, ' : 'Where the thread goes next, '}<em>{next ? 'or meet us at the next one' : 'all on demand'}</em></h2></div></div>
+        <div className="os-else">{elsewhere.map(x => (
+          <a key={x.n} href={href(x)} style={{ '--g': x.ground }}>
+            <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
+            <div className="b"><span className="k">{x.status === 'demand' ? 'On demand now' : x.status === 'next' ? 'Next live' : 'Coming'} · {longDate(x.sat)}</span>
+              <h3>{x.title}</h3><div className="sub">{x.sub}</div><span className="go">{x.status === 'demand' ? 'Watch the recording →' : 'Save your seat →'}</span></div>
+          </a>))}</div>
+      </div></section>}
+
+      <section className="os-sec"><div className="wrap os-teacher">
+        {photo ? <img src={photo} alt={s.teacher} /> : <div className="ph" aria-hidden="true" />}
+        <div><span className="os-eyebrow">Your teacher</span><h3>{s.teacher}</h3>{c.bio.map((p, i) => <p key={i}>{p}</p>)}</div>
+      </div></section>
+
+      <section className="os-sec os-sand" id="join"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">Join</span><h2>One Saturday, <em>or the whole year</em></h2></div></div>
+        <div className="os-tickets">
+          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>{past ? 'This recording' : 'This Saturday'}</span>
+            <div className="amt">{price}</div>
+            <ul>{c.includes.map(x => <li key={x}>{x}</li>)}<li>Full refund within 30 days</li></ul>
+            <Cta className="btn btn-ghost" >{buy}</Cta></article>
+          <article className="os-ticket dark"><span className="os-eyebrow">Sādhana School · the year</span>
+            <div className="amt">$1,797</div>
+            <ul><li>All eight Open Sessions, live and on demand</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Teachers may add <a href="/sahrdaya-upaya">Sahṛdaya Upāya</a> (+$1,300)</li></ul>
+            <a className="btn btn-primary" href="/sadhana-school">Explore Sādhana School</a>
+            <p className="note">Already a year-long student? Open Sessions are included: join from your Today page in Circle.</p></article>
+        </div>
+      </div></section>
+
+      <section className="os-sec"><div className="wrap">
+        <h2 style={{ marginBottom: 28 }}>Questions</h2>
+        <div className="os-faq">{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div></section>
+
+      <section className="os-sec os-close"><div className="wrap">
+        <p className="skt-d" lang="sa">{s.deva}</p>
+        <h2>{c.closeTitle || s.title}</h2>
+        <p>{c.closeLine}</p>
+        <BreathLine color="var(--gold)" />
+        <Cta className="btn btn-light">{buy}</Cta>
+      </div></section>
+    </div>
+  );
+}
+
+export { SESSIONS };

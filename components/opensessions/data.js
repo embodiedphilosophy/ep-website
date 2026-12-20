@@ -1,0 +1,79 @@
+// The eight Sādhana School weekend immersions of 2026–27. Saturday is the public Open Session,
+// Sunday the Sahṛdaya Upāya practicum (current cohort only). One list for every Open Session page,
+// the thread rail and /sahrdaya-upaya, so the pages always agree about what is on demand, next and coming.
+// `page`: the /lp/ slug once a landing page exists (otherwise the session shows without a link).
+// Dates are New York days.
+export const SESSIONS = [
+  { n: 1, rn: 'I', title: 'Beneath the Pose', sub: 'Guiding movement practitioners into the subtle', sat: '2026-11-14', sun: '2026-11-15',
+    teacher: 'Jacob Kyle', page: 'beneath-the-pose', img: 'yogi-padmasana', alt: 'Kalighat painting of a yogi seated in padmāsana',
+    ground: '#20302A', deva: 'आसन', term: 'āsana', competency: 'Subtle attunement & energetic literacy',
+    thread: 'Introduces the ajapā-haṃsa: noticing, not commanding.' },
+  { n: 2, rn: 'II', title: 'Tasting the Real', sub: 'Rasa, wonder and the fruit of practice', sat: '2026-12-05', sun: '2026-12-06',
+    teacher: 'Jacob Kyle', page: 'tasting-the-real', img: 'woman-music', alt: 'Kalighat painting of a woman playing a stringed instrument',
+    ground: '#A5432A', deva: 'रस', term: 'rasa', competency: 'Philosophical grounding & transmission',
+    thread: 'The fruit is camatkāra and vismaya (Śivasūtra 1.12), not calm.' },
+  { n: 3, rn: 'III', title: 'Two Tongues', sub: 'Teaching the subtle in secular rooms', sat: '2027-02-06', sun: '2027-02-07',
+    teacher: 'Mary Reilly Nichols', page: 'two-tongues', img: 'parrot', alt: 'Kalighat painting of a parrot',
+    ground: '#6B4E1F', deva: 'हंस', term: 'haṃsa', competency: 'Ethical speech & cultural responsibility',
+    thread: 'Teaching the haṃsa without Sanskrit.' },
+  { n: 4, rn: 'IV', title: 'Shadow Speech', sub: 'Ferocity, discomfort and discernment', sat: '2027-02-20', sun: '2027-02-21',
+    teacher: 'Jacob Kyle', page: 'shadow-speech', img: 'shyamakanta-tiger', alt: 'Kalighat painting of a man wrestling a tiger',
+    ground: '#1E1A14', deva: 'विवेक', term: 'viveka', competency: 'Relational pedagogy & language ethics',
+    thread: 'Transference and longing, savoured not grasped.' },
+  // Teacher: Tias Little has been offered this weekend (Dec 2026); change `teacher` here once he confirms.
+  { n: 5, rn: 'V', title: 'Dying Before Death', sub: 'Embracing dissolution on the path of sādhana', sat: '2027-03-13', sun: '2027-03-14',
+    teacher: 'Jacob Kyle', page: 'dying-before-death', img: 'savitri-yama', alt: 'Kalighat painting of Sāvitrī pleading with Yama',
+    ground: '#34383A', deva: 'काल', term: 'kāla', competency: 'Embodied observation & holding intensity',
+    thread: 'Breath as time, kalayan jagat (Svacchandatantra 7.146); when to refer.' },
+  { n: 6, rn: 'VI', title: 'Grace & Initiation', sub: 'Śaktipāta, dīkṣā and the timing of transmission', sat: '2027-04-10', sun: '2027-04-11',
+    teacher: 'Jacob Kyle', page: null, img: 'yogi-shiva', alt: 'Kalighat painting of a yogi',
+    ground: '#83341F', deva: 'शक्तिपात', term: 'śaktipāta', competency: 'Thresholds, rituals & curriculum design',
+    thread: 'Ritual and upadeśa; the āṇava, śākta, śāmbhava arc.' },
+  { n: 7, rn: 'VII', title: 'Cult or Community?', sub: 'Authority, consent and dependency in spiritual groups', sat: '2027-05-08', sun: '2027-05-09',
+    teacher: 'Jacob Kyle', page: null, img: 'two-lovers', alt: 'Kalighat painting of two figures',
+    ground: '#39432C', deva: 'स्वातन्त्र्य', term: 'svātantrya', competency: 'Institutional structures, consent & community',
+    thread: 'Consent and dependency in the room.' },
+  { n: 8, rn: 'VIII', title: 'The Practice (& Spectre) of Authenticity', sub: 'Tradition, imagination and your own teaching voice', sat: '2027-05-29', sun: '2027-05-30',
+    teacher: 'Jacob Kyle', page: null, img: 'mirror', alt: 'Kalighat painting of a woman holding a mirror',
+    ground: '#5B2B36', deva: 'प्रसिद्धि', term: 'prasiddhi', competency: 'Lineage-informed creativity & teaching integrity',
+    thread: 'A voice of one’s own, rooted in the teachings.' },
+];
+
+// Today as a New York date string, YYYY-MM-DD.
+export function nyToday(d = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+// 'demand' (the Saturday has passed: the recording is on sale), 'next' (the next Saturday to come), or 'coming'.
+export function withStatus(today = nyToday()) {
+  const next = SESSIONS.find(s => s.sat >= today);
+  return SESSIONS.map(s => ({ ...s, status: s.sat < today ? 'demand' : s === next ? 'next' : 'coming' }));
+}
+
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const parts = iso => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+export const shortDate = iso => { const p = parts(iso); return `${p.d} ${M[p.m - 1]}`; };                 // 14 Nov
+export const longDate = iso => { const p = parts(iso); return `${W[p.w]} ${p.d} ${M[p.m - 1]} ${p.y}`; }; // Sat 14 Nov 2026
+export const href = s => (s.page ? `/lp/${s.page}` : null);
+
+// The questions every Open Session page answers, in past or future tense. `extra` goes after the first two.
+export function standardFaq(s, past, extra = []) {
+  return [
+    ['Do I need to be a teacher?', 'No. Each Open Session is a complete, standalone workshop. You don’t need to teach, or intend to, for it to change how you practice.'],
+    ['Do I need to know Sanskrit or the texts?', 'No. Every Sanskrit term is translated and explained, and the passages we need are brought into the room.'],
+    ...extra,
+    past
+      ? ['Can I still join?', `Yes. The session was recorded on ${longDate(s.sat)}. Register and the full recording is waiting on the session page in Circle.`]
+      : ['When is it, and how long?', `${longDate(s.sat)}, 10:00am–12:30pm ET (3:00–5:30pm in the UK), live on Zoom. You’ll receive the link by email after you register.`],
+    ...(past ? [] : [['What if I can’t make it live?', 'Register anyway: the recording goes to everyone who signs up.']]),
+    ['I’m already in Sādhana School. Do I need to buy this?', 'No. Open Sessions are included for year-long Sādhana School students. Join from your Today page in Circle as usual.'],
+    ['Is the Sunday practicum included?', 'No. Sundays are for the apprentices of Sahṛdaya Upāya, this year’s cohort only. You can show your interest in next year’s cohort on this page.'],
+    ['What if it isn’t right for me?', 'Write to hello@embodiedphilosophy.com within 30 days and we’ll refund you in full.'],
+  ];
+}
+
+export const JACOB_BIO = [
+  'Meditation teacher, writer, philosophy educator and publisher, and founding director of Embodied Philosophy. His work turns on the conviction that the modern divorce between scholarship and spirituality has impoverished both, and that healing it is among the more urgent tasks of our time.',
+  'Jacob is a doctoral student at the University of Oxford, researching Pratyabhijñā philosophy and Abhinavagupta’s aesthetics with Diwakar Acharya and Monima Chadha. He holds an MPhil in Classical Indian Religions from Oxford, an MA in Philosophy from the New School for Social Research, and an MSc in Political Theory from the London School of Economics.',
+];

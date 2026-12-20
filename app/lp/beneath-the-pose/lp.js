@@ -10,5 +10,7 @@ const lp = {
   checkoutKey: 'beneathThePoseCheckout',
   checkout: 'https://ss.embodiedphilosophy.com/checkout/beneath-the-pose', // Circle paywall ($79); the sheet key beneath_the_pose_checkout overrides it
   price: '$79',
+  priceKey: 'beneathThePose', // site.prices key (sheet: beneath_the_pose_price)
+  slug: 'beneath-the-pose',
 };
 export default lp;

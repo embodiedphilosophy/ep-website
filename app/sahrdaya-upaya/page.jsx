@@ -1,381 +1,236 @@
-import './sahrdaya-upaya.css';
+import '@/components/opensessions/os.css';
+import { withStatus, longDate, shortDate, href } from '@/components/opensessions/data';
+import { Fonts, Strip, Leaf, Chip, BreathLine, Padlock } from '@/components/opensessions/parts';
+import InterestForm from '@/components/opensessions/InterestForm';
 
+export const revalidate = 300;
 export const metadata = {
   title: 'Sahṛdaya Upāya | Embodied Philosophy',
   description:
-    'A 100-hour apprenticeship in Sahṛdaya Meditation and Subtle Liberation-Based Teaching, held alongside the Sādhana School 2026–27 year.',
+    'A 100-hour apprenticeship in Sahṛdaya Meditation and Subtle Liberation-Based Teaching, held alongside the Sādhana School year. The 2026–27 cohort is under way; show your interest in 2027–28.',
+  openGraph: { images: ['/woman-music.webp'] },
 };
 
+const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
+
+const LIMBS = [
+  ['Tapas', 'Deep practice', 'the heat of daily sādhana', 'A personal Sahṛdaya practice every day, sustained across the year. The pedagogy can’t be transmitted by anyone who isn’t practicing.'],
+  ['Svādhyāya', 'Textual study', 'reading the sources closely', 'Root texts of the Pratyabhijñā and Śākta traditions, read alongside historical scholarship and articulated in group sessions.'],
+  ['Īśvara-praṇidhāna', 'Inquiry into reality', 'turning toward what is', 'Philosophical reflection on what teaching is for, who is teaching, and what a student is being formed into.'],
+];
+const COMMIT = [
+  ['Every day', 'Daily practice', 'A personal Sahṛdaya sādhana, sustained across the year.'],
+  ['Ongoing', 'Study', 'Assigned readings, integrated and articulated in group sessions.'],
+  ['Monthly', 'Reflection', 'A written post on what is ripening in your practice and your teaching.'],
+  ['Between immersions', 'Peer practicum', 'Partnered and small-group languaging practice.'],
+  ['Summer', 'Retreat practicum', 'Teach workshops at the Sādhana School summer retreat, in person or online.'],
+  ['July', 'Final projects', 'A 60-minute specialized talk; a three-session offering to a real group, which certifies you to teach Sahṛdaya Meditation; and a final report on lineage, positionality and your application of SLBT.'],
+];
+const SEASONS = [
+  ['Fall 2026', 'The Heart of Recognition', 'Kṣemarāja’s Pratyabhijñāhṛdaya.'],
+  ['Winter 2027', 'The Many Faces of Kālī', 'The fierce wisdom teachings on the Goddess Kālī.'],
+  ['Spring 2027', 'Poetry as Philosophy', 'Utpaladeva’s Śivastotrāvalī, the “Garland of Hymns.”'],
+  ['Summer 2027', 'Being With the Heart', 'The Sahṛdaya summer immersion.', '/lp/being-with-the-heart'],
+];
+const QUOTES = [
+  ['What I feel now is an immense joy, a sense of wonder, that I can be a part of this awesome sādhana group from my home in a small African country called Malawi.', 'Katherine'],
+  ['You have created an incredible space, filled with so much authenticity. I loved the mixture between the intense practices and the rich theoretical knowledge.', 'Jonah'],
+  ['Your deep knowledge, dedication and commitment to the path is what is needed for such precious information.', 'Serena'],
+];
+const FAQ = [
+  ['Can I join this year?', 'The 2026–27 cohort began in October and is full. Every Saturday Open Session is still open to everyone, live or on demand. Show your interest on this page to hear first about 2027–28.'],
+  ['Do I need to be enrolled in Sādhana School?', 'Yes. The Sādhana School process of study and practice is foundational to the apprenticeship, so every apprentice is also a year-long Sādhana School student.'],
+  ['Do I need teaching experience?', 'In most cases. We look for past experience in teaching, training, coaching or facilitation, though some applicants are accepted on the strength of their interest and background. Without it, you’re very welcome in Sādhana School, including the Open Session half of every immersion.'],
+  ['What did it cost in 2026–27?', '$1,300 on top of the $1,797 Sādhana School year, with pay-over-time options at checkout. Tuition for 2027–28 will be announced when applications open.'],
+  ['Is it online?', 'Yes. The year runs October to July online. The retreat practicum can be completed in person or in the online facilitated version.'],
+  ['How much time does it take?', 'About 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most, with a 2.5-hour Open Session and a 2.5-hour Practicum.'],
+  ['Do I need to know Sanskrit?', 'No.'],
+];
+
 export default function SahrdayaUpayaPage() {
+  const all = withStatus();
+  const next = all.find(s => s.status === 'next');
+  const pics = all.slice(0, 5).map(s => ({ img: s.img, alt: s.alt }));
   return (
-    <div className="su-page">
-      {/* HERO */}
-      <section className="hero page-hero">
-        <div className="wrap hero-inner">
+    <div className="os su2">
+      <Fonts />
+      <Strip />
+      <style>{`
+.su2 .su-hero{background:var(--ivory);color:var(--ink)}
+.su2 .su-hero h1{font-size:clamp(56px,7.5vw,104px);line-height:.98;margin:0}
+.su2 .su-hero h1 em{color:var(--terra)}
+.su2 .su-hero .os-eyebrow{color:var(--terra)}
+.su2 .su-hero .os-lede{color:var(--ink-soft)}
+.su2 .su-hero .btn-ghost{color:var(--ink);border-color:var(--ink)}
+.su2 .su-hero .btn-ghost:hover{background:var(--ink);color:var(--ivory)}
+.su2 .su-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.su2 .su-stats .n{font-family:var(--font-serif);font-size:44px;line-height:1;color:var(--terra)}
+.su2 .su-stats .l{font-size:13.5px;color:var(--ink-soft);margin-top:6px}
+.su2 .su-imm{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.su2 .su-imm>*{position:relative;display:flex;flex-direction:column;min-height:300px;padding:20px;background:var(--g);color:var(--ivory);text-decoration:none;overflow:hidden}
+.su2 .su-imm .rn{font-family:var(--font-serif);font-size:44px;line-height:1}
+.su2 .su-imm .dv{font-family:var(--deva);font-size:17px;margin-top:4px}
+.su2 .su-imm img{position:absolute;right:10px;top:12px;height:92px;width:auto}
+.su2 .su-imm .meta{margin-top:auto;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--gold)}
+.su2 .su-imm h3{font-size:24px;margin:6px 0 2px;line-height:1.15}
+.su2 .su-imm .sub{font-family:var(--font-serif);font-style:italic;font-size:15px;color:rgba(250,245,235,.78)}
+.su2 .su-imm .bot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(250,245,235,.2);font-size:13px;font-weight:600}
+.su2 .su-imm .os-chip.coming{color:var(--ivory);border-color:rgba(250,245,235,.5)}
+.su2 .su-imm a.cardlink:hover h3{text-decoration:underline}
+.su2 .su-three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.su2 .su-three>div{border-top:1px solid rgba(250,245,235,.25);padding-top:16px}
+.su2 .su-three b{display:block;font-family:var(--font-serif);font-weight:500;font-size:24px;color:var(--gold);margin-bottom:6px}
+.su2 .su-three span{font-size:14.5px;color:rgba(250,245,235,.8)}
+.su2 .su-quote{font-family:var(--font-serif);font-size:clamp(26px,3vw,38px);line-height:1.3;max-width:900px;margin:0}
+.su2 .su-quote em{color:var(--gold)}
+.su2 .su-commit{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}
+.su2 .su-commit>div{border-top:1px solid var(--line);padding:20px 0}
+.su2 .su-commit .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--terra)}
+.su2 .su-commit h3{font-size:24px;margin:6px 0}
+.su2 .su-commit p{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.6}
+.su2 .su-quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.su2 .su-quotes figure{margin:0;background:var(--ivory);border:1px solid var(--line);padding:26px}
+.su2 .su-quotes blockquote{margin:0 0 14px;font-family:var(--font-serif);font-size:20px;line-height:1.4}
+.su2 .su-quotes figcaption{font-size:13px;color:var(--ink-soft)}
+.su2 .su-price{display:grid;grid-template-columns:1fr auto 1fr 1.2fr;gap:14px;align-items:stretch}
+.su2 .su-price .plus{align-self:center;font-family:var(--font-serif);font-size:30px;color:var(--terra)}
+@media(max-width:980px){.su2 .su-imm{grid-template-columns:1fr 1fr}.su2 .su-stats{grid-template-columns:repeat(3,1fr)}.su2 .su-commit,.su2 .su-three,.su2 .su-quotes{grid-template-columns:1fr 1fr}.su2 .su-price{grid-template-columns:1fr}.su2 .su-price .plus{display:none}}
+@media(max-width:720px){.su2 .su-imm,.su2 .su-commit,.su2 .su-three,.su2 .su-quotes{grid-template-columns:1fr}.su2 .su-stats{grid-template-columns:1fr 1fr}}
+`}</style>
+
+      <section className="os-hero su-hero"><div className="wrap">
+        <span className="os-eyebrow">Sahṛdaya Upāya · Teacher formation in Subtle Liberation-Based Teaching</span>
+        <div className="os-hero-top">
+          <h1>Nothing is acquired. <em>Consciousness is already full.</em></h1>
           <div>
-            <span className="eyebrow">Sādhana School · Teacher Formation · 2026–27</span>
-            <h1>Sahṛdaya <em>Upāya</em></h1>
-            <p className="sub">A 100-hour apprenticeship in Sahṛdaya Meditation and Subtle Liberation-Based Teaching, held alongside the Sādhana School year. For teachers, facilitators, therapists and scholar-practitioners who want to teach from the ground of their own practice.</p>
-            <p className="upnext"><b>Applications close:</b> Fri, Oct 16 · <b>The year begins:</b> Wed, Oct 21</p>
-            <div className="btns">
-              <a className="btn btn-primary" href="/sahrdaya-upaya/apply">Apply now</a>
-              <a className="btn btn-ghost" href="#immersions">See the eight immersions</a>
-            </div>
-          </div>
-          <div className="hero-aside">
-            <div className="collage grain-vermilion hero-collage">
-              <img className="cut" src="/kalighat/woman-music.webp" alt="Kalighat painting of a woman playing a stringed instrument" />
-            </div>
+            <p className="os-lede">A 100-hour apprenticeship for experienced teachers, run alongside the Sādhana School year. Training in the practice of Sahṛdaya Meditation and the pedagogy that frames it. The 2026–27 cohort is under way; the next one is forming now.</p>
+            <div className="os-btns"><a className="btn btn-primary" href="#interest">Show your interest</a><a className="btn btn-ghost" href="#immersions">See the eight immersions</a></div>
           </div>
         </div>
-      </section>
+        <Leaf numeral="◆" label="Teacher formation" deva="सहृदय" term="sahṛdaya" pics={pics} />
+        <div className="su-stats">
+          <div><div className="n">100</div><div className="l">hours of formation, on top of 100 in Sādhana School</div></div>
+          <div><div className="n">8</div><div className="l">weekend immersions, November to May</div></div>
+          <div><div className="n">10</div><div className="l">one-to-ones with a mentor</div></div>
+          <div><div className="n">11</div><div className="l">months, October to August</div></div>
+          <div><div className="n">1</div><div className="l">certificate in SLBT and Sahṛdaya Meditation</div></div>
+        </div>
+      </div></section>
 
-      {/* FACT STRIP (new) */}
-      <section className="su-facts" aria-label="Program at a glance">
-        <div className="wrap">
-          <div className="su-fact"><div className="n">200</div><div className="l">hours in all: 100 in Sādhana School, 100 in the apprenticeship</div></div>
-          <div className="su-fact"><div className="n">8</div><div className="l">weekend immersions, November to May</div></div>
-          <div className="su-fact"><div className="n">9</div><div className="l">monthly one-on-one mentorship sessions with Jacob</div></div>
-          <div className="su-fact"><div className="n">1</div><div className="l">certificate in SLBT and Sahṛdaya Meditation</div></div>
+      <section className="os-sec os-dark"><div className="wrap os-two">
+        <div><span className="os-eyebrow">Why formation, not information</span><h2>A teacher must first be <em>a mature student.</em></h2></div>
+        <div style={{ fontSize: 16.5, lineHeight: 1.7, color: 'rgba(250,245,235,.85)', display: 'grid', gap: 16 }}>
+          <p>In a yoga marketplace saturated with fitness, SLBT starts from a different premise. A teaching is liberatory when it removes what obscures the knowledge that was always there, not when it installs new information.</p>
+          <p>SLBT is both a theory of education and the pedagogical model behind Sādhana School. It treats our inherited model of education as one object of study among several, and trains teachers to transmit from experiential knowledge earned through sustained sādhana, rather than to perform scripts or repeat doctrine.</p>
         </div>
-      </section>
+      </div></section>
 
-      {/* PREMISE */}
-      <section className="sec">
-        <div className="wrap feature">
-          <div className="art collage grain-slate">
-            <img className="cut" src="/kalighat/mirror.webp" alt="Kalighat painting of a woman holding a mirror" />
-          </div>
-          <div>
-            <span className="eyebrow">Subtle Liberation-Based Teaching</span>
-            <h2>Nothing is acquired. Consciousness is already full.</h2>
-            <p className="theme">A theory of education drawn from the Non-Dual Śākta-Śaiva tradition</p>
-            <div className="prose" style={{ marginTop: '22px' }}>
-              <p>In a yoga marketplace saturated with fitness, SLBT starts from a different premise. A teaching is liberatory when it removes what obscures the knowledge that was always there, not when it installs new information.</p>
-              <p>SLBT is both a theory of education and the pedagogical model behind Sādhana School. It treats our inherited model of education as one object of study among several, and it trains teachers to transmit from experiential knowledge earned through sustained sādhana, rather than to perform scripts or repeat doctrine.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec" id="immersions"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The eight immersions · November to May</span><h2>Eight colours, <em>one thread</em></h2></div>
+          <p>Each weekend opens with a public Saturday Open Session anyone can join, then closes with a Sunday practicum for apprentices. Past Saturdays stay on demand.</p></div>
+        <div className="su-imm">{all.map(s => {
+          const inner = <>
+            <span className="rn">{s.rn}</span><span className="dv" lang="sa">{s.deva}</span>
+            <img src={`/kalighat/${s.img}.webp`} alt="" />
+            <span className="meta">{longDate(s.sat)} · {s.teacher}</span>
+            <h3>{s.title}</h3><span className="sub">{s.sub}</span>
+            <span className="bot"><Chip status={s.status} />{href(s) && <span>{s.status === 'demand' ? 'Watch' : 'Details'} →</span>}</span>
+          </>;
+          return href(s)
+            ? <a key={s.n} className="cardlink" href={href(s)} style={{ '--g': s.ground }}>{inner}</a>
+            : <div key={s.n} style={{ '--g': s.ground }}>{inner}</div>;
+        })}</div>
+      </div></section>
 
-      {/* THREE LIMBS OF KRIYĀ-YOGA */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">The pedagogy</span>
-            <h2>Rigorous, relational, revelatory</h2>
-            <p>The training is rooted in the liberative aims of kriyā-yoga. Each of its three limbs shapes how an apprentice studies, practices and teaches.</p>
-          </div>
-          <div className="path-grid">
-            <div className="tier">
-              <span className="step">Tapas</span>
-              <h3>Deep practice</h3>
-              <p className="su-skt">the heat of daily sādhana</p>
-              <p style={{ marginTop: '12px' }}>A personal Sahṛdaya practice every day, sustained across the year. The pedagogy can&apos;t be transmitted by anyone who isn&apos;t practicing.</p>
-            </div>
-            <div className="tier">
-              <span className="step">Svādhyāya</span>
-              <h3>Textual study</h3>
-              <p className="su-skt">reading the sources closely</p>
-              <p style={{ marginTop: '12px' }}>Root texts of the Pratyabhijñā and Śākta traditions, read alongside historical scholarship and articulated in group sessions.</p>
-            </div>
-            <div className="tier">
-              <span className="step">Īśvara-praṇidhāna</span>
-              <h3>Inquiry into reality</h3>
-              <p className="su-skt">turning toward what is</p>
-              <p style={{ marginTop: '12px' }}>Philosophical reflection on what teaching is for, who is teaching, and what a student is being formed into.</p>
-            </div>
-          </div>
+      <section className="os-sec os-sand"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">How each immersion works</span><h2>One weekend a month, <em>in two halves</em></h2></div>
+          <p>Saturday’s teachings become Sunday’s exercises: apprentices rehearse, embody and translate concepts into teaching skill, with supervision and feedback.</p></div>
+        <div className="os-week">
+          <div className="os-sat"><span className="os-eyebrow">Saturday · 10am ET · 2.5 hours</span><h3>The Open Session</h3>
+            <p>A complete, standalone workshop on one pedagogical theme. Open to every year-long Sādhana School student, and to anyone for a single ticket.{next && href(next) && <> Next: <a href={href(next)} style={{ color: 'var(--gold)' }}>{next.title}, {shortDate(next.sat)}</a>.</>}</p></div>
+          <div className="os-sun"><div className="top"><span className="os-eyebrow">Sunday · 10am ET · 2.5 hours</span><span className="os-lock"><Padlock /> Apprentices only</span></div>
+            <h3>The Practicum</h3>
+            <p>Teachers in formation rehearse in front of a mentor and the cohort, with affirming and critical feedback. Open only to the 2026–27 cohort.</p></div>
         </div>
-      </section>
+      </div></section>
 
-      {/* WHY NOW */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">Why now</span>
-            <h2>Yoga teaching has outgrown the model it inherited</h2>
-          </div>
-          <div className="prose">
-            <p>The drop-in class as the basic unit. The 60-minute fitness session as the product. The student as a customer whose commitment is entirely optional. That model offers real stress relief, but it asks nothing of us with regard to yoga&apos;s deeper framework, and what asks nothing of us cannot change us.</p>
-            <p>Meanwhile, the origin myths that carried yoga through the 2000s have expired. Many teachers who took the new historical scholarship seriously have quietly lost confidence in what they are teaching.</p>
-          </div>
-          <div className="su-three">
-            <div><b>Some will stick to the script.</b><span>Same class, same cues, less conviction.</span></div>
-            <div><b>Some will leave the profession.</b><span>The ground gave way and nothing replaced it.</span></div>
-            <div className="group3"><b>Others will refine, integrate and expand.</b><span>Sahṛdaya Upāya is for this third group.</span></div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The pedagogy</span><h2>Rigorous, relational, <em>revelatory</em></h2></div>
+          <p>The training is rooted in the liberative aims of kriyā-yoga. Each of its three limbs shapes how an apprentice studies, practices and teaches.</p></div>
+        <div className="os-cards">{LIMBS.map(([k, h, i, p]) => <div key={k} className="os-card"><span className="os-eyebrow">{k}</span><h3>{h}</h3><p style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 17, color: 'var(--terra)', marginBottom: 10 }}>{i}</p><p>{p}</p></div>)}</div>
+      </div></section>
 
-      {/* STATEMENT */}
-      <section className="sec su-statement">
-        <div className="wrap">
-          <span className="eyebrow light">The premise of the program</span>
-          <blockquote>If the crisis of education comes from focusing on <em>information</em> rather than being <em>in-formation</em>, any serious response has to begin with how a student is actually formed.</blockquote>
+      <section className="os-sec os-black"><div className="wrap">
+        <span className="os-eyebrow" style={{ color: 'var(--gold)' }}>Why now</span>
+        <h2 style={{ marginBottom: 24 }}>Yoga teaching has outgrown <em style={{ color: 'var(--gold)' }}>the model it inherited</em></h2>
+        <p style={{ maxWidth: 760, fontSize: 16.5, lineHeight: 1.7, color: 'rgba(250,245,235,.82)', margin: '0 0 36px' }}>The drop-in class as the basic unit. The 60-minute fitness session as the product. The student as a customer whose commitment is entirely optional. That model offers real stress relief, but it asks nothing of us with regard to yoga’s deeper framework, and what asks nothing of us cannot change us. Meanwhile, the origin myths that carried yoga through the 2000s have expired, and many teachers who took the new scholarship seriously have quietly lost confidence in what they teach.</p>
+        <div className="su-three">
+          <div><b>Some will stick to the script.</b><span>Same class, same cues, less conviction.</span></div>
+          <div><b>Some will leave the profession.</b><span>The ground gave way and nothing replaced it.</span></div>
+          <div><b>Others will refine, integrate and expand.</b><span>Sahṛdaya Upāya is for this third group.</span></div>
         </div>
-      </section>
+      </div></section>
 
-      {/* HOW A WEEKEND WORKS (new layout) */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">How each immersion works</span>
-            <h2>One weekend a month, in two halves</h2>
-            <p>Each immersion opens with a workshop for every Sādhana School student. Apprentices stay for a second session where the teaching is practiced and rehearsed.</p>
-          </div>
-          <div className="su-weekend">
-            <article className="su-day">
-              <div className="when"><span className="day">Saturday · 10am ET</span><span className="hrs">2.5<small>hours</small></span></div>
-              <h3>The Open Session</h3>
-              <p>A complete, standalone workshop on one pedagogical theme. You don&apos;t need to teach, or intend to, for it to change how you practice.</p>
-              <div className="who">Open to all year-long Sādhana School students</div>
-            </article>
-            <article className="su-day mentee">
-              <div className="when"><span className="day">Sunday · 10am ET</span><span className="hrs">2.5<small>hours</small></span></div>
-              <h3 style={{ color: 'var(--ivory)' }}>The Practicum</h3>
-              <p>Saturday&apos;s teachings become exercises. You rehearse, embody and translate concepts into teaching skill, with supervision and feedback from Jacob and the cohort.</p>
-              <div className="who" style={{ color: 'var(--ochre)' }}>Sahṛdaya Upāya apprentices only</div>
-            </article>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec os-cream"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">A year of formation</span><h2>What the year <em>asks of you</em></h2></div>
+          <p>About 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most; spring carries more as final projects take shape.</p></div>
+        <div className="su-commit">{COMMIT.map(([k, h, p]) => <div key={h}><span className="k">{k}</span><h3>{h}</h3><p>{p}</p></div>)}</div>
+      </div></section>
 
-      {/* EIGHT IMMERSIONS */}
-      <section className="sec" id="immersions">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">The curriculum</span>
-            <h2>The eight immersions</h2>
-            <p>Each weekend takes one theme from the craft of teaching in a living tradition, and trains one of the competencies SLBT asks of a teacher.</p>
-          </div>
-          <div className="su-terms"><span><b>Fall</b> Nov–Dec</span><span><b>Winter</b> Feb–Mar</span><span><b>Spring</b> Apr–May</span></div>
-          <div className="su-imm">
-            <div className="evt"><div className="date-chip"><div className="m">Nov</div><div className="d">14–15</div></div><div><div className="ttl">Beneath the Pose</div><div className="host">Guiding movement practitioners into the subtle</div><div className="meta"><span className="pill focus">Subtle attunement &amp; energetic literacy</span></div></div><div className="num">i</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">Dec</div><div className="d">5–6</div></div><div><div className="ttl">Tasting the Real</div><div className="host">Rasa theory as a contemplative method</div><div className="meta"><span className="pill focus">Philosophical grounding &amp; transmission</span></div></div><div className="num">ii</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">Feb</div><div className="d">6–7</div></div><div><div className="ttl">Two Tongues</div><div className="host">Teaching the subtle in secular rooms</div><div className="meta"><span className="pill focus">Ethical speech &amp; cultural responsibility</span></div></div><div className="num">iii</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">Feb</div><div className="d">20–21</div></div><div><div className="ttl">Shadow Speech</div><div className="host">The ethics and philosophy of ferocity, discomfort and discernment</div><div className="meta"><span className="pill focus">Relational pedagogy &amp; language ethics</span></div></div><div className="num">iv</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">Mar</div><div className="d">13–14</div></div><div><div className="ttl">Dying Before Death</div><div className="host">Embracing dissolution on the path of sādhana</div><div className="meta"><span className="pill focus">Embodied observation &amp; holding intensity</span></div></div><div className="num">v</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">Apr</div><div className="d">10–11</div></div><div><div className="ttl">Grace &amp; Initiation</div><div className="host">Śaktipāta, dīkṣā and the timing of transmission</div><div className="meta"><span className="pill focus">Thresholds, rituals &amp; curriculum design</span></div></div><div className="num">vi</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">May</div><div className="d">8–9</div></div><div><div className="ttl">Cult or Community?</div><div className="host">Authority, consent and dependency in spiritual groups</div><div className="meta"><span className="pill focus">Institutional structures, consent &amp; community dynamics</span></div></div><div className="num">vii</div></div>
-            <div className="evt"><div className="date-chip"><div className="m">May</div><div className="d">29–30</div></div><div><div className="ttl">The Practice (&amp; Spectre) of Authenticity</div><div className="host">On inheriting a tradition you were not born into</div><div className="meta"><span className="pill focus">Lineage-informed creativity &amp; teaching integrity</span></div></div><div className="num">viii</div></div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec os-dark"><div className="wrap">
+        <span className="os-eyebrow">What is Sahṛdaya Meditation?</span>
+        <p className="su-quote">The discipline of meeting the good, the bad and the ugly with a heart awake to the wonder in everything: to <em>recognize</em>, to <em>relish</em>, and to <em>remember</em>.</p>
+        <p style={{ maxWidth: 680, marginTop: 24, color: 'rgba(250,245,235,.78)', fontSize: 16 }}>Where most meditation asks you to muscle down the mind, Sahṛdaya Meditation includes the mind’s activity rather than transcending it. Its ground is mantra, beginning with haṃsa, the breath-mantra.</p>
+      </div></section>
 
-      {/* WHAT YOU RECEIVE */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">Benefits of the mentorship</span>
-            <h2>What apprentices receive</h2>
-          </div>
-          <div className="path-grid su-four" id="benefits">
-            <div className="tier"><span className="step">Weekend immersions</span><h3>Eight practicums</h3><p>A supervised cohort practicum after every Open Session, across the year.</p></div>
-            <div className="tier"><span className="step">One-on-one</span><h3>Mentorship</h3><p>Monthly 45-minute check-ins with Jacob for mentorship and articulation support, over nine months.</p></div>
-            <div className="tier"><span className="step">On completion</span><h3>Certificate</h3><p>A 100-hour certificate in SLBT and Sahṛdaya Meditation.</p></div>
-            <div className="tier"><span className="step">Resources</span><h3>75% off</h3><p>Any Tarka Journal issue, translation or printed teaching resource from Embodied Philosophy Press.</p></div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec"><div className="wrap os-teacher">
+        <img src={JACOB} alt="Jacob Kyle" />
+        <div><span className="os-eyebrow">Teacher &amp; mentor</span><h3>Jacob Kyle</h3>
+          <p>Meditation teacher, writer, philosophy educator and publisher, and founding director of Embodied Philosophy. His work turns on the conviction that the modern divorce between scholarship and spirituality has impoverished both, and that healing the rift is among the more urgent tasks of our time.</p>
+          <p>A doctoral student at the University of Oxford researching Pratyabhijñā philosophy with Diwakar Acharya and Monima Chadha, he is lead mentor and assessor. Guest mentors include Mary Reilly Nichols and Nataraj Chaitanya.</p></div>
+      </div></section>
 
-      {/* COMMITMENTS */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">A year of formation</span>
-            <h2>What the year asks of you</h2>
-            <p>To complete the program, apprentices carry these six commitments across the year.</p>
-          </div>
-          <div className="su-commit">
-            <div><span className="k">Every day</span><h3>Daily practice</h3><p>A personal Sahṛdaya sādhana, sustained across the year.</p></div>
-            <div><span className="k">Ongoing</span><h3>Study</h3><p>Assigned readings, integrated and articulated in group sessions.</p></div>
-            <div><span className="k">Monthly</span><h3>Reflection</h3><p>A written post on what is ripening in your practice and your teaching.</p></div>
-            <div><span className="k">Between immersions</span><h3>Peer practicum</h3><p>Partnered and small-group languaging practice.</p></div>
-            <div><span className="k">Summer 2027</span><h3>Retreat practicum</h3><p>Teach workshops at the Sādhana School summer retreat, in person or online.</p></div>
-            <div><span className="k">July 2027</span><h3>Final projects</h3><p>A 60-minute specialized talk, delivered live and recorded; a three-session offering to a real group, which certifies you to teach Sahṛdaya Meditation; and a final report on lineage, positionality and your application of SLBT.</p></div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec os-sand"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The foundation</span><h2>Every apprentice is a <em>Sādhana School student first</em></h2></div>
+          <p>The Sādhana School year of study and practice is the ground the apprenticeship stands on.</p></div>
+        <div className="os-cards" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>{SEASONS.map(([w, h, p, l]) => <div key={h} className="os-card"><span className="os-eyebrow">{w}</span><h3>{l ? <a href={l} style={{ color: 'inherit' }}>{h}</a> : h}</h3><p>{p}</p></div>)}</div>
+      </div></section>
 
-      {/* WEEKLY RHYTHM (new) */}
-      <section className="sec path">
-        <div className="wrap su-rhythm">
-          <div>
-            <span className="eyebrow">Time commitment</span>
-            <h2 style={{ fontSize: '44px', marginTop: '14px' }}>About 2–3 hours a week, on top of Sādhana School</h2>
-            <div className="prose" style={{ marginTop: '18px' }}>
-              <p>Immersion weekends carry the most. Between them, the time goes to peer practice, study, your monthly reflection and your one-on-one with Jacob. Expect more in the spring, as you prepare your final teaching project.</p>
-            </div>
-          </div>
-          <div className="su-bars" aria-label="Typical hours in a month">
-            <div className="su-legend"><span><i style={{ background: 'var(--pine)' }}></i>Sādhana School</span><span><i style={{ background: 'var(--terra)' }}></i>Sahṛdaya Upāya</span></div>
-            <div className="su-bar ss"><div className="row"><b>Weekly live session (Wednesdays, 9am ET)</b><span>2.5 h / week</span></div><div className="track"><div className="fill" style={{ width: '100%' }}></div></div></div>
-            <div className="su-bar ss"><div className="row"><b>Daily Sahṛdaya practice, two sits</b><span>20–40 min / day</span></div><div className="track"><div className="fill" style={{ width: '93%' }}></div></div></div>
-            <div className="su-bar"><div className="row"><b>Open Session + Practicum</b><span>4.5 h / month</span></div><div className="track"><div className="fill" style={{ width: '45%' }}></div></div></div>
-            <div className="su-bar"><div className="row"><b>Peer practice, study, reflection</b><span>≈ 4–6 h / month</span></div><div className="track"><div className="fill" style={{ width: '50%' }}></div></div></div>
-            <div className="su-bar"><div className="row"><b>One-on-one with Jacob</b><span>45 min / month</span></div><div className="track"><div className="fill" style={{ width: '8%' }}></div></div></div>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">Sādhana School is in its third year</span><h2>From past and current <em>students</em></h2></div></div>
+        <div className="su-quotes">{QUOTES.map(([q, w]) => <figure key={w}><blockquote>“{q}”</blockquote><figcaption>{w} · Sādhana School student</figcaption></figure>)}</div>
+      </div></section>
 
-      {/* TEACHER */}
-      <section className="sec">
-        <div className="wrap su-founder">
-          <div className="portrait"><img src="https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg" alt="Jacob Kyle" /></div>
-          <div>
-            <span className="eyebrow">Teacher &amp; mentor</span>
-            <h2>Jacob Kyle</h2>
-            <div className="role">Founding Director, Embodied Philosophy</div>
-            <div className="prose" style={{ marginTop: '18px' }}>
-              <p>Jacob is a meditation teacher, writer, philosophy educator and publisher. His work turns on the conviction that the modern divorce between scholarship and spirituality has impoverished both, and that healing the rift is among the more urgent tasks of our time.</p>
-              <p>He is a doctoral student at the University of Oxford, researching Pratyabhijñā philosophy with Diwakar Acharya and Monima Chadha, and a devoted practitioner of the Śaiva-Śākta darśana.</p>
-            </div>
-            <div className="su-creds"><span>DPhil candidate, Oxford</span><span>MPhil, Classical Indian Religions, Oxford</span><span>MA, Philosophy, The New School</span><span>MSc, Political Theory, LSE</span></div>
-          </div>
+      <section className="os-sec os-cream" id="interest"><div className="wrap">
+        <div className="os-head"><div><span className="os-eyebrow">The next cohort · 2027–28</span><h2>Two programmes, <em>one year</em></h2></div>
+          <p>Sahṛdaya Upāya is open only to students in the Sādhana School year, by application. Applications for 2027–28 are not open yet: show your interest and we’ll write to you first.</p></div>
+        <div className="su-price">
+          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sādhana School · the year</span><div className="amt">$1,797</div>
+            <ul><li>Three live seasons, with recordings</li><li>All eight Open Sessions</li><li>The summer immersion</li></ul>
+            <a className="btn btn-ghost" href="/sadhana-school">Explore Sādhana School</a></article>
+          <span className="plus" aria-hidden="true">+</span>
+          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sahṛdaya Upāya</span><div className="amt">$1,300</div>
+            <ul><li>Eight Sunday practicums</li><li>Ten one-to-ones with a mentor</li><li>The retreat practicum</li><li>100-hour certificate</li></ul>
+            <p className="note">2026–27 tuition. 2027–28 to be announced.</p></article>
+          <article className="os-interest" style={{ gridColumn: 'auto' }}><span className="os-eyebrow">Together · 2027–28</span>
+            <h3>Teach from the ground of <em>your own practice.</em></h3>
+            <p>Leave your email and we’ll write before applications are announced.</p>
+            <InterestForm source="sahrdaya-upaya" /></article>
         </div>
-      </section>
+        {next && href(next) && <p style={{ marginTop: 24, fontSize: 15 }}>Not ready for a year? <a href={href(next)}>Join the next Open Session, {next.title}, {longDate(next.sat)} →</a></p>}
+      </div></section>
 
-      {/* FOUNDATION: SĀDHANA SCHOOL */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">The foundation</span>
-            <h2>Every apprentice is a Sādhana School student first</h2>
-            <p>The Sādhana School process of study and practice is foundational to the mentorship. The year&apos;s arc is the ground the apprenticeship stands on.</p>
-          </div>
-          <div className="season-grid">
-            <div className="season-card"><div className="season-when">Fall 2026</div><h3>The Heart of Recognition</h3><p>Kṣemarāja&apos;s Pratyabhijñāhṛdaya. Wed, Oct 21 – Wed, Dec 9.</p></div>
-            <div className="season-card"><div className="season-when">Winter 2027</div><h3>The Many Faces of Kālī</h3><p>The fierce wisdom teachings on the Goddess Kālī.</p></div>
-            <div className="season-card"><div className="season-when">Spring 2027</div><h3>Poetry as Philosophy</h3><p>Utpaladeva&apos;s Śivastotrāvalī, the &quot;Garland of Hymns.&quot;</p></div>
-            <div className="season-card"><div className="season-when">Summer 2027</div><h3>Being With the Heart</h3><p>The Sahṛdaya Summer Immersion. Sat, Jul 10 – Fri, Jul 16.</p></div>
-          </div>
-          <ul className="su-includes">
-            <li>Three 8-week sādhanas of live weekly sessions, with recordings</li>
-            <li>A 7-day summer immersion, online or in person</li>
-            <li>Saturday Open Sessions at every weekend immersion</li>
-            <li>The Sādhaka&apos;s Sourcebook, Inner Travelogue and Practice Portfolio</li>
-            <li>A community of over 100 committed practitioners</li>
-            <li>100 hours of study, with no Sanskrit required</li>
-          </ul>
-        </div>
-      </section>
+      <section className="os-sec"><div className="wrap">
+        <h2 style={{ marginBottom: 28 }}>Questions</h2>
+        <div className="os-faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div></section>
 
-      {/* WHAT IS SAHṚDAYA MEDITATION */}
-      <section className="sec su-statement">
-        <div className="wrap">
-          <span className="eyebrow light">What is Sahṛdaya Meditation?</span>
-          <blockquote>The discipline of meeting the good, the bad and the ugly with a heart awake to the wonder in everything: to <em>recognize</em>, to <em>relish</em>, and to <em>remember</em>.</blockquote>
-          <p style={{ maxWidth: '640px', margin: '26px auto 0', color: 'rgba(250,245,235,.75)', fontSize: '16.5px' }}>Where most meditation asks you to muscle down the mind, Sahṛdaya Meditation includes the mind&apos;s activity rather than transcending it. Its ground is mantra, beginning with haṃsa, the breath-mantra performed some 21,600 times a day. Sahṛdaya names the practice. SLBT names the context in which it is taught.</p>
-        </div>
-      </section>
-
-      {/* HOW ENROLLMENT WORKS */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">How enrollment works</span>
-            <h2>By application, in four steps</h2>
-          </div>
-          <div className="su-steps">
-            <div className="su-step"><div className="n">1</div><h3>Apply</h3><p>Tell us about your teaching, training, coaching or facilitation experience.</p><span className="date">Due Fri, Oct 16</span></div>
-            <div className="su-step"><div className="n">2</div><h3>Enroll</h3><p>Join the full Sādhana School year and the apprenticeship in one checkout. Apprentices must be year-long students.</p></div>
-            <div className="su-step"><div className="n">3</div><h3>Hear back from us</h3><p>Jacob reviews every application. If you&apos;re not accepted, you receive a full refund.</p></div>
-            <div className="su-step"><div className="n">4</div><h3>Begin</h3><p>The apprenticeship starts with the school year on Wednesday, October 21.</p></div>
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head center">
-            <span className="eyebrow">Sādhana School is entering its third year</span>
-            <h2>From past and current students</h2>
-          </div>
-          <div className="quotes">
-            <div className="q"><div className="mark">“</div><p>What I feel now is an immense joy, a sense of wonder, that I can be a part of this awesome sādhana group from my home in a small African country called Malawi.</p><div className="who">Katherine</div><div className="role">Sādhana School student</div></div>
-            <div className="q"><div className="mark">“</div><p>You have created an incredible space, filled with so much authenticity. I loved the mixture between the intense practices and the rich theoretical knowledge.</p><div className="who">Jonah</div><div className="role">Sādhana School student</div></div>
-            <div className="q"><div className="mark">“</div><p>Your deep knowledge, dedication and commitment to the path is what is needed for such precious information.</p><div className="who">Serena</div><div className="role">Sādhana School student</div></div>
-          </div>
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section className="sec" id="enroll">
-        <div className="wrap">
-          <div className="sec-head center">
-            <span className="eyebrow">Tuition</span>
-            <h2>Sādhana School, plus the apprenticeship</h2>
-            <p>Apprentices enroll in the Sādhana School year and Sahṛdaya Upāya together. If you&apos;re not accepted, you receive a full refund.</p>
-          </div>
-          <div className="su-plans">
-            <article className="plan featured">
-              <span className="badge-top">The year</span>
-              <h3>Sādhana School, full year</h3>
-              <div className="amt">$1,797<small>2026–27</small></div>
-              <ul className="feat">
-                <li><span>✓</span>Fall, Winter and Spring sādhanas, live with recordings</li>
-                <li><span>✓</span>Summer immersion: Being With the Heart</li>
-                <li><span>✓</span>Saturday Open Sessions at all eight immersions</li>
-                <li><span>✓</span>100 hours of study</li>
-                <li><span>✓</span>Open to all, no application needed</li>
-              </ul>
-              <a className="btn btn-primary" href="https://ss.embodiedphilosophy.com/checkout/sadhana-school-year">Enroll for the year</a>
-            </article>
-            <article className="plan">
-              <span className="badge-top" style={{ background: 'var(--terra)' }}>By application</span>
-              <h3>Sahṛdaya Upāya</h3>
-              <div className="amt">$1,797<span className="plus">+</span>$1,300</div>
-              <p className="amt-sub">Sādhana School year + apprenticeship</p>
-              <ul className="feat">
-                <li><span>✓</span>Eight Sunday Practicums</li>
-                <li><span>✓</span>Nine monthly one-on-ones with Jacob</li>
-                <li><span>✓</span>Private Mentorship space and events</li>
-                <li><span>✓</span>100-hour certificate on completion</li>
-              </ul>
-              <a className="btn btn-primary" href="/sahrdaya-upaya/apply">Apply Now</a>
-              <p className="note">Apply first, then enroll. Full refund if you&apos;re not accepted. Pay-over-time options available at checkout.</p>
-            </article>
-          </div>
-          <div className="su-guarantee">
-            <b>30-day guarantee</b>
-            <p>If Sādhana School isn&apos;t right for you, refund requests made within 30 days of purchase are fully honored, issued within 5 business days. Write to hello@embodiedphilosophy.com.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="sec path">
-        <div className="wrap">
-          <div className="sec-head center">
-            <span className="eyebrow">Questions</span>
-            <h2>Before you apply</h2>
-          </div>
-          <div className="faq">
-            <details open><summary>Do I need to be enrolled in Sādhana School?</summary><div className="ans">Yes. The Sādhana School process of study and practice is foundational to the apprenticeship, so every apprentice enrolls in the full 2026–27 year.</div></details>
-            <details><summary>Do I need teaching experience?</summary><div className="ans">In most cases. We look for past experience in teaching, training, coaching or facilitation, though some applicants are accepted on the strength of their interest and background. Without it, you&apos;re very welcome in Sādhana School, including the Open Session half of every immersion.</div></details>
-            <details><summary>What does Sahṛdaya Upāya cost?</summary><div className="ans">$1,300, in addition to the $1,797 Sādhana School year. You apply first, then enroll in both together; if you&apos;re not accepted, you receive a full refund. Pay-over-time options are available at checkout.</div></details>
-            <details><summary>What if I&apos;m not accepted?</summary><div className="ans">You receive a full refund. If you&apos;d like to stay on in Sādhana School, we simply refund the $1,300 apprenticeship tuition instead.</div></details>
-            <details><summary>Is it online?</summary><div className="ans">Yes. The program runs October 2026 to July 2027 online. The retreat practicum can be completed in person or in the online facilitated version.</div></details>
-            <details><summary>How much time does it take each week?</summary><div className="ans">On average, about 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most, with a 2.5-hour Open Session and a 2.5-hour Practicum. Alongside this you keep your Sādhana School commitments: the weekly 150-minute live session during each 8-week term, and a daily Sahṛdaya practice of 20–40 minutes split between two sits.</div></details>
-            <details><summary>Do I need to know Sanskrit?</summary><div className="ans">No.</div></details>
-          </div>
-        </div>
-      </section>
-
-      {/* CLOSING */}
-      <section className="sec su-close">
-        <div className="wrap">
-          <span className="eyebrow">Applications close Friday, October 16</span>
-          <h2>Teach from the ground of your <em>own practice</em></h2>
-          <p>Apply now, then enroll in Sādhana School and the apprenticeship together. If you&apos;re not accepted, you receive a full refund.</p>
-          <div className="btns">
-            <a className="btn btn-primary" href="/sahrdaya-upaya/apply">Apply now</a>
-            <a className="btn btn-ghost" href="/sadhana-school">Explore Sādhana School</a>
-          </div>
-        </div>
-      </section>
+      <section className="os-sec os-close" style={{ '--g': 'var(--terra)' }}><div className="wrap">
+        <p className="skt-d" lang="sa">सहृदय</p>
+        <p style={{ marginTop: 18 }}>Sahṛdaya, “one with heart”: classical aesthetics’ word for the person in whom a work of art lands.</p>
+        <BreathLine color="var(--ivory)" />
+        <a className="btn btn-light" href="#interest">Show your interest</a>
+      </div></section>
     </div>
   );
 }

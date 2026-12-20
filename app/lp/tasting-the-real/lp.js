@@ -10,5 +10,7 @@ const lp = {
   checkoutKey: 'tastingTheRealCheckout',
   checkout: 'https://ss.embodiedphilosophy.com/checkout/tasting-the-real', // Circle paywall ($79); the sheet key tasting_the_real_checkout overrides it
   price: '$79',
+  priceKey: 'tastingTheReal', // site.prices key (sheet: tasting_the_real_price)
+  slug: 'tasting-the-real',
 };
 export default lp;

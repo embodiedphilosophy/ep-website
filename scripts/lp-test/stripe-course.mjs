@@ -60,5 +60,21 @@ const mr3 = S.readSession({ id: 'cs_n', status: 'complete', payment_status: 'pai
 ck('a new MedRes session read back from its metadata (Haṃsa + certificate)', mr3.bumps.map(b => b.key).join() === 'hamsa,yp' && mr3.bumpCents === 17400);
 ck('a course keeps its own tick-box (no optional items)', !('optional_items' in S.sessionBody({ f, cents: 7900, bump: true, email: 'a@b.co' })));
 
+// Open Sessions (Two Tongues): $79 seat, earlier recordings $79 each, all eight $497 in all, the YP certificate $197
+const ot = S.itemFor('two-tongues');
+ck('Two Tongues is an Open Session item', ot && ot.kind === 'event' && ot.title === 'Two Tongues · Open Session (Sat Feb 6)' && ot.space === 2897912 && ot.credit === false);
+ck('on only when named', !S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x' }) && S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'two-tongues' }));
+ck('the seat is $79, no more and no less', S.checkAmount(ot, 79).cents === 7900 && !!S.checkAmount(ot, 5).error && !!S.checkAmount(ot, 80).error);
+ck('the earlier sessions are I and II at $79', ot.bumps.filter(b => b.inAll).map(b => `${b.key}:${b.cents}`).join() === 's1:7900,s2:7900');
+ck('Kit tags match what a Circle purchase gives', ot.tagNames[0] === 'Purchased: Two Tongues · Open Session (Sat Feb 6)' && ot.bumps.find(b => b.key === 's1').tagNames[0] === 'Purchased: Open Session · Beneath the Pose');
+const oa = S.sessionBody({ item: ot, cents: 7900, bumps: ['s1', 'all', 'yp'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com' });
+ck('all eight + certificate = $79 + $418 + $197 = $694, and a recording already in the eight is not charged twice', oa.line_items.reduce((t, l) => t + l.price_data.unit_amount, 0) === 69400 && oa.metadata.bumps === 'all,yp');
+ck('all eight carries the tags of the other seven sessions', ot.bumps.find(b => b.key === 'all').tagNames.length === 7);
+const o1 = S.sessionBody({ item: ot, cents: 7900, bumps: ['s1', 's2'], email: 'a@b.co', origin: 'https://www.embodiedphilosophy.com' });
+ck('seat + two recordings = $237', o1.line_items.reduce((t, l) => t + l.price_data.unit_amount, 0) === 23700 && o1.success_url.endsWith('/open-sessions/thanks?n=3') && o1.cancel_url.endsWith('/lp/two-tongues'));
+const or = S.readSession({ id: 'cs_o', status: 'complete', payment_status: 'paid', amount_total: 69400, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: oa.metadata });
+ck('read back: all eight + certificate', or.bumps.map(b => b.key).join() === 'all,yp');
+ck('Grace & Initiation (no landing page) cancels back to its course page', S.itemFor('grace-and-initiation').cancel === '/courses/grace-and-initiation');
+
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
 process.exit(bad ? 1 : 0);

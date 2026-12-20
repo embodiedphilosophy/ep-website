@@ -3,7 +3,7 @@ import FromBanner from '@/components/FromBanner';
 import AttentionLead, { Ring, AttentionPlans, AttentionFinal } from '@/components/AttentionLead';
 import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET, withSessionTitles } from '@/lib/events';
-import { getSite, getPathways, getTeachers } from '@/lib/content';
+import { getSite, getPathways, getTeachers, photoKey } from '@/lib/content';
 import { heroEvent, withNames } from '@/lib/upnext';
 import { landingRow, merged } from '@/lib/lp/content';
 import { ATT_CSS, ATT_FONTS } from './attention-css';
@@ -49,7 +49,7 @@ export default async function WisdomSchool() {
   // One section's words: the Ops-saved version wins, then content.js; strings and lists get prices filled in
   const sec = name => Object.fromEntries(Object.entries({ ...(DEFAULTS[name] || {}), ...(c0[name] || {}) })
     .map(([k, v]) => [k, Array.isArray(v) ? v.filter(Boolean).map(x => fill(x, site)) : fill(v, site)]));
-  const NAMES = ['lead', 'soon', 'year', 'plans', 'paths', 'team', 'faq', 'final', 'quotes', 'why', 'cultivate', 'who', 'how', 'movements', 'whyatt', 'mm', 'begin', 'voices', 'rebel', 'guarantee'];
+  const NAMES = ['lead', 'soon', 'year', 'plans', 'paths', 'team', 'faq', 'final', 'quotes', 'why', 'cultivate', 'who', 'how', 'movements', 'whyatt', 'mm', 'begin', 'voices', 'rebel', 'guarantee', 'feature'];
   const S = Object.fromEntries(NAMES.map(n => [n, sec(n)]));
   const { lead, soon, year, plans, paths, team, faq, final } = S;
 
@@ -94,23 +94,16 @@ export default async function WisdomSchool() {
   for (const e of events.filter(e => !isMM(e) && Number(e.date.slice(0, 4)) === yearNum && e.track === 'WSML' && e.summary)) summaries[MON[+e.date.slice(5, 7) - 1].toLowerCase()] ||= e.summary;
   const months = theme?.months || [];
   const yearInfo = theme ? { year: theme.year, title: theme.title, months } : null;
+  // The featured lecture: its teacher's photo from the Teachers tab, else the one saved with the words, else initials
+  const fTeacher = S.feature.teacher && teachers.find(t => photoKey(t.name) === photoKey(S.feature.teacher));
+  const feature = S.feature.title ? { ...S.feature, summary: [].concat(S.feature.summary || []), photo: fTeacher?.photo_url || S.feature.image || '', initials: initials(S.feature.teacher || '') } : null;
   const showBegin = S.begin.heading && (!S.begin.until || today <= S.begin.until);
 
   return (
     <div className="att">
       <link rel="stylesheet" href={ATT_FONTS} precedence="default" />
       <style>{ATT_CSS}</style>
-      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow}>
-        <PageHero eyebrow="Membership" title="Wisdom School" img="woman-music" ground="slate" lede={DEFAULTS.hero.lede}>
-          <div className="btns" style={{ marginTop: 28 }}>
-            <a className="btn btn-primary" href="#join">{fill(DEFAULTS.hero.cta_label, site)}</a>
-            <a className="btn btn-ghost" href="/meditation-pass">{fill(DEFAULTS.hero.cta2_label, site)}</a>
-          </div>
-        </PageHero>
-      </AttentionLead>
-
-      <FromBanner from="medres" until={c0.medres?.until ?? DEFAULTS.medres.until} eyebrow={fill(c0.medres?.eyebrow ?? DEFAULTS.medres.eyebrow, site)} text={fill(c0.medres?.text ?? DEFAULTS.medres.text, site)} cta_label={c0.medres?.cta_label ?? DEFAULTS.medres.cta_label} cta_href={c0.medres?.cta_href ?? DEFAULTS.medres.cta_href} />
-
+      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow} feature={feature} middle={<>
       {S.quotes.items?.length > 0 && (
         <section className="a-sec a-ink att-quotes" style={{ padding: 0 }}><div className="wrap">
           <p className="a-lbl" style={{ color: '#9A9384' }}>{S.quotes.label}</p>
@@ -133,6 +126,16 @@ export default async function WisdomSchool() {
           </div>}
         </div>
       </div></section>
+      </>}>
+        <PageHero eyebrow="Membership" title="Wisdom School" img="woman-music" ground="slate" lede={DEFAULTS.hero.lede}>
+          <div className="btns" style={{ marginTop: 28 }}>
+            <a className="btn btn-primary" href="#join">{fill(DEFAULTS.hero.cta_label, site)}</a>
+            <a className="btn btn-ghost" href="/meditation-pass">{fill(DEFAULTS.hero.cta2_label, site)}</a>
+          </div>
+        </PageHero>
+      </AttentionLead>
+
+      <FromBanner from="medres" until={c0.medres?.until ?? DEFAULTS.medres.until} eyebrow={fill(c0.medres?.eyebrow ?? DEFAULTS.medres.eyebrow, site)} text={fill(c0.medres?.text ?? DEFAULTS.medres.text, site)} cta_label={c0.medres?.cta_label ?? DEFAULTS.medres.cta_label} cta_href={c0.medres?.cta_href ?? DEFAULTS.medres.cta_href} />
 
       <section className="a-sec a-p2"><div className="wrap a-split">
         <div className="a-stack">

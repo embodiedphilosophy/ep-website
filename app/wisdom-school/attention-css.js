@@ -78,6 +78,28 @@ export const ATT_CSS = `
 .att-ways .a-deep li{border-color:rgba(238,233,222,.2)}
 .att-ways .a-deep ul{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
 .att-ways .a-b{align-self:flex-start;margin-top:auto}
+/* Quieter version: the two ways sit after the featured lecture as a calm footnote, not a sales block */
+.att-quiet{padding:64px 0 80px}
+.att-quiet .a-h3{margin:12px 0 0;font-family:var(--disp);font-weight:400;font-size:34px;line-height:1.05}
+.att-quiet .a-grid{grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.att-quiet .a-card,.att-quiet .a-card.a-deep{background:transparent;color:var(--ink);border:0;border-top:1px solid var(--ink);padding:22px 0 0;gap:12px}
+.att-quiet .a-t{font-size:28px}
+.att-quiet .a-pr{font-size:30px;line-height:1}
+.att-quiet .a-deep .a-pr small{color:var(--mute)}
+.att-quiet ul{font-size:16px}
+.att-quiet li{padding:6px 0}
+.att-quiet .a-deep li{border-color:var(--rule)}
+.att-quiet .a-b{padding:13px 22px;font-size:12.5px}
+.att-quiet .a-card.a-deep .a-b{background:transparent;color:var(--red)}
+
+/* Featured lecture */
+.att-feature{background:var(--paper2)}
+.att-feature .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:72px;align-items:center}
+.att-feat-pic{position:relative;aspect-ratio:1;width:100%}
+.att-feat-pic .a-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--paper);border:1px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.att-feat-pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.att-feat-pic .a-ini{font-family:var(--disp);font-size:120px;color:var(--mute)}
+.att-feat-pic .a-ringwrap{right:-2%;bottom:-2%;width:26%;height:26%}
 
 /* Sections */
 .att-quotes .wrap{display:grid;grid-template-columns:auto 1fr 1fr;gap:48px;align-items:center;padding-top:34px;padding-bottom:34px}
@@ -180,6 +202,8 @@ export const ATT_CSS = `
   .att-medres .a-bg{position:relative;width:100%;height:280px}
   .att .a-whys div{grid-template-columns:1fr;gap:8px}
   .att-ways .a-deep ul{grid-template-columns:1fr}
+  .att-feature .wrap{grid-template-columns:1fr;gap:36px}
+  .att-feat-pic{max-width:320px}
   .att-strip a{margin-left:0}
   .att-guar{grid-template-columns:1fr;gap:16px}
   .att-guar>div:first-child{width:80px!important;height:80px!important}

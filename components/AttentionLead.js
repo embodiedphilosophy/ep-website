@@ -15,7 +15,6 @@ const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const monthIndex = m => MON.indexOf(String(m).slice(0, 3).toLowerCase());
 const two = n => String(n).padStart(2, '0');
-const roman = ['I', 'II', 'III', 'IV'];
 
 export function Ring({ color = '#D7341F', sw = 1.5, op = 1 }) {
   return (
@@ -48,14 +47,14 @@ function Dial({ cur }) {
   );
 }
 
-export default function AttentionLead({ events, past, year, movements = [], copy, prices, links, serverNow, children }) {
+export default function AttentionLead({ events, past, year, movements = [], copy, prices, links, serverNow, middle, feature, children }) {
   const now = useNow(serverNow);
   const key = useParam('event');
   const upcoming = events.filter(e => e.ends > now);
   const asked = key ? matchEvent(upcoming, key) : null;
   const passed = key && !asked ? matchEvent([...events, ...past], key) : null;
   const e = asked || upcoming[0];
-  if (!e) return children || null;
+  if (!e) return <>{children}{middle}</>;
 
   const kind = isSeminar(e) ? 'seminar' : 'lecture';
   const inYear = year && Number(e.date.slice(0, 4)) === year.year;
@@ -90,7 +89,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
 
       <section className="att-hero"><div className="wrap">
         <div className="a-stack">
-          <p className="a-lbl"><span className="a-red">●</span>&nbsp; {year?.title || 'Wisdom School'}{mv.name ? ` · Movement ${roman[Math.floor(cur / 3)]} · ${mv.name}` : ''}</p>
+          <p className="a-lbl"><span className="a-red">●</span>&nbsp; {year ? (copy.top_label || 'Wisdom School · {year} · {theme}').replace('{year}', year.year).replace('{theme}', year.title) : 'Wisdom School'}</p>
           <h1 dangerouslySetInnerHTML={{ __html: copy.headline || 'Take back your <em>attention.</em>' }} />
           {copy.tagline && <p className="a-lede" style={{ maxWidth: 560 }}>{copy.tagline}</p>}
           <div className="att-month">
@@ -129,9 +128,27 @@ export default function AttentionLead({ events, past, year, movements = [], copy
         </div>
       </div></section>
 
-      <section className="a-sec a-p2 att-ways" id="two-ways"><div className="wrap">
-        <p className="a-lbl a-red">{copy.ways_eyebrow}</p>
-        <h2 className="a-h2" style={{ marginTop: 16 }}>{copy.ways_heading}</h2>
+      {middle}
+
+      {feature?.title && matchEvent([e], feature.match) && (
+        <section className="a-sec att-feature" id="lecture"><div className="wrap">
+          <div className="att-feat-pic">
+            <div className="a-face">{feature.photo ? <img src={feature.photo} alt={feature.teacher || ''} /> : <span className="a-ini" aria-hidden="true">{feature.initials}</span>}</div>
+            <div className="a-ringwrap"><Ring op={0.9} /></div>
+          </div>
+          <div className="a-stack" style={{ gap: 22 }}>
+            <p className="a-lbl a-red">{feature.eyebrow}</p>
+            <h2 className="a-h2" dangerouslySetInnerHTML={{ __html: feature.title }} />
+            {feature.teacher && <p className="a-lbl">with {feature.teacher}{feature.role ? <span className="a-mute"> · {feature.role}</span> : null}</p>}
+            {(feature.summary || []).map(t => <p key={t} className="a-p" style={{ fontSize: 20, color: 'var(--ink)' }}>{t}</p>)}
+            <p className="a-lbl a-mute">{[longDate(e.date), e.time, copy.where].filter(Boolean).join(' · ')}</p>
+          </div>
+        </div></section>
+      )}
+
+      <section className="a-sec att-ways att-quiet" id="two-ways"><div className="wrap">
+        <p className="a-lbl a-mute">{copy.ways_eyebrow}</p>
+        <h3 className="a-h3">{copy.ways_heading}</h3>
         <div className="a-grid">
           <div className="a-card">
             <p className="a-lbl a-red">{fill(copy.ticket_kicker)}</p>
@@ -141,7 +158,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
             {ticket ? <a className="a-b a-ghost" href={ticket}>{copy.ticket_button}</a> : <span className="a-b a-ghost" aria-disabled="true" style={{ opacity: 0.5 }}>{copy.ticket_soon_button}</span>}
           </div>
           <div className="a-card a-deep">
-            <p className="a-lbl a-red">{copy.member_badge ? `${copy.member_badge} · ` : ''}{fill(copy.member_kicker)}</p>
+            <p className="a-lbl a-red">{fill(copy.member_kicker)}</p>
             <p className="a-t">Wisdom School</p>
             <p className="a-pr">{prices.wisdomMonthly}<small> /month · or {prices.wisdomYear}/year</small></p>
             <ul>{copy.member_items.map(x => <li key={x}>{fill(x)}</li>)}</ul>

@@ -171,3 +171,41 @@ console.log('library: ok');
   assert.equal(L.featured({ access: 'pwyc' }), true);
   console.log('library featured items: ok');
 }
+
+// Which items come with a membership (Dec 20 2026): "Included with your membership" vs what a member enrolled in themselves
+{
+  const base = { status: 'published', library: 'only', library_topic: 'Meditation', library_label: 'Course' };
+  const rows = [
+    { ...base, offering_id: 'ev', title: 'An event', library_url: 'https://ss.embodiedphilosophy.com/c/ev', library_access: 'everyone' },
+    { ...base, offering_id: 'ws', title: 'A pathway', library_url: 'https://ss.embodiedphilosophy.com/c/pw', library_access: 'wisdom plus' },
+  ];
+  const items = L.shapeLibrary(L.libraryFromCatalog(rows), 'wisdom_plus', false).items;
+  assert.deepEqual(items.map(i => [i.title, i.plan, i.locked]), [['An event', false, false], ['A pathway', true, false]]);
+  assert.deepEqual(L.shapeLibrary(L.libraryFromCatalog(rows), 'none', false).items.map(i => i.locked), [false, true], 'a member without the plan: locked (so if they have it, they bought it)');
+  console.log('library plan flag: ok');
+}
+{
+  const P = await import('../../lib/library/progress.js');
+  const sections = [{ id: 1, lessons: [{ id: 1, progress: { status: 'complete' } }, { id: 2, progress: { status: 'incomplete' } }] }, { id: 2, lessons: [{ id: 3, status: 'complete' }] }];
+  assert.deepEqual(P.countLessons(sections), { done: 2, total: 3 });
+  assert.deepEqual(P.countLessons([]), { done: 0, total: 0 });
+  console.log('library lesson counts: ok');
+}
+{
+  // the time budget: slow courses are skipped, not waited for; a course they are not in (404) is just left out
+  const P = await import('../../lib/library/progress.js');
+  const saved = process.env.CIRCLE_HEADLESS_TOKEN; process.env.CIRCLE_HEADLESS_TOKEN = 'test';
+  const read = async (email, id) => {
+    if (id === 3) { const e = new Error('not found'); e.status = 404; throw e; }
+    if (id === 4) await new Promise(r => setTimeout(r, 500));
+    return [{ id: 1, lessons: [{ id: 1, progress: { status: id === 1 ? 'complete' : 'incomplete' } }] }];
+  };
+  const t0 = Date.now();
+  const r = await P.courseProgress('m@example.com', [1, 2, 3, 4, '1', 'x'], { budgetMs: 150, at: 2, read });
+  assert.ok(Date.now() - t0 < 400, 'did not wait for the slow course');
+  assert.deepEqual(r.progress, { 1: { done: 1, total: 1 }, 2: { done: 0, total: 1 } });
+  delete process.env.CIRCLE_HEADLESS_TOKEN;
+  assert.deepEqual(await P.courseProgress('m@example.com', [1], { read }), { progress: {}, unavailable: true }, 'no Circle member API: nothing, quietly');
+  if (saved) process.env.CIRCLE_HEADLESS_TOKEN = saved;
+  console.log('library progress budget: ok');
+}

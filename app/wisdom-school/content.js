@@ -67,7 +67,7 @@ const DEFAULTS = {
     title: 'The Scattered Mind in the <em>Modern World</em>',
     teacher: 'Dr. Joe Loizzo',
     role: 'Psychiatrist, Buddhist scholar and founder of the Nalanda Institute for Contemplative Science',
-    image: '',
+    image: '/img/wisdom-2027/joe-loizzo.webp',
     summary: [
       'Why does the mind keep slipping away from the life in front of it? Dr. Joe Loizzo opens the Attention Project by laying the oldest maps of distraction beside the newest. Yoga’s account of the restless mind and the Buddhist image of the “monkey mind” sit next to what neuroscience now tells us about mind-wandering, stress and the brain’s default network.',
       'From there he asks what screens, feeds and constant alerts are doing to a nervous system that was already inclined to scatter, and why the contemplative traditions treat noticing that scatter as the first real act of practice. The evening closes with a short guided practice for gathering the mind, and time for your questions.',

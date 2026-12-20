@@ -28,6 +28,17 @@ export const entryCard = o => ({
 export function upcomingPrograms(today, wisdomEvents = [], items = []) {
   const keynote = wisdomEvents.find(e => e.date === KEYNOTE_DATE);
   const list = [
+    // Kept here as well (Dec 20 2026): the Ops entry's start date is "Jan 1–5", not a date, so it dropped off the strip. The Ops entry
+    // replaces this card as soon as it is marked for Upcoming Programs with a start date (same page, so only one shows).
+    {
+      id: 'meditation-resolution', date: '2027-01-01', time: '9am ET',
+      label: 'Special Event · New Year’s Challenge',
+      title: 'Meditation Resolution',
+      promise: 'Begin 2027 in practice: five guided meditations on dhāraṇā, dhyāna and samādhi, and five lectures on how the world’s traditions have practised them.',
+      meta: 'Jan 1–5 · 5 meditations · 5 lectures · live on Zoom',
+      price: 'Pay what you can', cta: 'Save your spot',
+      href: '/lp/meditation-resolution', cover: '/mr27/collage-01.webp',
+    },
     {
       id: 'attention-project-keynote', date: KEYNOTE_DATE, time: String(keynote?.time || '').trim(),
       label: 'Opening Keynote · The Attention Project',

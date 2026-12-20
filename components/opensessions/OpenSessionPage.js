@@ -34,6 +34,17 @@ export default async function OpenSessionPage({ n, lp, c }) {
     ? <a className={className} href={checkout}>{children}</a>
     : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;
   const buy = pastAll ? `Get all eight — $${OPEN_SESSIONS.all}` : past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
+  // On our Stripe checkout a single ticket's recording is in the buyer's library for a week, and past recordings come with all eight:
+  // the shared lines that still speak of Circle say so instead
+  const stripe = !!(offer || pastAll);
+  const SWAP = { 'The full recording, posted on the session page in Circle': 'The recording in your library for 7 days afterwards',
+    'The full 2.5-hour recording in Circle': 'The recording in your library for good, with all eight Open Sessions' };
+  const includes = stripe ? c.includes.map(x => SWAP[x] || x) : c.includes;
+  const FAQ = {
+    'What if I can’t make it live?': 'Book anyway. After the session its recording opens in your library for 7 days. Upgrade to all eight and it stays for good.',
+    'Can I still join?': `Yes. It was recorded on ${longDate(s.sat)}, and its recording now comes with all eight Open Sessions: get all eight and it’s in your library at once, with every session still to come.`,
+  };
+  const faq = stripe ? c.faq.map(([q, a]) => [q, FAQ[q] || a]) : c.faq;
   const photo = PHOTOS[s.teacher];
   const when = past ? `${longDate(s.sat)} (recorded)` : longDate(s.sat);
 
@@ -129,7 +140,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
             : <div key={x.n} className={here ? 'here' : 'soon'} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
         {offer && <div className="os-allbar"><p><b>All {all.length} Open Sessions for {`$${OPEN_SESSIONS.all}`}</b> instead of {`$${OPEN_SESSIONS.seat}`} each: this one, every recording so far and every session still to come.</p>
-          <SeatButton className="btn btn-primary" all>Get all {all.length}</SeatButton></div>}
+          <div className="os-btns"><SeatButton className="btn btn-primary" all>Get all {all.length}</SeatButton><a className="btn btn-ghost" href="/lp/open-sessions">About the series</a></div></div>}
       </div></section>
 
       <section className="os-sec"><div className="wrap os-teacher">
@@ -140,9 +151,9 @@ export default async function OpenSessionPage({ n, lp, c }) {
       <section className="os-sec os-sand" id="join"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Join</span><h2>One Saturday, <em>or the whole year</em></h2></div></div>
         <div className="os-tickets">
-          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>{past ? 'This recording' : 'This Saturday'}</span>
-            <div className="amt">{price}</div>
-            <ul>{c.includes.map(x => <li key={x}>{x}</li>)}<li>Full refund within 30 days</li></ul>
+          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>{pastAll ? 'All eight, with this recording' : past ? 'This recording' : 'This Saturday'}</span>
+            <div className="amt">{pastAll ? `$${OPEN_SESSIONS.all}` : price}</div>
+            <ul>{includes.map(x => <li key={x}>{x}</li>)}<li>Full refund within 30 days</li></ul>
             <Cta className="btn btn-ghost" >{buy}</Cta></article>
           <article className="os-ticket dark"><span className="os-eyebrow">Sādhana School · the year</span>
             <div className="amt">$1,797</div>
@@ -154,7 +165,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
 
       <section className="os-sec"><div className="wrap">
         <h2 style={{ marginBottom: 28 }}>Questions</h2>
-        <div className="os-faq">{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <div className="os-faq">{faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div></section>
 
       <section className="os-sec os-close"><div className="wrap">

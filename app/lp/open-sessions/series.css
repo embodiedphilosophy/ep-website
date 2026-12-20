@@ -1,0 +1,52 @@
+/* The whole-series page (/lp/open-sessions). Builds on components/opensessions/os.css; every class here starts with sr-. */
+.sr-price{background:rgba(0,0,0,.18);border:1px solid rgba(217,179,106,.55);padding:30px;display:flex;flex-direction:column;gap:14px}
+.sr-price>.os-eyebrow{margin:0}
+.sr-price>.amt,.sr-best>.amt,.sr-yp .amt{font-family:var(--font-serif);font-size:64px;line-height:1;display:flex;align-items:baseline;gap:14px}
+.sr-price>.amt s,.sr-best>.amt s,.sr-yp .amt s{font-size:24px;opacity:.6}
+.sr-price>p{margin:0;font-size:15px;line-height:1.55;color:rgba(250,245,235,.86)}
+.sr-price>.btn{align-self:flex-start}
+.sr-price>.more{color:var(--gold);font-weight:600;font-size:14px;text-decoration:none}
+.sr-facts .sr-n{font-size:clamp(40px,4.4vw,58px);line-height:1;color:var(--gold)}
+.sr-arc{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.sr-arc>div{border-top:1px solid rgba(250,245,235,.28);padding-top:20px}
+.sr-arc span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--gold)}
+.sr-arc h3{font-size:30px;margin:10px 0 8px}
+.sr-arc p{margin:0;font-size:15.5px;line-height:1.6;color:rgba(250,245,235,.82)}
+.sr-tiers{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:stretch}
+.sr-tiers .os-ticket>.more{margin-top:auto;font-weight:600;font-size:14px;color:var(--terra);text-decoration:none}
+.sr-best{outline:2px solid var(--gold);outline-offset:-8px}
+.sr-best .amt{margin:6px 0 16px}
+.sr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sr-row .os-eyebrow{margin:0}
+.sr-badge{background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px}
+.sr-yp{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid var(--line)}
+.sr-yp .l{background:var(--cream);padding:clamp(28px,3.4vw,48px)}
+.sr-yp .l h3{font-size:clamp(32px,3.2vw,44px);line-height:1.08;margin:0 0 18px}
+.sr-yp .l h3 em{color:var(--terra)}
+.sr-yp ol{list-style:none;margin:0 0 18px;padding:0}
+.sr-yp ol li{display:flex;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:16.5px}
+.sr-yp ol li span{flex:none;width:30px;font-family:var(--font-serif);font-size:18px;color:var(--terra)}
+.sr-yp .fac{font-size:14px;line-height:1.6;color:var(--ink-soft);margin:0}
+.sr-yp .fac b{color:var(--ink);margin-right:6px}
+.sr-yp .r{background:var(--ink);color:var(--ivory);padding:clamp(28px,3.4vw,48px);display:flex;flex-direction:column;gap:16px}
+.sr-yp .r .os-eyebrow{color:var(--gold);margin:0}
+.sr-yp .r>ul{list-style:none;margin:0;padding:0;font-size:15px}
+.sr-yp .r>ul li{padding:5px 0 5px 20px;position:relative;color:rgba(250,245,235,.9)}
+.sr-yp .r>ul li:before{content:'';position:absolute;left:2px;top:12px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.sr-yp .tot{margin:auto 0 0;padding-top:16px;border-top:1px solid rgba(250,245,235,.2);font-size:15px;color:rgba(250,245,235,.85)}
+.sr-yp .tot b{color:var(--ivory)}
+.sr-yp .r>.btn{align-self:flex-start}
+.sr-teachers{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.sr-teachers>div{display:flex;gap:24px;align-items:flex-start}
+.sr-teachers img{flex:none;width:160px;height:200px;object-fit:cover;object-position:50% 25%}
+.sr-teachers h3{font-size:32px;margin:0 0 10px}
+.sr-teachers p{margin:0;font-size:15.5px;line-height:1.65;color:var(--ink-soft)}
+@media (max-width:900px){
+  .sr-arc{grid-template-columns:1fr 1fr}
+  .sr-tiers,.sr-yp,.sr-teachers{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .sr-arc{grid-template-columns:1fr}
+  .sr-teachers>div{flex-direction:column}
+  .sr-teachers img{width:140px;height:170px}
+}

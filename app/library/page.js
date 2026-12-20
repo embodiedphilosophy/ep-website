@@ -7,11 +7,11 @@ import { usesStripeCheckout, OPEN_SESSIONS_ALL } from '@/lib/purchases/stripecou
 import { longDate } from '@/components/opensessions/data';
 import Buy from './Buy';
 
-// "My library" for the Open Sessions (lib/opensessions/library.js): what someone has, open; everything else visible, locked, with what it
+// "My library" for the SLBT Workshops (lib/opensessions/library.js): what someone has, open; everything else visible, locked, with what it
 // would add. Single tickets: the live session, then the recording for seven days. All eight: every recording, for good.
 // Reached through /api/library/enter (after paying, or from our emails). Never indexed.
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'My library · The Open Sessions — Embodied Philosophy', robots: { index: false, follow: false } };
+export const metadata = { title: 'My library · The SLBT Workshops — Embodied Philosophy', robots: { index: false, follow: false } };
 
 const LockI = () => <svg width="15" height="16" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>;
 const Tick = () => <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg>;
@@ -42,7 +42,7 @@ export default async function Library({ searchParams }) {
   const name = t?.first ? t.first : '';
   const upgradeNote = st.credit ? `$${ALL}, less the $${st.credit} you’ve paid` : 'Every Saturday of the year, for good';
   const allBuy = (cls, label) => allOn && !st.series
-    ? <Buy course={OPEN_SESSIONS_ALL} amount={st.upgrade} email={email} className={cls} title="All eight Open Sessions" price={`$${st.upgrade}`}
+    ? <Buy course={OPEN_SESSIONS_ALL} amount={st.upgrade} email={email} className={cls} title="All eight SLBT Workshops" price={`$${st.upgrade}`}
         line={`Every Saturday of 2026–27: the ones still to come, live on Zoom, and every recording in your library, for good.${st.credit ? ` Your $${st.credit} counts toward it.` : ''}`}>{label}</Buy>
     : null;
 
@@ -50,7 +50,7 @@ export default async function Library({ searchParams }) {
     <div className="os lib">
       <header className="lib-head"><div className="wrap lib-head-in">
         <div>
-          <span className="os-eyebrow">My library · The Open Sessions 2026–27</span>
+          <span className="os-eyebrow">My library · The SLBT Workshops 2026–27</span>
           <h1>{!signedIn ? <>Your <em>library</em></> : q?.welcome ? <>You’re in{name ? <>, <em>{name}.</em></> : <em>.</em>}</> : <>Welcome back{name ? <>, <em>{name}.</em></> : <em>.</em>}</>}</h1>
         </div>
         {signedIn && <div className="lib-pips"><div>{st.sessions.map(s => <span key={s.n} className={s.have ? 'on' : ''} />)}</div><p>{st.series ? 'All eight, for good' : `${mine.length} of 8 open`}</p></div>}
@@ -58,11 +58,11 @@ export default async function Library({ searchParams }) {
 
       {!signedIn ? (
         <section className="wrap lib-out">
-          <p className="lib-lede">This is where your Open Sessions live: the Saturdays you’ve booked, their recordings, and the rest of the year’s thread.
+          <p className="lib-lede">This is where your SLBT Workshops live: the Saturdays you’ve booked, their recordings, and the rest of the year’s thread.
             {q?.in === 'no' ? ' That link didn’t open your library, so here is how to get in.' : ''}</p>
-          <ol className="lib-how"><li><b>Bought a ticket?</b> Open the link in any email from us about your Open Session. It brings you straight here, on any device.</li>
+          <ol className="lib-how"><li><b>Bought a ticket?</b> Open the link in any email from us about your SLBT Workshop. It brings you straight here, on any device.</li>
             <li><b>Just paid?</b> You’ll have been brought here automatically. If not, the email from Stripe and ours both have the way in.</li>
-            <li><b>In Sādhana School?</b> Your Open Sessions are in Circle. <a href="https://ss.embodiedphilosophy.com">Open Circle →</a></li></ol>
+            <li><b>In Sādhana School?</b> Your SLBT Workshops are in Circle. <a href="https://ss.embodiedphilosophy.com">Open Circle →</a></li></ol>
           <div className="lib-grid lib-grid-out">{st.sessions.map(s => <Card key={s.n} s={s} seat={seatOn(s)} email="" />)}</div>
           <div className="lib-row">{allBuy('lib-btn lib-btn-p', `Get all eight — $${ALL}`)}<a className="lib-link" href="/lp/slbt-workshops">About the series →</a></div>
         </section>
@@ -79,7 +79,7 @@ export default async function Library({ searchParams }) {
           </aside>
 
           <main className="lib-main">
-            <span className="os-eyebrow">Open Session {cur.rn} · {cur.have ? STATE_LINE[cur.state](cur) : 'Not in your library yet'}</span>
+            <span className="os-eyebrow">SLBT Workshop {cur.rn} · {cur.have ? STATE_LINE[cur.state](cur) : 'Not in your library yet'}</span>
             <h2>{cur.title}</h2>
             <p className="lib-sub">{cur.sub} · with {cur.teacher}</p>
             <Stage s={cur} video={video} allBuy={allBuy} seat={seatOn(cur)} email={email} st={st} />

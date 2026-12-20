@@ -288,6 +288,44 @@
   .su-page .su-apply-done h2{font-size:36px}
   .su-page .su-submit .btn, .su-page .su-next .btn{width:100%;justify-content:center}
 }
+
+/* 2027–28 application: five steps, step list on the left (after the Acharya School /apply prototype) */
+.su-page .su-stepper{display:grid;grid-template-columns:260px 1fr;gap:48px;align-items:start;scroll-margin-top:96px}
+.su-page .su-stepper > *{min-width:0}
+.su-page .su-steps-nav{position:sticky;top:96px;border-top:3px solid var(--terra);padding-top:20px}
+.su-page .su-steps-nav ol{list-style:none;margin-top:16px;border-top:1px solid var(--line)}
+.su-page .su-steps-nav li{border-bottom:1px solid var(--line)}
+.su-page .su-steps-nav button{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:center;width:100%;padding:13px 4px;cursor:pointer;font-size:15px;color:var(--ink-soft)}
+.su-page .su-steps-nav button:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.su-page .su-steps-nav .n{font-family:var(--font-serif);font-size:20px;font-weight:600;color:var(--ochre);min-width:26px}
+.su-page .su-steps-nav li.ok .n{color:var(--pine)}
+.su-page .su-steps-nav li.now button{color:var(--ink);font-weight:600}
+.su-page .su-steps-nav li.now .n{color:var(--terra)}
+.su-page .su-saved{font-size:13px;color:var(--ink-soft);margin-top:14px}
+.su-page .su-block-head .num{font-style:normal;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;min-width:auto;white-space:nowrap}
+.su-page .su-count{font-size:12.5px;color:var(--ink-soft)}
+.su-page .su-step-btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.su-page .su-step-btns .btn-primary{margin-left:auto}
+.su-page .su-later{font-size:13px;color:var(--ink-soft);flex:1;min-width:200px}
+.su-page .su-review-step{border-top:1px solid var(--line);padding-top:14px}
+.su-page .su-review-head{display:flex;justify-content:space-between;align-items:baseline}
+.su-page .su-review-head h3{font-size:22px}
+.su-page .su-link{all:unset;cursor:pointer;color:var(--terra);font-size:14px;font-weight:600;text-decoration:underline}
+.su-page .su-review dl > div{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:7px 0;font-size:14px}
+.su-page .su-review dt{color:var(--ink-soft)}
+.su-page .su-review dd{color:var(--ink);overflow-wrap:anywhere}
+.su-page .su-review dd.none{color:var(--ink-soft);font-style:italic}
+@media (max-width:980px){
+  .su-page .su-stepper{grid-template-columns:1fr;gap:24px}
+  .su-page .su-steps-nav{position:static}
+  .su-page .su-steps-nav ol{display:flex;overflow-x:auto;border-top:0;gap:6px}
+  .su-page .su-steps-nav li{border:1px solid var(--line);border-radius:3px;flex:none}
+  .su-page .su-steps-nav button{padding:8px 12px;font-size:13.5px}
+}
+@media (max-width:680px){
+  .su-page .su-review dl > div{grid-template-columns:1fr;gap:2px}
+  .su-page .su-step-btns .btn-primary{width:100%;justify-content:center;margin-left:0}
+}
 @media (prefers-reduced-motion:reduce){
   .su-page *{transition:none!important}
 }

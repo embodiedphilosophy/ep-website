@@ -24,6 +24,23 @@ const uri = (buf, type = 'png') => `data:image/${type};base64,${buf.toString('ba
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const GROUNDS = ['navy', 'vermilion', 'black', 'slate'];
 
+// The cards' own wording and paintings for The Path of Recognition (Jacob, Dec 20 2026), by season name. These win over
+// Ops' Seasons tab for the card only (the Sādhana School page still shows that tab). A painting is a Kalighat cutout in
+// lib/sscards/cut, or the address of a picture (drawn framed; if it can't be fetched, the season's cutout from Ops is used).
+const CARD = {
+  fall: { title: 'The Heart of Recognition', img: 'mirror' },
+  winter: { title: 'The Many Faces of Kālī', img: 'https://openaccess-cdn.clevelandart.org/2003.110.a/2003.110.a_web.jpg' },
+  spring: { title: 'The Philosophy of Poetry', img: 'woman-music' },
+  summer: { title: 'The Sahṛdaya Meditation Summer Retreat', img: 'yogi-padmasana' },
+};
+// A picture from elsewhere, fetched once and kept (4 seconds at most)
+async function remote(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  const type = r.headers.get('content-type') || '';
+  if (!r.ok || !/image\/(jpeg|png)/.test(type)) throw new Error(`picture ${r.status}`);
+  return { buf: Buffer.from(await r.arrayBuffer()), type: type.includes('png') ? 'png' : 'jpeg' };
+}
+
 export async function GET(req) {
   const q = new URL(req.url).searchParams;
   const k = slug(q.get('k') || 'year');
@@ -39,7 +56,11 @@ export async function GET(req) {
   const s = seasons.find(x => slug(x.key) === k);
   const yearCard = !s;
   const schoolYear = String((s || seasons[0])?.school_year || '').trim();
-  const img = yearCard ? 'holyman-tigers' : (s.image || 'mirror');
+  const season = yearCard ? '' : slug(s.key).split('-')[0];
+  const card = CARD[season] || {};
+  const title = yearCard ? '' : String(card.title || s.title || '').trim();
+  const opsImg = yearCard ? 'holyman-tigers' : (s.image || 'mirror');
+  const want = card.img || opsImg;
   const ground = GROUNDS.includes(yearCard ? 'vermilion' : s.ground) ? (yearCard ? 'vermilion' : s.ground) : 'slate';
   const big = yearCard ? (schoolYear || 'The Year') : String(s.key).split(/\s+/)[0];
   const at = yearCard ? -1 : seasons.findIndex(x => x.key === s.key);
@@ -49,8 +70,12 @@ export async function GET(req) {
     once('f2', () => file('lib/ce/fonts/Cormorant-MediumItalic.ttf')),
     once('f3', () => file('lib/ce/fonts/Inter-SemiBold.ttf')),
     once(`g-${ground}`, () => file('lib/sscards/grounds', `${ground}.png`)),
-    once(`c-${img}`, () => file('lib/sscards/cut', `${img}.png`).catch(() => file('lib/sscards/cut/mirror.png'))),
+    /^https:\/\//.test(want)
+      ? once(`r-${want}`, () => remote(want)).catch(() => file('lib/sscards/cut', `${opsImg}.png`).catch(() => file('lib/sscards/cut/mirror.png')))
+      : once(`c-${want}`, () => file('lib/sscards/cut', `${want}.png`).catch(() => file('lib/sscards/cut/mirror.png'))),
   ]);
+  // A fetched painting is drawn framed on the square; a cutout spills over it
+  const framed = !!cut?.buf, art = framed ? uri(cut.buf, cut.type) : uri(cut);
   const ring = RINGS[ground] || '#EBA329';
   const ringUri = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="${RING_PATH}" fill="none" stroke="${ring}" stroke-width="1.4" stroke-linecap="round"/></svg>`).toString('base64')}`;
   const caps = { fontFamily: 'Inter', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 4 };
@@ -63,12 +88,15 @@ export async function GET(req) {
         <img src={uri(groundPng)} width={440} height={420} style={{ position: 'absolute', left: 0, top: 0, borderRadius: 3 }} />
         <img src={ringUri} width={250} height={250} style={{ position: 'absolute', right: 22, top: 24, opacity: 0.9 }} />
       </div>
-      <img src={uri(cut)} width={430} height={540} style={{ position: 'absolute', left: 95, top: 70, objectFit: 'contain', objectPosition: 'bottom' }} />
+      {framed
+        ? <img src={art} width={360} height={470} style={{ position: 'absolute', left: 130, top: 115, objectFit: 'contain', border: `6px solid ${IVORY}`, boxShadow: '4px 6px 0 rgba(0,0,0,0.28)' }} />
+        : <img src={art} width={430} height={540} style={{ position: 'absolute', left: 95, top: 70, objectFit: 'contain', objectPosition: 'bottom' }} />}
       {/* The words */}
       <div style={{ position: 'absolute', left: 620, top: 0, width: 520, height: H, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ ...caps, fontSize: 24, color: TERRA }}>Sādhana School</div>
-        <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: yearCard ? 132 : 150, lineHeight: 0.95, marginTop: 18 }}>{big}</div>
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 34 }}>
+        <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: yearCard ? 132 : 120, lineHeight: 0.95, marginTop: 16 }}>{big}</div>
+        {title ? <div style={{ fontFamily: 'Cormorant', fontWeight: 600, fontSize: title.length > 28 ? 44 : 52, lineHeight: 1.05, marginTop: 14, color: INK }}>{title}</div> : null}
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: title ? 28 : 34 }}>
           {seasons.slice(0, 4).map((x, i) => {
             const now = i === at;
             return (
@@ -79,7 +107,7 @@ export async function GET(req) {
             );
           })}
         </div>
-        <div style={{ fontFamily: 'Cormorant', fontStyle: 'italic', fontSize: 50, color: TERRA, marginTop: 34, borderTop: `2px solid ${OCHRE}`, paddingTop: 22, lineHeight: 1.1 }}>{theme}</div>
+        <div style={{ fontFamily: 'Cormorant', fontStyle: 'italic', fontSize: title ? 42 : 50, color: TERRA, marginTop: title ? 24 : 34, borderTop: `2px solid ${OCHRE}`, paddingTop: 22, lineHeight: 1.1 }}>{theme}</div>
       </div>
     </div>,
     {

@@ -68,7 +68,8 @@ export default function Pricing({ initial }) {
   const any = rooms[0];
   const early = any && any.tier === 'early' && any.earlyUntil ? longDate(any.earlyUntil) : '';
   const due = any?.balanceDue ? longDate(any.balanceDue) : '';
-  const special = rooms.find(r => r.code); // the code worked: a smaller deposit for this guest
+  const special = rooms.find(r => r.code && r.depositStandard); // the code worked: a smaller deposit for this guest
+  const discounted = rooms.find(r => r.code && r.discount); // or a private discount off the room price
 
   return (
     <section className="ww-pricing" id="pricing">
@@ -80,6 +81,7 @@ export default function Pricing({ initial }) {
           {early ? ` Early rates apply until ${early}.` : ''}
         </p>
         {special && <p className="ww-left" style={{ marginTop: 16 }}><span aria-hidden="true" />Your private early-bird offer is applied: a {usd(special.deposit)} deposit instead of {usd(special.depositStandard)}. The room price stays the same.</p>}
+        {discounted && <p className="ww-left" style={{ marginTop: 16 }}><span aria-hidden="true" />Your private {usd(discounted.discount)} discount is applied: the prices below already include it.</p>}
         <div className="ww-rooms">
           {cardsOf(rooms).map(card => {
             const r = card.members.find(m => m.room_type === pick[card.key]) || card.members.find(m => !(m.places > 0 && m.left <= 0)) || card.members[0];

@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Cult or Community? Authority, Consent and Dependency in Spiritual Groups — Embodied Philosophy',
-  description: 'Open Session VII, Saturday May 8, 2027, 10am ET. Spiritual autonomy, consent, and how to tell when a community has tipped, rooted in svātantrya, the freedom the tradition puts at the heart of consciousness.',
+  description: 'SLBT Workshop VII, Saturday May 8, 2027, 10am ET. Spiritual autonomy, consent, and how to tell when a community has tipped, rooted in svātantrya, the freedom the tradition puts at the heart of consciousness.',
   openGraph: { images: ['/two-lovers.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function CultOrCommunity() {
     intro: [
       'Most teachers want community, and most students come looking for it. Belonging is part of what makes a practice last. It is also where things go wrong: the group that starts to need its teacher too much, the teacher who starts to need the group, the quiet shift from shared practice to control.',
       'The tradition has something unexpected to offer here. Its first principle is freedom. Kṣemarāja opens the Pratyabhijñāhṛdaya with awareness that is svatantra, its own, depending on nothing. A community built on that can’t ask anyone to hand their freedom over.',
-      'This Open Session is about building groups that stay free, and noticing early when one isn’t.',
+      'This SLBT Workshop is about building groups that stay free, and noticing early when one isn’t.',
     ],
     verse: { deva: 'चितिः स्वतन्त्रा विश्वसिद्धिहेतुः', iast: 'citiḥ svatantrā viśvasiddhihetuḥ', en: 'Awareness, free, is the cause of the world’s coming to be.', cite: 'Pratyabhijñāhṛdaya 1' },
     room: 'Your community is growing. People quote you. Someone asks your permission to change jobs. When did belonging tip?',

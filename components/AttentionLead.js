@@ -103,7 +103,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
             </div>
             <div className="a-stack" style={{ gap: 10 }}>
               <p className="a-t">{showTitle}</p>
-              {question && <p className="a-q">“{question}”</p>}
+              {question && <p className="a-q">“{String(question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
               {month && e.title !== month.title && <p className="a-lbl">{kind === 'seminar' ? 'Weekend seminar' : 'Next live'}: {e.title}</p>}
               <p className="a-lbl a-mute">{[longDate(e.date), e.time, copy.where].filter(Boolean).join(' · ')}{e.teachers ? ` · with ${e.teachers}` : ''}</p>
             </div>
@@ -213,7 +213,7 @@ function LectureRow({ lectures, now, startDate, copy = {}, where }) {
             <div className="a-stack" style={{ gap: 16 }}>
               <p className="a-lbl a-red">{l.eyebrow}</p>
               {!l.card && <h3 className="a-st" dangerouslySetInnerHTML={{ __html: l.title }} />}
-              {!l.card && l.question && <p className="a-q">“{l.question}”</p>}
+              {!l.card && l.question && <p className="a-q">“{String(l.question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
               {l.teacher && (
                 <p className="a-lbl att-who">
                   {l.card && l.photo && <img src={l.photo} alt="" width="52" height="52" loading="lazy" />}

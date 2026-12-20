@@ -259,7 +259,7 @@ export default async function WisdomSchool() {
                           <div className="a-m"><span>{MON[n - 1]}</span>{(now || past) && <span className="a-tag">{now ? year.now_tag : year.past_tag}</span>}</div>
                           <div className="a-stack" style={{ gap: 6 }}>
                             <p className="a-t">{m.title}</p>
-                            {m.question && <p className="a-q">“{m.question}”</p>}
+                            {m.question && <p className="a-q">“{String(m.question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
                             {note && <p className="a-p">{note}</p>}
                           </div>
                         </div>
@@ -330,7 +330,7 @@ export default async function WisdomSchool() {
         const certs = (hubCfg.circle?.certificates || []).map(c => c.title).filter(Boolean);
         const stat = t => t.replace('{pathways}', pathways.length).replace('{hours}', site.libraryHours ?? '').replace('{certs}', certs.length);
         const card = p => {
-          const body = <><p className="a-q">“{p.question}”</p><p className="a-t">{p.title}</p>{Number(p.ce_hours) > 0 && <p className="a-lbl a-red">{p.ce_hours} CE hours</p>}</>;
+          const body = <><p className="a-q">“{String(p.question).replace(/^["“”]+|["“”]+$/g, '')}”</p><p className="a-t">{p.title}</p>{Number(p.ce_hours) > 0 && <p className="a-lbl a-red">{p.ce_hours} CE hours</p>}</>;
           return p.link ? <a key={p.title} href={p.link}>{body}</a> : <div key={p.title}>{body}</div>;
         };
         const plusHref = site.links.wisdomPlusJoin || '#join';

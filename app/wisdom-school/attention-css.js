@@ -328,4 +328,29 @@ export const ATT_CSS = `
 .att-final{background:var(--navy)}
 .att-card{background:var(--paper2)}
 .att-final .a-t em{color:var(--peach)}
+
+/* ── Soft Spectrum, part 2 (Dec 20 2026): places where the first pass didn't carry through ── */
+/* Two ways: real cards again, with readable text on the navy one */
+.att .att-quiet .a-card{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:32px 32px 30px;gap:14px}
+.att .att-quiet .a-card.a-deep{background:var(--navy);border-color:var(--navy);color:#fff}
+.att .att-quiet .a-deep .a-lbl.a-red{color:var(--peach)}
+.att .att-quiet .a-deep .a-pr small,.att .att-quiet .a-deep .a-p{color:#C9CEE6}
+.att .att-quiet .a-deep li{border-color:rgba(255,255,255,.16)}
+.att .att-quiet .a-card.a-deep .a-b{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+/* The year's rhythm: cream cards on the navy band keep dark text */
+.att .att-rhythm .a-card .a-p{color:var(--mute)}
+.att .att-rhythm .a-card .a-red{color:var(--red)}
+/* Lecture carousel: art and text side by side from the top, no floating gap; the teacher line in plain text */
+.att .att-slide.has-card{grid-template-columns:1fr 1fr;align-items:start;gap:40px}
+.att .att-slide .att-who{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.att .att-slide .att-who .a-mute{color:var(--mute)}
+/* Plus pricing card and the closing band: labels and buttons visible on navy */
+.att .att-plan.a-deep .a-red{color:var(--peach)}
+.att .att-plan.a-deep .a-amt small{color:#C9CEE6}
+.att .att-plan.a-deep .a-ticks li{border-color:rgba(255,255,255,.16)}
+.att .att-final .a-b.a-inkb{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+.att .att-final .a-lbl{color:#C9CEE6}
+/* Symposium band: the ground matches its artwork, so the picture doesn't sit in a clashing box */
+.att .a-sec.a-night.att-medres{background:#2A234E}
+@media(max-width:960px){.att .att-slide.has-card{grid-template-columns:1fr;gap:26px}}
 `;

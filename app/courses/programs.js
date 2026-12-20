@@ -51,7 +51,7 @@ export function upcomingPrograms(today, wisdomEvents = [], items = []) {
         : `${String(lecture.public_note || lecture.note || '').trim() ? `“${String(lecture.public_note || lecture.note).trim()}” ` : ''}This month’s live lecture in The Attention Project.`,
       meta: `Wisdom School ${ly} · live on Zoom, recorded`,
       price: 'With Wisdom School', cta: 'Become a Member',
-      href: `/wisdom-school?event=${lecture.date}`, cover: cardUrl(ly, lm, lTitle), coverBg: '#EEE9DE',
+      href: `/wisdom-school?event=${lecture.date}`, cover: `${cardUrl(ly, lm, lTitle)}&s=tile`, coverBg: '#EEE9DE', coverFit: 'cover',
     }] : []),
     {
       id: 'many-faces-of-kali', date: '2027-01-27', time: '9am ET',

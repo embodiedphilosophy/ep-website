@@ -45,11 +45,11 @@ export default function OpenSessionsSeries() {
       <Fonts />
       <Strip />
 
-      <section className="os-hero"><div className="wrap">
+      <section className="os-hero sr-hero"><div className="wrap">
         <span className="os-eyebrow">The Open Sessions · the whole series · November 2026 to May 2027</span>
         <div className="os-hero-top">
           <div><h1>Eight Saturdays on teaching, <em>ancient and modern.</em></h1>
-            <p className="os-lede" style={{ marginTop: 22 }}>Every Open Session of the Sādhana School year in one place: eight questions every teacher meets, each answered from the texts and from the room. {status}</p></div>
+            <p className="os-lede">Every Open Session of the Sādhana School year in one place: eight questions every teacher meets, each answered from the texts and from the room. {status}</p></div>
           <div className="sr-price">
             <span className="os-eyebrow">All eight sessions</span>
             <div className="amt">${O.all}<s>${full}</s></div>

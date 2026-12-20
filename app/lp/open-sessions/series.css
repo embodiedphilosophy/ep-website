@@ -50,3 +50,15 @@
   .sr-teachers>div{flex-direction:column}
   .sr-teachers img{width:140px;height:170px}
 }
+/* Hero kept tight on desktop so the art banner (the leaf) sits wholly above the fold on a laptop screen */
+.sr-hero .os-lede{margin:22px 0 0}
+@media (min-width:901px){
+  .sr-hero{padding-top:clamp(24px,3vw,36px)}
+  .sr-hero .os-hero-top{grid-template-columns:1.6fr 1fr;align-items:center}
+  .sr-hero h1{font-size:clamp(48px,5.4vw,80px);margin-top:10px}
+  .sr-hero .os-lede{margin-top:14px}
+  .sr-hero .sr-price{padding:22px 26px;gap:10px}
+  .sr-hero .sr-price>.amt{font-size:52px}
+  .sr-hero .os-leaf{margin-top:18px}
+  .sr-hero .os-leaf-c{aspect-ratio:16/3}
+}

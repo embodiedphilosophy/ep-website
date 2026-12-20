@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Beneath the Pose: Guiding Movement Practitioners into the Subtle — Embodied Philosophy',
-  description: 'Open Session I with Jacob Kyle, on demand. How to lead āsana- and fitness-trained practitioners from gross sensation into breath, prāṇa and subtle perception, without bypassing where they are.',
+  description: 'SLBT Workshop I with Jacob Kyle, on demand. How to lead āsana- and fitness-trained practitioners from gross sensation into breath, prāṇa and subtle perception, without bypassing where they are.',
   openGraph: { images: ['/yogi-padmasana.webp'] },
 };
 
@@ -20,7 +20,7 @@ export default function BeneathThePose() {
     intro: [
       'Most yoga in the West is taught as a physical practice: alignment, strength, flexibility, a good sweat. That’s a real gift. But for the traditions that gave us āsana, the pose was never the destination. It was a way of becoming steady enough to turn toward the breath, and through the breath, toward something subtler.',
       'So how do you lead someone who trusts their hamstrings more than any talk of “energy” across that threshold? Not by asking them to believe something, and not by skipping over the body they actually live in, but by refining the attention they already have.',
-      'This Open Session is about that threshold, and how to teach it.',
+      'This SLBT Workshop is about that threshold, and how to teach it.',
     ],
     verse: { deva: 'स्थिरसुखमासनम्', iast: 'sthira-sukham āsanam', en: 'Posture is steady and at ease.', cite: 'Yogasūtra 2.46' },
     room: 'Your 6pm vinyasa class. Forty mats, and they came to sweat. You have ninety seconds of śavāsana to turn them toward the breath.',

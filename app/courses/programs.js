@@ -24,7 +24,11 @@ export const entryCard = o => ({
   meta: [o.whenLabel, o.length, o.liveLabel].filter(Boolean).join(' · '),
   price: o.priceLabel, cta: ctaOf(o),
   href: o.pageUrl || `/courses/${o.id}`, cover: o.cover,
+  // A Sādhana School term gets its term card (the school's collage look, drawn from Ops → Seasons)
+  ...(o.programme === 'sadhana_school' && /^\d{4}-\d{2}/.test(o.next || '') ? { cover: `/api/card/sadhana?k=${termOf(o.next)}`, coverBg: '#FAF5EB', coverFit: 'cover' } : {}),
 });
+// The term a date falls in: Jan–Mar Winter, Apr–Jun Spring, Jul–Sep Summer, Oct–Dec Fall
+const termOf = d => `${['winter', 'spring', 'summer', 'fall'][Math.floor((+d.slice(5, 7) - 1) / 3)]}-${d.slice(0, 4)}`;
 
 export function upcomingPrograms(today, wisdomEvents = [], items = []) {
   // The next Wisdom School lecture (the first of the year is the Attention Project's opening keynote)
@@ -60,7 +64,7 @@ export function upcomingPrograms(today, wisdomEvents = [], items = []) {
       promise: 'An eight-week sādhana with the fierce Mother: scholars, practitioners and devotees each show you a different face of her.',
       meta: 'with Tova Olsson & Nataraj Chaitanya · 8 Wednesdays',
       price: '$497', cta: 'Enroll Now',
-      href: '/lp/many-faces-of-kali', cover: 'https://openaccess-cdn.clevelandart.org/2003.110.a/2003.110.a_web.jpg',
+      href: '/lp/many-faces-of-kali', cover: '/api/card/sadhana?k=winter-2027', coverBg: '#FAF5EB', coverFit: 'cover',
     },
   ];
   const fromOps = items.filter(o => o.upcoming && o.next && o.kind !== 'Workshop').map(entryCard); // workshops show below on their own

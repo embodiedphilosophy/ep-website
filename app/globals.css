@@ -1403,12 +1403,13 @@ nav.links .study-pop a:hover,nav.links .study-pop a[aria-current="page"]{backgro
 
 /* Homepage "The Path" refresh (Dec 2026): deep green ground, colour-coded cards with Kalighat art, matched teacher + reading-list boxes */
 .grain-ochre{background-color:#B07A22;background-image:radial-gradient(rgba(50,25,0,.4) .8px,transparent 1.3px),radial-gradient(rgba(255,240,200,.16) .7px,transparent 1.2px),radial-gradient(rgba(50,25,0,.26) 1.3px,transparent 1.9px);background-size:5px 5px,7px 7px,13px 13px;background-position:0 0,2px 3px,6px 1px}
-.path-fresh{background:var(--pine-soft);color:var(--ivory);border-top:1px solid rgba(185,138,62,.35)}
-.path-fresh .sec-head h2{color:#fff}
-.path-fresh .sec-head p{color:rgba(250,245,235,.72)}
+.path-fresh{background:#DFE6DD;color:var(--ink)}  /* pale sage (Dec 20 2026): a light ground under the dark green stats band */
+.path-fresh .sec-head h2{color:var(--ink)}
+.path-fresh .sec-head p{color:var(--ink-soft)}
+.path-fresh .eyebrow.light{color:var(--terra)}
 .path-fresh .path-grid{gap:22px}
-.path-fresh .tier{padding:0;border:none;border-radius:6px;overflow:hidden;background:var(--ivory);color:var(--ink);transition:transform .25s ease,box-shadow .25s ease}
-.path-fresh .tier:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.path-fresh .tier{padding:0;border:none;border-radius:6px;overflow:hidden;background:var(--ivory);color:var(--ink);box-shadow:0 0 0 1px rgba(30,26,20,.08);transition:transform .25s ease,box-shadow .25s ease}
+.path-fresh .tier:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(30,26,20,.16)}
 .path-fresh .tier-art{position:relative;height:170px;overflow:hidden}
 .path-fresh .tier-art .cut{position:absolute;right:8%;bottom:-6px;height:118%;width:auto;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.28));transition:transform .4s ease}
 .path-fresh .tier:hover .tier-art .cut{transform:translateY(-4px) rotate(-1.5deg)}
@@ -1430,10 +1431,10 @@ nav.links .study-pop a:hover,nav.links .study-pop a[aria-current="page"]{backgro
 .px-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
 .px-title{font-family:var(--font-serif),serif;font-size:25px;font-weight:600;line-height:1.2}
 .px-text{font-size:15px;line-height:1.55;margin-bottom:10px}
-.px-teach{border:1px solid var(--ochre);color:var(--ivory);transition:background .2s ease}
+.px-teach{border:1px solid var(--ochre);color:var(--ink);transition:background .2s ease}
 .px-teach:hover{background:rgba(185,138,62,.1)}
-.px-teach .px-eyebrow,.px-teach .px-go{color:#E9B872}
-.px-teach .px-text{color:rgba(250,245,235,.75)}
+.px-teach .px-eyebrow,.px-teach .px-go{color:#8A5E18}
+.px-teach .px-text{color:var(--ink-soft)}
 .px-teach .px-go{margin-top:auto;font-size:14.5px;font-weight:600}
 .px-teach .arw{display:inline-block;transition:transform .2s}
 .px-teach:hover .arw{transform:translateX(4px)}

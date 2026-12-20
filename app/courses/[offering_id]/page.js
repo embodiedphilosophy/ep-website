@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CoursePage({ params }) {
   const id = (await params).offering_id;
-  // An Open Session with its own landing page lives there: send the old course address to it
+  // An SLBT Workshop with its own landing page lives there: send the old course address to it
   const os = SESSIONS.find(s => s.course === id && s.page);
   if (os) redirect(`/lp/${os.page}`);
   const o = await getOffering(id).catch(() => null);
@@ -53,7 +53,7 @@ async function Offering({ o }) {
   const names = o.teachers.map(t => t.name);
   const t0 = o.teachers[0];
   const workshop = o.kind === 'Workshop';
-  // An Open Session sold through our own Stripe checkout: the panel's button opens the Save-your-seat popup (all eight, add-ons)
+  // An SLBT Workshop sold through our own Stripe checkout: the panel's button opens the Save-your-seat popup (all eight, add-ons)
   const seat = workshop ? openSessionOffer(o.id) : null;
   const s0 = o.sessions[0];
   const when = workshop && o.next ? `${longDate(o.next)}${s0?.when.includes('·') ? ` · ${s0.when.split('·').pop().trim()}` : ''}` : '';
@@ -119,7 +119,7 @@ async function Offering({ o }) {
               <div className="cl-pine">
                 <span className="k">Go further</span>
                 <span className="t">Every workshop, all year, with <em>Sādhana School</em></span>
-                <span className="d">The year-long programme includes all eight Open Sessions, plus the live seasons and the summer retreat online.</span>
+                <span className="d">The year-long programme includes all eight SLBT Workshops, plus the live seasons and the summer retreat online.</span>
                 <a href="/sadhana-school">See Sādhana School →</a>
               </div>
             )}

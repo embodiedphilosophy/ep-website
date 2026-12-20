@@ -20,6 +20,16 @@ const DEFAULTS = {
     // The event-led hero at the top (components/WisdomLead.js). It shows the next lecture or seminar from the Master Schedule,
     // or the one a monthly ad names (?event=the-scattered-mind). {kind} {title} {date} {month} are filled per session; the
     // ticket button and the "two ways" cards appear only when the session has a Registration URL (its one-time ticket).
+    // The Attention Project header (2027). The theme line and headline stay all year; the month block below them follows
+    // the next session. {n} = lectures already on demand, {lectures}/{are} agree with it, {theme} = the year's title.
+    headline: 'Take back your <em>attention.</em>',
+    tagline: '',
+    member_cta: 'Join for the year',
+    ticket_cta: 'Reserve this {kind} only',
+    see_year: 'See the year',
+    catch_first: 'You’re right on time: the year begins with this lecture. Join now and you’re in from the very first session.',
+    catch_mid: 'Joining now? You haven’t missed a thing. Each month stands on its own, and the {n} earlier {lectures} {are} waiting on demand:',
+    catch_last: 'The final month. Join now and the whole year is yours on demand, from',
     kicker_lecture: 'Live lecture · Wisdom School · {month}',
     kicker_seminar: 'Weekend seminar · Wisdom School',
     dek: 'A live lecture every month, Meditation Mondays every week and seasonal seminars, all recorded.',
@@ -48,22 +58,98 @@ const DEFAULTS = {
     member_button: 'Join Wisdom School',
   },
   // The sections below the hero (the evergreen design). Words only: sessions, months, prices, pathways and faculty are live.
+  // ——— The Attention Project sections (2027). Numbered labels are part of the design.
+  quotes: { label: 'From our students', items: ['The teachers have an encouraging style that invites me to open.|Jonah', 'I can be in a relationship with this life and its source in a profound, intimate way.|Turiya'] },
+  why: {
+    eyebrow: '01 — Why this year',
+    heading: 'We are living through a <em>famine</em> of attention.',
+    lead: 'Our attention is mined, sold and splintered by design. Feeds are built to keep us scrolling, notifications cut the day into fragments, and more and more of our thinking is handed to machines. What we lose is not only focus. It is presence, intimacy, and the capacity to be moved by what is in front of us.',
+    body: ['The contemplative traditions saw this coming. Long before the smartphone, yogis, monks, Stoics and Sufis described the restless mind with startling precision, and developed exact methods for gathering it: dhāraṇā, holding the mind in one place; prosochē, the Stoic discipline of attention; the prayer of the heart; mindful noticing.', 'In 2027 our theme is attention. Not attention as a productivity hack, but as the root of every contemplative path, the place where perception, ethics and love begin.'],
+    quote: 'Attention is the natural prayer of the soul.', quote_by: '— Nicolas Malebranche, 17th century',
+  },
+  cultivate: {
+    eyebrow: '02 — What you’ll cultivate',
+    heading: 'A year spent training the faculty everything else depends on.',
+    items: ['A daily meditation practice, guided each week by experienced teachers', 'The capacity to hold your attention, and to return when it wanders, without self-judgment', 'Fluency in how yoga, Buddhism, Stoicism, mystical Christianity, Sufism and neuroscience understand the mind', 'Freedom from the pull of the attention economy, without leaving the world', 'Deeper listening in your relationships, your work and your creative life', 'A way to meet boredom, distraction and restlessness as doorways rather than failures', 'Kindred spirits who take the inner life seriously', 'Every session recorded, so the year fits around a householder life'],
+  },
+  who: {
+    eyebrow: '03 — Who it’s for',
+    heading: 'For people whose inner life needs structure, not spectacle.',
+    body: ['Wisdom School is for seekers drawn to meditation, philosophy and the world’s wisdom traditions who want a coherent path rather than scattered insights, and depth without dogma. You may already feel the cost of a distracted life, but lack the practices, language and companionship to live differently.', 'It fits around householder life: work, relationships and everything else that asks for your attention.'],
+    yes_label: 'This is for you if', yes: ['you want a steady practice, not a peak experience', 'you are curious how different traditions train the mind', 'you want to stay engaged with the world, not retreat from it'],
+    no_label: 'It isn’t for you if', no: ['you are looking for quick fixes or instant enlightenment', 'you want spiritual entertainment or constant novelty', 'you want practices that bypass the complexity of real life'],
+  },
+  how: {
+    eyebrow: '04 — How the year works', heading: 'A rhythm for the whole year.',
+    aside: 'Join in any month. Everything you missed is waiting on demand.',
+    cards: ['Weekly|Meditation Mondays|A live guided meditation every Monday at 12pm ET, in five streams.', 'Monthly|Twelve lectures|One question to live with each month, explored across traditions by faculty and guests.', 'Quarterly|Weekend seminars|Longer experiential immersions that build your toolkit of contemplative methods.', 'Always|On demand|Every session recorded, plus a starter Learning Pathway, Meditation for Real Life.'],
+  },
+  movements: {
+    // One line per movement: Roman numeral|name|months. The months themselves come from the lectures and the Annual Themes tab.
+    items: ['I|Gathering the Mind|January – March', 'II|The Heart of Attention|April – June', 'III|Attention Between Us|July – September', 'IV|Awareness Itself|October – December'],
+    // A short description under each month (Mon|text), until the lecture has its own Summary
+    notes: [
+      'Jan|We begin where most of us live: scattered. With yoga’s account of the restless mind and the Buddhist “monkey mind,” we map how attention fragments, and why noticing it is the first act of practice.',
+      'Feb|How feeds, notifications and machines compete for the mind, and what the contemplative traditions offer as resistance: restraint, renunciation and the right use of attention.',
+      'Mar|Patañjali’s dhāraṇā, the Stoic prosochē and the Christian practice of recollection: the classical disciplines of placing the mind and keeping it there.',
+      'Apr|Mind-wandering in neuroscience and in the contemplative texts: not only an obstacle, but a window onto habit, memory and desire.',
+      'May|From bhakti and the prayer of the heart to the mystics who called attention a form of devotion: how sustained regard becomes care.',
+      'Jun|Somatic and Tantric approaches that bring attention back into the body, the breath and the textures of ordinary experience.',
+      'Jul|Sound, silence and the listening practices of the Buddhist, Sufi and Indian traditions, from mantra to nāda, the inner sound.',
+      'Aug|Relationship, community and conflict as fields of practice: the ethics of giving and receiving attention.',
+      'Sep|Nature, place and the more-than-human world: contemplative ecology and the discipline of wonder.',
+      'Oct|Turning attention back on itself: self-inquiry in Advaita Vedānta, recognition in Kashmir Śaivism and open awareness in the Tibetan traditions.',
+      'Nov|The Tantric insight that every movement of the mind can return us to its source, and practices that make distraction workable.',
+      'Dec|Integration: an attentive life in work, relationship and creativity, and a practice that carries the year forward.',
+    ],
+  },
+  whyatt: {
+    eyebrow: '06 — Why attention', heading: 'Attention is where every path begins.',
+    items: ['As a skill|Every contemplative tradition trains attention before anything else.', 'As love|To attend fully to someone is where compassion begins.', 'As resistance|In an economy built on distraction, sustained attention is a quiet rebellion.', 'As a doorway|Followed far enough, attention opens onto awareness itself.'],
+    quote: 'My experience is what I agree to attend to.', quote_by: '— William James, The Principles of Psychology (1890)',
+  },
+  mm: {
+    eyebrow: '07 — Meditation Mondays', heading: 'Every week, a place to practice.',
+    text: 'Live at 12pm ET every Monday and recorded for later. Each stream approaches attention through a different doorway, so the practice deepens across the year.',
+    streams: ['Mystical|Mary Reilly Nichols', 'Metta|Oneika Mays', 'Tantric|Nataraj Chaitanya', 'Somatic|Floss Harry', 'Neuroscience & Yoga|Dr. Abha Rajbhandari'],
+  },
+  begin: {
+    // The Meditation Resolution band. Empty heading hides it (e.g. once January is over).
+    until: '2027-01-17',
+    eyebrow: 'Begin the year here', heading: 'Open the Attention Project with Saṃyama.',
+    text: 'Our New Year Symposium on dhāraṇā, dhyāna and samādhi: five meditations and five lectures on the traditions of meditation, pay what you can. The perfect threshold into a year of attention.',
+    cta_label: 'Join the Symposium', cta_href: '/lp/meditation-resolution',
+  },
+  voices: {
+    eyebrow: '10 — From our students',
+    items: ['I really appreciate being exposed to so many of the different perspectives of philosophy related to yoga… It’s wonderful to learn from teachers who so clearly love their subject.|Ellen', 'Every faculty member is incredibly knowledgeable on their subject matter, but even more so passionate about sharing that knowledge.|Turk', 'I was incredibly astonished by how insightful, accomplished, and passionate many of the teachers are. What a privilege to learn from such a cohort of amazing people!|Jim'],
+  },
+  rebel: {
+    eyebrow: '11 — A contemplative rebellion',
+    heading: 'In a time when attention is scattered and meaning is outsourced to an intelligence that is increasingly artificial, the simple act of reading deeply, practicing consistently and studying with care becomes <em>a revolutionary act.</em>',
+    text: 'Wisdom School is part of a larger commitment at Embodied Philosophy: a renaissance of the humanities that reads ancient texts not to escape the present, but to change how we meet it.',
+  },
+  guarantee: { label: 'Our guarantee', text: 'If Wisdom School isn’t right for you, refund requests made within 7 days of joining are fully honored. Write to hello@embodiedphilosophy.com.' },
   soon: { eyebrow: 'Coming up live', heading: 'The next 30 days in Wisdom School', link_label: 'Full calendar →' },
   year: {
-    eyebrow: 'This year’s journey',
+    eyebrow: '05 — The year',
+    heading: 'Twelve months.<br>Twelve questions.',
+    intro: 'The year moves in four movements, from gathering a scattered mind to resting in awareness itself. Each month brings one live lecture and one question to live with until the next.',
+    now_tag: 'Next live', past_tag: 'On demand',
     text: 'Twelve months, twelve lectures, one question to live with each month. Join in any month: every session you’ve missed is waiting on demand.',
     past_note: 'Missed last year? Every month of it is in the library for Plus members.',
   },
   plans: {
-    eyebrow: 'Membership', heading: 'Choose how deep you go',
+    eyebrow: '12 — Tuition', heading: 'Choose how deep you go.',
     ws_items: ['A live lecture every month, recorded', 'Quarterly weekend seminars', 'Every Meditation Monday', 'This year’s programming on demand', 'A starter learning pathway', 'Cancel any time from your account'],
     plus_items: ['Everything in Wisdom School', 'Every learning pathway ({hours} hours)', 'Every course in the library', 'Certificate programmes', 'Continuing-education certificates for yoga teachers'],
     note: 'Only here for the meditations?', note_link: 'The Meditation Pass is {meditationMonthly}/month, first week free →',
   },
-  paths: { eyebrow: 'Go deeper with Plus', heading: 'Learning pathways', link_label: 'Browse the catalogue →' },
-  team: { eyebrow: 'Who you’ll learn with', heading: 'Wisdom School faculty', guests_lead: 'With guest faculty including', more_link: 'Meet all our teachers →' },
+  paths: { eyebrow: '09 — Go deeper with Plus', heading: 'Every Learning Pathway, alongside the year.', text: 'Wisdom School Plus adds the full library: {hours} hours of Learning Pathways, every course, certificate programs and continuing-education certificates for yoga teachers.', link_label: 'Browse the catalog →' },
+  team: { eyebrow: '08 — Faculty', heading: 'Who you’ll learn with.', guests_lead: 'With guest faculty including', more_link: 'Meet all our teachers →' },
   faq: {
-    heading: 'Questions',
+    eyebrow: '13 — Questions',
+    heading: 'Before you begin.',
     items: [
       'Can I come to just one lecture?|Yes, when a lecture has single tickets you’ll see a “Reserve one seat” button above. Membership gets you that lecture and every other session of the year.',
       'What if I can’t make it live?|Every session is recorded and posted to your dashboard shortly after it ends. Members keep the whole year’s recordings.',
@@ -72,7 +158,7 @@ const DEFAULTS = {
       'Can I cancel?|Any time, from your account. No emails, no hoops.',
     ],
   },
-  final: { label: 'Next live', ticket: 'Reserve one seat', join: 'Join for the year' },
+  final: { label: 'Wisdom School · {theme}', heading: 'Where attention goes,<br><em>a life follows.</em>', ticket: 'Reserve one seat', join: 'Join for the year' },
   medres: {
     // Shown only to visitors who arrive with ?from=medres, until this date (New York time). Empty text switches it off.
     until: '2027-01-17',

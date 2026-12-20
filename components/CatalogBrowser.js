@@ -1,5 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { SESSIONS } from './opensessions/data';
+
+// Where a card goes: the offering's own page (page_url in the Catalog), an Open Session's landing page, or its Course Library page
+const OS_LP = Object.fromEntries(SESSIONS.filter(s => s.course && s.page).map(s => [s.course, `/lp/${s.page}`]));
+const linkOf = o => o.pageUrl || OS_LP[o.id] || `/courses/${o.id}`;
 
 // The Course Library: search, filters (counts recalculate against every other active filter), sort, grid / list.
 // Phase 1 is signed out. `member` (a membership key, e.g. "wisdom_school") is wired for Phase 3 sign-in; until then it
@@ -146,7 +151,7 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
               {workshops.map(o => {
                 const d = day(o.next);
                 return (
-                  <a key={o.id} className="cl-ws-card" href={`/courses/${o.id}`}>
+                  <a key={o.id} className="cl-ws-card" href={linkOf(o)}>
                     <span className="cl-ws-art" style={o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined}>
                       <span className="cl-ws-date"><b>{d.d}</b>{d.m}</span>
                     </span>
@@ -250,7 +255,7 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
             ) : view === 'grid' ? (
               <div className="cl-grid">
                 {shown.map(o => (
-                  <a key={o.id} className="cl-card" href={`/courses/${o.id}`} style={band(o)}>
+                  <a key={o.id} className="cl-card" href={linkOf(o)} style={band(o)}>
                     <div className="cl-cband" />
                     <div className="cl-cbody">
                       <div className="cl-ctop"><span className="cl-lbl">{o.label}</span>{badges(o)}</div>
@@ -270,7 +275,7 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
             ) : (
               <div className="cl-list">
                 {shown.map(o => (
-                  <a key={o.id} className="cl-row" href={`/courses/${o.id}`} style={band(o)}>
+                  <a key={o.id} className="cl-row" href={linkOf(o)} style={band(o)}>
                     <span className="cl-strip" />
                     <span className="cl-lbl hide">{o.label}</span>
                     <span className="cl-rt"><b>{o.title}</b><span>{names(o)}</span></span>

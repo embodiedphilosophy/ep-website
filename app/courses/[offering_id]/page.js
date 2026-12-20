@@ -1,9 +1,12 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import BuyPanel from '@/components/BuyPanel';
 import { getCoursePage } from '@/lib/coursepages';
 import { getCatalog, getOffering, ACCESS, PROGRAMMES, unlockLine } from '@/lib/catalog';
 import { getSite } from '@/lib/content';
 import { longDate } from '@/lib/dates';
+import { SESSIONS } from '@/components/opensessions/data';
+import { openSessionOffer, OPEN_SESSIONS } from '@/lib/purchases/stripecourse';
+import { SeatButton, SeatDialog } from '@/components/opensessions/OpenSessionPay';
 
 // A Course Library offering (the Catalog tab), or, failing that, a course page a teacher wrote in onboarding.
 export const revalidate = 300;
@@ -28,6 +31,9 @@ export async function generateMetadata({ params }) {
 
 export default async function CoursePage({ params }) {
   const id = (await params).offering_id;
+  // An Open Session with its own landing page lives there: send the old course address to it
+  const os = SESSIONS.find(s => s.course === id && s.page);
+  if (os) redirect(`/lp/${os.page}`);
   const o = await getOffering(id).catch(() => null);
   if (o) return <Offering o={o} />;
   const d = await getCoursePage(id).catch(() => null);
@@ -47,6 +53,8 @@ async function Offering({ o }) {
   const names = o.teachers.map(t => t.name);
   const t0 = o.teachers[0];
   const workshop = o.kind === 'Workshop';
+  // An Open Session sold through our own Stripe checkout: the panel's button opens the Save-your-seat popup (all eight, add-ons)
+  const seat = workshop ? openSessionOffer(o.id) : null;
   const s0 = o.sessions[0];
   const when = workshop && o.next ? `${longDate(o.next)}${s0?.when.includes('·') ? ` · ${s0.when.split('·').pop().trim()}` : ''}` : '';
   const meta = workshop ? [when, o.length, 'Live on Zoom', o.priceLabel].filter(Boolean) : [o.length, o.format, o.topics.join(' · '), pwyc ? 'Pay what you can' : o.priceLabel].filter(Boolean);
@@ -104,7 +112,9 @@ async function Offering({ o }) {
           <aside className="cl-side" aria-label="Enrol">
             <BuyPanel eyebrow={workshop ? 'One live workshop' : pwyc ? 'Pay what you can' : acc.label} heading={pwyc ? 'Choose your contribution' : o.priceLabel || 'Join'}
               note={workshop ? `${when}. Can’t make it live? Register anyway: the recording is posted for everyone who signs up. Year-long Sādhana School students are already in: no need to buy.` : pwyc ? 'Every amount opens the full course. Paying more keeps it open to those who can pay less.' : lock}
-              checkout={o.checkout} pwyc={pwyc} amounts={o.amounts.length ? o.amounts : [10, 25, 50]} cta={workshop ? 'Save your seat' : pwyc ? 'Continue to checkout' : o.label === 'MEMBERSHIP' ? 'Join' : 'Enrol'} signIn={signIn} />
+              checkout={o.checkout} pwyc={pwyc} amounts={o.amounts.length ? o.amounts : [10, 25, 50]} cta={workshop ? 'Save your seat' : pwyc ? 'Continue to checkout' : o.label === 'MEMBERSHIP' ? 'Join' : 'Enrol'} signIn={signIn}
+              seat={seat && <SeatButton className="cl-btn cl-cta">Save your seat — {`$${OPEN_SESSIONS.seat}`}</SeatButton>} />
+            {seat && <SeatDialog offer={seat} />}
             {workshop && (
               <div className="cl-pine">
                 <span className="k">Go further</span>

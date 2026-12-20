@@ -4,7 +4,7 @@ import { SESSIONS, withStatus, longDate, shortDate, href } from './data';
 import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
 import InterestForm from './InterestForm';
 import { SeatButton, SeatDialog } from './OpenSessionPay';
-import { usesStripeCheckout, openSessionItem, OPEN_SESSIONS } from '@/lib/purchases/stripecourse';
+import { openSessionOffer, OPEN_SESSIONS } from '@/lib/purchases/stripecourse';
 
 // One Open Session landing page in "The Leaf & the Room" design. Each /lp/<slug>/page.js passes its own words (`c`)
 // and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
@@ -21,13 +21,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
   const price = site.prices?.[lp.priceKey] || lp.price;
   const subject = encodeURIComponent(s.title);
   // Sold through our own Stripe checkout (a popup with add-ons) when STRIPE_COURSE_CHECKOUT names this session; otherwise the Circle paywall
-  const item = !past && s.course && usesStripeCheckout(s.course) ? openSessionItem(s.course) : null;
-  const offer = item && {
-    slug: s.course, title: s.title, when: `${longDate(s.sat)} · 10:00am–12:30pm ET · live on Zoom`, seat: OPEN_SESSIONS.seat, all: OPEN_SESSIONS.all,
-    allUsual: OPEN_SESSIONS.seat * all.length, count: all.length,
-    earlier: item.bumps.filter(b => b.inAll).map(b => ({ key: b.key, name: b.name, text: b.text, price: b.cents / 100 })),
-    yp: (b => ({ key: b.key, name: b.name, text: b.text, price: b.cents / 100, usual: Number(b.usual.replace(/[^0-9]/g, '')) }))(item.bumps.find(b => b.key === 'yp')),
-  };
+  const offer = !past && s.course ? openSessionOffer(s.course) : null;
   const Cta = ({ children, className = 'btn btn-primary' }) => offer ? <SeatButton className={className}>{children}</SeatButton> : checkout
     ? <a className={className} href={checkout}>{children}</a>
     : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;

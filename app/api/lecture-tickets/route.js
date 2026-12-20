@@ -60,7 +60,7 @@ export async function GET(req) {
       const e = buildLectureEmail(preview, await lectureFacts(row, { rows, upcoming: await upcomingMeetings(), site, need: [preview] }));
       return new NextResponse(`<!doctype html><meta charset="utf-8"><title>${e.subject.replace(/</g, '&lt;')}</title><body style="margin:0;background:#ddd"><div style="max-width:600px;margin:20px auto">${e.content}</div></body>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }
-    if (!ticketsOn()) return NextResponse.json({ skipped: 'Lecture tickets are off (STRIPE_COURSE_CHECKOUT has no "lectures").' });
+    if (!ticketsOn()) return NextResponse.json({ skipped: 'Lecture tickets are off (LECTURE_TICKETS isn’t on).' });
     const now = Date.now();
     const near = rows.filter(r => sellsTicket(r) && now >= startOf(r) - 36 * 3600e3 && now <= replayClosesAt(r));
     if (!near.length) return NextResponse.json({ ok: true, lectures: 0 });

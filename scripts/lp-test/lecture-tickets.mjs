@@ -17,6 +17,7 @@ const start = T.startOf(row), end = T.endOf(row), closes = T.replayClosesAt(row)
 ck('off without "lectures"', !S.usesStripeCheckout('lecture-e053', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'two-tongues' }));
 ck('off without a Stripe key', !S.usesStripeCheckout('lecture-e053', { STRIPE_COURSE_CHECKOUT: 'lectures' }));
 ck('on with "lectures"', S.usesStripeCheckout('lecture-e053', env) && T.ticketsOn(env));
+ck('or with LECTURE_TICKETS=on alone', S.usesStripeCheckout('lecture-e053', { STRIPE_SECRET_KEY: 'x', LECTURE_TICKETS: 'on' }) && !S.usesStripeCheckout('lecture-e053', { STRIPE_SECRET_KEY: 'x', LECTURE_TICKETS: 'off' }));
 ck('the other items are unchanged by "lectures"', !S.usesStripeCheckout('embodied-anatomy', env));
 
 // Which lectures sell

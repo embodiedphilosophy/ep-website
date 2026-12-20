@@ -10,13 +10,22 @@ import { OPEN_SESSIONS, OPEN_SESSIONS_ALL, usesStripeCheckout, seriesAddOn } fro
 // single ticket already bought counts toward the price), with the Yoga Philosophy Certificate as an add-on in the popup.
 export const revalidate = 300;
 export const metadata = {
-  title: 'The Open Sessions 2026–27: All Eight Saturdays — Embodied Philosophy',
-  description: 'Eight Saturdays on teaching, ancient and modern. Every Open Session of the Sādhana School year, live on Zoom and in your library for good: $497 for all eight.',
+  title: 'Subtle Liberation-Based Teaching (SLBT) Workshops 2026–27: All Eight Saturdays — Embodied Philosophy',
+  description: 'Eight Saturday workshops in Subtle Liberation-Based Teaching (SLBT), the pedagogy of Sādhana School’s teacher formation. Live on Zoom and in your library for good: $497 for all eight.',
   openGraph: { images: ['/yogi-padmasana.webp'] },
 };
 
 const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
 const MARY = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/mary-reilly-nichols.jpg';
+const NATARAJ = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/nataraj-chaitanya.jpg';
+// Tias and Nikki have no photo in the blob store yet: their initials show until one is added (teachers/<name>.jpg).
+const MENTORS = [
+  { name: 'Jacob Kyle', img: JACOB, role: 'Workshops I, II and IV–VIII', bio: 'Founding director of Embodied Philosophy and Sādhana School, and a doctoral candidate at Oxford researching Utpaladeva and Abhinavagupta. He teaches recognition philosophy, rasa and Tantric meditation, in the lineage of Paul Muller-Ortega, and is lead mentor in Sahṛdaya Upāya.' },
+  { name: 'Mary Reilly Nichols', img: MARY, role: 'Workshop III · Two Tongues', bio: 'A long-time teacher of yoga and meditation, a guest mentor in Sahṛdaya Upāya and faculty on Embodied Philosophy’s Yoga Philosophy Certificate Program.' },
+  { name: 'Nataraj Chaitanya', img: NATARAJ, role: 'Mentor · meditation and devotion', bio: 'Nataraj has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri, he is based in Melbourne and is a guest mentor in Sahṛdaya Upāya.' },
+  { name: 'Tias Little', img: null, role: 'Mentor · the subtle body', bio: 'Trained in B.K.S. Iyengar’s method from 1984 and in Ashtanga Vinyasa in Mysore, Tias directs Prajna Yoga in Santa Fe with his wife Surya. He holds a master’s in Eastern philosophy and is the author of Yoga of the Subtle Body and The Practice Is the Path.' },
+  { name: 'Nikki Vilella', img: null, role: 'Mentor · alignment and sequencing', bio: 'Co-director of Kula Yoga Project in New York, where she has taught since 2005 and leads the 200-hour teacher training. Known for her sequencing and hands-on adjustments, she has written for Yoga Journal and was named one of America’s 100 most influential yoga teachers.' },
+];
 const ARC = [
   ['November–December', 'The ground', 'Beneath the Pose and Tasting the Real: what a class is for, and what its fruit tastes like.'],
   ['February', 'The voice', 'Two Tongues and Shadow Speech: how to speak the teaching in secular rooms and charged ones.'],
@@ -36,32 +45,32 @@ export default function OpenSessionsSeries() {
   const nums = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
   const status = `${done ? `${nums[done][0].toUpperCase()}${nums[done].slice(1)} ${done === 1 ? 'is' : 'are'} in the library now` : 'The first is still to come'}${left ? `; ${nums[left]} ${left === 1 ? 'is' : 'are'} still to come, live` : ''}.`;
   const Get = ({ className = 'btn btn-primary', children = `Get all eight — $${O.all}` }) => on
-    ? <Buy course={OPEN_SESSIONS_ALL} amount={O.all} className={className} title="All eight Open Sessions" price={`$${O.all}`} addOn={yp} landing="/lp/open-sessions" eyebrow="The Open Sessions 2026–27"
+    ? <Buy course={OPEN_SESSIONS_ALL} amount={O.all} className={className} title="All eight SLBT Workshops" price={`$${O.all}`} addOn={yp} landing="/lp/open-sessions" eyebrow="SLBT Workshops 2026–27"
         line={`Every Saturday of 2026–27: the sessions still to come live on Zoom, and every recording in your library, for good. Already bought a single ticket? It counts toward the price at checkout.`}>{children}</Buy>
     : <a className={className} href={next && href(next) ? href(next) : '/sadhana-school'}>{next ? `Save your seat for ${next.title}` : 'Explore Sādhana School'}</a>;
 
   return (
     <div className="os" style={{ '--g': 'var(--pine)' }}>
       <Fonts />
-      <Strip />
+      <Strip label="SLBT Workshops" />
 
       <section className="os-hero sr-hero"><div className="wrap">
-        <span className="os-eyebrow">The Open Sessions · the whole series · November 2026 to May 2027</span>
+        <span className="os-eyebrow">Subtle Liberation-Based Teaching (SLBT) Workshops · November 2026 to May 2027</span>
         <div className="os-hero-top">
           <div><h1>Eight Saturdays on teaching, <em>ancient and modern.</em></h1>
-            <p className="os-lede">Every Open Session of the Sādhana School year in one place: eight questions every teacher meets, each answered from the texts and from the room. {status}</p></div>
+            <p className="os-lede">Subtle Liberation-Based Teaching treats a class as transmission, not information: eight questions every teacher meets, answered from the texts and from the room. {status}</p></div>
           <div className="sr-price">
-            <span className="os-eyebrow">All eight sessions</span>
+            <span className="os-eyebrow">All eight workshops</span>
             <div className="amt">${O.all}<s>${full}</s></div>
             <p>Save ${save} on eight single tickets. Every recording so far opens in your library today.</p>
             <Get className="btn btn-light" />
-            <a className="more" href="#sessions">See the eight sessions →</a>
+            <a className="more" href="#sessions">See the eight workshops →</a>
           </div>
         </div>
-        <Leaf numeral="I–VIII" label="The Open Sessions" deva="सूत्र" term="sūtra · the thread"
+        <Leaf numeral="I–VIII" label="SLBT Workshops" deva="सूत्र" term="sūtra · the thread"
           pics={all.slice(0, 5).map(s => ({ img: s.img, alt: s.alt }))} />
         <div className="os-facts sr-facts">
-          <div><div className="v sr-n">8</div><div className="s">Saturday Open Sessions</div></div>
+          <div><div className="v sr-n">8</div><div className="s">Saturday SLBT Workshops</div></div>
           <div><div className="v sr-n">20</div><div className="s">hours of live teaching</div></div>
           <div><div className="v sr-n">{done}</div><div className="s">recorded, in your library today</div></div>
           <div><div className="v sr-n">{left}</div><div className="s">still to come, live on Zoom</div></div>
@@ -69,7 +78,7 @@ export default function OpenSessionsSeries() {
       </div></section>
 
       <section className="os-sec" id="sessions"><div className="wrap">
-        <div className="os-head"><div><span className="os-eyebrow">The eight sessions</span><h2>Eight colours, <em>one thread</em></h2></div>
+        <div className="os-head"><div><span className="os-eyebrow">The eight workshops</span><h2>Eight colours, <em>one thread</em></h2></div>
           <p>Each Saturday is 2.5 hours of teaching, guided practice and conversation, 10:00am–12:30pm ET (3:00–5:30pm UK). Miss one live and its recording is waiting in your library.</p></div>
         <div className="os-else">{all.map(x => {
           const link = href(x);
@@ -85,7 +94,7 @@ export default function OpenSessionsSeries() {
 
       <section className="os-sec os-dark"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Why the whole series</span><h2>One Saturday answers a question. <em>Eight make a teacher’s year.</em></h2></div>
-          <p>The sessions were built as an arc: from the breath in a single class to the voice you teach in for the rest of your life.</p></div>
+          <p>Each workshop trains one of the competencies of SLBT. It is subtle because transmission happens beneath surface instruction, and liberation-based because the practice still aims at freedom. Together they make an arc: from the breath in a single class to the voice you teach in for the rest of your life.</p></div>
         <div className="sr-arc">{ARC.map(([a, b, c]) => <div key={a}><span>{a}</span><h3>{b}</h3><p>{c}</p></div>)}</div>
         <div style={{ maxWidth: 720, marginTop: 32 }}><BreathLine color="var(--gold)" /></div>
       </div></section>
@@ -93,24 +102,30 @@ export default function OpenSessionsSeries() {
       <section className="os-sec os-sand" id="enrol"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Choose your way in</span><h2>One Saturday, <em>all eight,</em> or the whole school</h2></div></div>
         <div className="sr-tiers">
-          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>A single session</span>
+          <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>A single workshop</span>
             <div className="amt">${O.seat}</div>
             <ul><li>One Saturday, live on Zoom</li><li>Its recording in your library for 7 days</li><li>Counts toward all eight if you upgrade</li></ul>
             {next && href(next) ? <a className="more" href={href(next)}>Next up: {next.title}, {longDate(next.sat)} →</a> : null}</article>
           <article className="os-ticket dark sr-best"><div className="sr-row"><span className="os-eyebrow">The whole series</span><span className="sr-badge">Save ${save}</span></div>
             <div className="amt">${O.all}<s>${full}</s></div>
-            <ul><li>All eight Open Sessions, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate for ${yp.price}</li><li>Full refund within 30 days</li></ul>
+            <ul><li>All eight SLBT Workshops, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate for ${yp.price}</li><li>Full refund within 30 days</li></ul>
             <Get className="btn btn-light" /></article>
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sādhana School · the year</span>
             <div className="amt">$1,797</div>
-            <ul><li>All eight Open Sessions</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Wisdom School</li></ul>
+            <ul><li>All eight SLBT Workshops</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Wisdom School</li></ul>
             <a className="more" href="/sadhana-school">Explore Sādhana School →</a></article>
+          <article className="os-interest sr-su"><span className="os-eyebrow">Next year · Sahṛdaya Upāya 2027–28</span>
+            <h3>Teach from the ground of <em>your own practice.</em></h3>
+            <p>Each Saturday workshop is the public half of a weekend. On Sunday, the teachers in formation of Sahṛdaya Upāya rehearse what Saturday taught, in front of a mentor and the cohort.</p>
+            <p>A 100-hour apprenticeship in Sahṛdaya Meditation and SLBT, held alongside the Sādhana School year. Applications for 2027–28 are open and read as they arrive; nothing is paid unless you’re accepted.</p>
+            <a className="btn btn-light" href="/sahrdaya-upaya/apply">Start your application</a>
+            <a className="more" href="/sahrdaya-upaya">About Sahṛdaya Upāya →</a></article>
         </div>
       </div></section>
 
       <section className="os-sec"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Add the foundations</span><h2>The series teaches you to carry the texts. <em>The certificate teaches you the texts.</em></h2></div>
-          <p>Over 250 students have taken the Yoga Philosophy Certificate Program. It is the grounding the Open Sessions assume, and you can study it at your own pace alongside them.</p></div>
+          <p>Over 250 students have taken the Yoga Philosophy Certificate Program. It is the grounding the workshops assume, and you can study it at your own pace alongside them.</p></div>
         <div className="sr-yp">
           <div className="l"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Certificate program · on demand</span>
             <h3>Yoga Philosophy: <em>Texts, Traditions &amp; Practices</em></h3>
@@ -125,13 +140,11 @@ export default function OpenSessionsSeries() {
       </div></section>
 
       <section className="os-sec os-cream"><div className="wrap">
-        <div className="os-head"><div><span className="os-eyebrow">Your teachers</span><h2>Scholar-practitioners <em>who still teach the room</em></h2></div></div>
-        <div className="sr-teachers">
-          <div><img src={JACOB} alt="Jacob Kyle" /><div><span className="os-eyebrow">Sessions I, II and IV–VIII</span><h3>Jacob Kyle</h3>
-            <p>Founding director of Embodied Philosophy and Sādhana School, and a doctoral candidate at Oxford researching Utpaladeva and Abhinavagupta. He teaches recognition philosophy, rasa and Tantric meditation, in the lineage of Paul Muller-Ortega.</p></div></div>
-          <div><img src={MARY} alt="Mary Reilly Nichols" /><div><span className="os-eyebrow">Session III · Two Tongues</span><h3>Mary Reilly Nichols</h3>
-            <p>A long-time teacher of yoga and meditation, a guest mentor in Sahṛdaya Upāya and faculty on Embodied Philosophy’s Yoga Philosophy Certificate Program.</p></div></div>
-        </div>
+        <div className="os-head"><div><span className="os-eyebrow">Your mentors</span><h2>Masters of their craft, <em>from philosophy to alignment</em></h2></div></div>
+        <div className="sr-teachers">{MENTORS.map(m => (
+          <div key={m.name}>{m.img ? <img src={m.img} alt={m.name} /> : <span className="sr-ini" aria-hidden="true">{m.name.split(' ').map(w => w[0]).join('')}</span>}
+            <div><span className="os-eyebrow">{m.role}</span><h3>{m.name}</h3><p>{m.bio}</p></div></div>
+        ))}</div>
       </div></section>
 
       <section className="os-sec"><div className="wrap">
@@ -139,9 +152,9 @@ export default function OpenSessionsSeries() {
         <div className="os-faq">{[
           ['Do I have to attend live?', `No. Every session is recorded and goes into your library, where it stays. ${done ? `The ${nums[done]} recorded so far are there the moment you buy.` : ''}`],
           ['I’ve already bought a single session.', `It counts. Use the same email at checkout and the $${O.seat} you paid comes off the price of all eight automatically.`],
-          ['Where do I watch?', 'In your library at embodiedphilosophy.com/library. The link in any email from us about the Open Sessions signs you in on any device.'],
-          ['I’m already in Sādhana School. Do I need this?', 'No. The Open Sessions are included in the Sādhana School year: join them from your Today page in Circle.'],
-          ['Is the Sunday practicum included?', 'No. Sundays are for the apprentices of Sahṛdaya Upāya, this year’s cohort only. Applications for the 2027–28 cohort are open at /sahrdaya-upaya.'],
+          ['Where do I watch?', 'In your library at embodiedphilosophy.com/library. The link in any email from us about the workshops signs you in on any device.'],
+          ['I’m already in Sādhana School. Do I need this?', 'No. The SLBT Workshops are included in the Sādhana School year: join them from your Today page in Circle.'],
+          ['Is the Sunday practicum included?', 'No. Each Sunday the teachers in formation of Sahṛdaya Upāya rehearse what Saturday taught, in front of a mentor. It is for this year’s cohort only; applications for 2027–28 are open at embodiedphilosophy.com/sahrdaya-upaya/apply.'],
           ['What if it isn’t for me?', 'Write to hello@embodiedphilosophy.com within 30 days and we’ll refund you in full.'],
         ].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div></section>

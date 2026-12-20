@@ -12,7 +12,7 @@
 .sr-arc span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--gold)}
 .sr-arc h3{font-size:30px;margin:10px 0 8px}
 .sr-arc p{margin:0;font-size:15.5px;line-height:1.6;color:rgba(250,245,235,.82)}
-.sr-tiers{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:stretch}
+.sr-tiers{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.2fr;gap:16px;align-items:stretch}
 .sr-tiers .os-ticket>.more{margin-top:auto;font-weight:600;font-size:14px;color:var(--terra);text-decoration:none}
 .sr-best{outline:2px solid var(--gold);outline-offset:-8px}
 .sr-best .amt{margin:6px 0 16px}
@@ -62,3 +62,12 @@
   .sr-hero .os-leaf{margin-top:18px}
   .sr-hero .os-leaf-c{aspect-ratio:16/3}
 }
+/* The Sahṛdaya Upāya card beside the pricing cards, as on /sahrdaya-upaya */
+.sr-tiers .sr-su{grid-column:auto;display:flex;flex-direction:column}
+.sr-tiers .sr-su>p{margin:0 0 12px}
+.sr-tiers .sr-su>.btn{align-self:flex-start;margin-top:auto}
+.sr-tiers .sr-su>.more{text-decoration:none}
+@media (max-width:1150px) and (min-width:901px){.sr-tiers{grid-template-columns:1fr 1fr}}
+/* A mentor without a photo yet: initials in the photo's place */
+.sr-ini{flex:none;width:160px;height:200px;display:flex;align-items:center;justify-content:center;background:var(--pine);color:var(--gold);font-family:var(--font-serif);font-size:56px}
+@media (max-width:560px){.sr-ini{width:140px;height:170px}}

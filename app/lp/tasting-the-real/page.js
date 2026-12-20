@@ -5,7 +5,7 @@ import lp from './lp';
 export const revalidate = 300;
 export const metadata = {
   title: 'Tasting the Real: Rasa, Wonder & the Fruit of Practice — Embodied Philosophy',
-  description: 'Open Session II with Jacob Kyle. Rasa theory as a map for meditation: how a feeling becomes something you taste rather than suffer, and why the fruit of practice is wonder, not calm.',
+  description: 'SLBT Workshop II with Jacob Kyle. Rasa theory as a map for meditation: how a feeling becomes something you taste rather than suffer, and why the fruit of practice is wonder, not calm.',
   openGraph: { images: ['/woman-music.webp'] },
 };
 
@@ -45,7 +45,7 @@ export default function TastingTheReal() {
     intro: [
       'We were taught to think of meditation as a way to quiet the mind: to get past our feelings and arrive somewhere calm. A good sit is a peaceful one. A hard feeling is a problem to be breathed away.',
       'India’s philosophers of theatre asked a different question: why do we love to watch a tragedy? Their answer, refined by Abhinavagupta a thousand years ago, is that a feeling held whole, neither clung to nor pushed away, stops being something that happens to you and becomes something you taste. That taste is rasa. Its flavor is wonder. And the peace that follows is not the absence of feeling but its fullness.',
-      'This Open Session brings that theory off the stage and into the seat of practice.',
+      'This SLBT Workshop brings that theory off the stage and into the seat of practice.',
     ],
     verse: { deva: 'विस्मयो योगभूमिकाः', iast: 'vismayo yoga-bhūmikāḥ', en: 'Wonder marks the stages of yoga.', cite: 'Śivasūtra 1.12' },
     room: 'A student tells you after class: “I meditated and felt nothing. Just calm.” What do you say next?',

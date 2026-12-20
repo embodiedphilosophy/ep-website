@@ -57,11 +57,18 @@
       });
   }
   var CKEY = function () { return 'ep_library_data_' + ((window.circleUser && window.circleUser.email) || ''); };
-  function keep() { if (state.data) store(CKEY(), JSON.stringify({ d: state.data, j: state.joined, s: state.spaces })); }
-  function cached() { try { var c = JSON.parse(store(CKEY()) || 'null'); if (c && c.d) { state.joined = c.j || null; state.spaces = c.s || []; return c.d; } return null; } catch (e) { return null; } }
+  function keep() { if (state.data) store(CKEY(), JSON.stringify({ d: state.data, j: state.joined, s: state.spaces, p: state.progress })); }
+  function cached() { try { var c = JSON.parse(store(CKEY()) || 'null'); if (c && c.d) { state.joined = c.j || null; state.spaces = c.s || []; state.progress = c.p || {}; return c.d; } return null; } catch (e) { return null; } }
   function load() {
-    return Promise.all([call('/api/member/library'), access()]).then(function (r) { state.data = r[0]; state.error = ''; keep(); render(); })
+    return Promise.all([call('/api/member/library'), access()]).then(function (r) { state.data = r[0]; state.error = ''; keep(); render(); return progress(); })
       .catch(function (e) { if (!state.data) state.error = e.message; });
+  }
+  // Lessons done in each Circle course they're in (read as the member, by the website): a course they've started moves up
+  // into My Courses. Fetched after the page is drawn, so the Library never waits on it; a failure leaves things as they were.
+  function progress() {
+    var ids = (state.spaces || []).filter(function (sp) { return sp.type === 'course'; }).map(function (sp) { return sp.id; });
+    if (!ids.length) return;
+    return call('/api/member/library/progress', { spaces: ids }).then(function (r) { state.progress = r.progress || {}; keep(); render(); }, function () {});
   }
   // Which Circle spaces this member has joined, straight from Circle (same browser session), so a space they can't open
   // shows locked and its card goes to the checkout instead of Circle's "This is a private space" page.
@@ -111,6 +118,22 @@
     var rank = function (i) { return EVENT.test(i.label || '') ? 0 : i.feature ? 1 : 2; };
     return out.map(function (i, n) { return [rank(i), n, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
+  // The top of the page, in two parts. "My Courses": what they enrolled in themselves (bought, registered for, or a course that
+  // doesn't come with a membership) and anything they've started (a lesson or more done). "Included with your membership":
+  // the other courses their plan opens, not started yet. Admins are in every space, so only what they've started is theirs.
+  function spaceOf(i) { var sl = slugOf(i.url); return (state.spaces || []).filter(function (sp) { return sp.slug === sl; })[0] || null; }
+  function progressOf(i) { var sp = spaceOf(i), p = sp && state.progress && state.progress[sp.id]; return p && p.total ? p : null; }
+  function groups(items, admin) {
+    var mine = [], included = [];
+    myCourses(items).forEach(function (i) {
+      var p = progressOf(i), started = !!(p && p.done > 0);
+      var enrolled = !admin && (!i.plan || i.locked || /^circle-/.test(i.id || ''));
+      (started || enrolled ? mine : included).push(i);
+    });
+    var rank = function (i) { var p = progressOf(i); return EVENT.test(i.label || '') ? 0 : p && p.done > 0 && p.done < p.total ? 1 : i.feature ? 2 : 3; };
+    mine = mine.map(function (i, n) { return [rank(i), n, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    return { mine: mine, included: included };
+  }
   // A card is the member's own when it points at a Circle space they have joined
   function joinedItem(i) {
     if (!state.joined) return false;
@@ -147,6 +170,11 @@
       '.elb-card{position:relative;background:#FAF5EB;border:1px solid #E2D6BE;border-radius:12px;padding:18px 20px;min-height:128px;display:flex;flex-direction:column;gap:12px}',
       '.elb-card:hover{border-color:#A5432A}',
       // My Courses: each course the member has, on its own brand colour (--elb-bg), so they stand out from the library below
+      '.elb-prog{height:4px;border-radius:2px;background:rgba(30,26,20,.12);overflow:hidden;margin-top:auto}.elb-prog span{display:block;height:100%;background:#A5432A}',
+      '.elb-progt{font-size:12px;color:#6B5F4F;margin-top:-4px}',
+      '.elb-card.is-mine .elb-prog{background:rgba(251,248,241,.22)}.elb-card.is-mine .elb-prog span{background:#C9A24B}.elb-card.is-mine .elb-progt{color:#F1E4CC}',
+      '.elb-more{margin-top:14px;background:none;border:1px solid #CDBF9F;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;color:#3A3226;cursor:pointer}.elb-more:hover{border-color:#A5432A;color:#A5432A}',
+      '.elb-sub{margin:-6px 0 16px;color:#6B5F4F;font-size:14px}',
       '.elb-card.is-mine{background:var(--elb-bg);border-color:var(--elb-bg);color:#FBF8F1;box-shadow:0 6px 18px rgba(30,26,20,.16)}',
       '.elb-card.is-mine:hover{border-color:#C9A24B}',
       '.elb-card.is-mine .elb-t{color:#FBF8F1}.elb-card.is-mine .elb-by,.elb-card.is-mine .elb-tops,.elb-card.is-mine .elb-note{color:#F1E4CC}',
@@ -210,7 +238,11 @@
     return '<article class="elb-card' + (locked ? ' is-locked' : '') + (mine ? ' is-mine' : '') + (i.noStar ? ' no-star' : '') + '"' + (mine ? ' style="--elb-bg:' + COLOURS[n % COLOURS.length] + '"' : '') + '><div class="elb-lab">' + (i.label ? '<span class="elb-fmt">' + esc(i.label) + '</span>' : '') + (locked ? '<span class="elb-lock">' + LOCK + 'Locked</span>' : '') + '</div>' +
       (i.noStar ? '' : '<button type="button" class="elb-star" data-act="star" data-id="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove star from ' : 'Star ') + esc(i.title) + '">' + STAR + '</button>') +
       '<h3 class="elb-t">' + link(href, esc(i.title), '') + '</h3>' + (sub ? '<div class="elb-tops">' + esc(sub) + '</div>' : '') + (i.note ? '<div class="elb-note">' + esc(i.note) + '</div>' : '') +
-      (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + (locked && i.checkout ? '<span class="elb-get">See how to join</span>' : '') + '</article>';
+      (i.teachers ? '<div class="elb-by">' + esc(i.teachers) + '</div>' : '') + prog(i) + (locked && i.checkout ? '<span class="elb-get">See how to join</span>' : '') + '</article>';
+  }
+  function prog(i) {
+    var p = progressOf(i); if (!p || !p.done) return '';
+    return '<div class="elb-prog"><span style="width:' + Math.round(100 * p.done / p.total) + '%"></span></div><div class="elb-progt">' + (p.done >= p.total ? 'Finished' : p.done + ' of ' + p.total + ' lessons done') + '</div>';
   }
   function grid(list, stars, showTopics, mine) { return '<div class="elb-grid">' + list.map(function (i, n) { return card(i, stars, showTopics, mine, n); }).join('') + '</div>'; }
 
@@ -232,24 +264,32 @@
       return head + searchBox() + msg + '<p class="elb-none" role="status" style="margin-bottom:22px">' + (hits.length ? hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for “' + esc(q) + '”' : 'Nothing in the library matches “' + esc(q) + '”. Try a shorter word, or browse below.') + '</p>' + (hits.length ? grid(hits, stars, true) : '');
     }
 
-    // My Courses: the course spaces this member has joined in Circle (course spaces stay out of Circle's sidebar)
-    var mine = myCourses(d.items);
+    // My Courses (theirs: enrolled or started), then Included with your membership, then the rest of the library
+    var g = groups(d.items, d.admin), mine = g.mine, included = g.included;
     var starred = d.items.filter(function (i) { return stars[i.id]; });
     var top = '<section class="elb-sec" id="elb-mine" aria-labelledby="elb-mine-h"><h2 class="elb-h2" id="elb-mine-h">My Courses' + (mine.length ? ' <small>' + mine.length + '</small>' : '') + '</h2>' +
-      (mine.length ? grid(mine, stars, false, true) : '<p class="elb-none">' + (d.admin ? 'Admins see every course open below.' : 'When you join a course, it appears here. Browse the library below to find one.') + '</p>') +
+      (mine.length ? grid(mine, stars, false, true) : '<p class="elb-none">' + (d.admin ? 'Courses you start appear here.' : included.length ? 'Courses you enroll in or start appear here. Everything your membership includes is just below.' : 'When you join a course, it appears here. Browse the library below to find one.') + '</p>') +
       (starred.length ? '<h3 class="elb-h3">Starred</h3>' + grid(starred, stars, false) : '') + '</section>';
+    var FEW = 6, many = included.length > FEW && !state.allIncluded;
+    var inc = included.length ? '<section class="elb-sec" id="elb-inc" aria-labelledby="elb-inc-h"><h2 class="elb-h2" id="elb-inc-h">' + (d.admin ? 'Open to you as an admin' : 'Included with your membership') + ' <small>' + included.length + '</small></h2>' +
+      '<p class="elb-sub">' + (d.admin ? 'Every course, open. Start one and it moves up into My Courses.' : 'Yours to open any time. Start one and it moves up into My Courses.') + '</p>' +
+      grid(many ? included.slice(0, FEW) : included, stars, false) +
+      (included.length > FEW ? '<button type="button" class="elb-more" data-act="more">' + (many ? 'Show all ' + included.length : 'Show fewer') + '</button>' : '') + '</section>' : '';
+    var shown = {}; mine.concat(included).forEach(function (i) { shown[i.url] = 1; });
 
     // The shelves, toggled like the website's course library; a member's plan decides what is open, the rest shows locked
-    var counts = {}; KINDS.forEach(function (k) { counts[k.key] = d.items.filter(function (i) { return (i.kind || 'course') === k.key; }).length; });
+    // Below: what they don't have yet (locked ones link to where to join); what's already above isn't shown twice
+    var rest = d.items.filter(function (i) { return !shown[i.url]; });
+    var counts = {}; KINDS.forEach(function (k) { counts[k.key] = rest.filter(function (i) { return (i.kind || 'course') === k.key; }).length; });
     var kinds = KINDS.filter(function (k) { return counts[k.key]; });
     var kind = kinds.some(function (k) { return k.key === state.kind; }) ? state.kind : (kinds[0] || KINDS[0]).key;
-    var shelf = d.items.filter(function (i) { return (i.kind || 'course') === kind; });
+    var shelf = rest.filter(function (i) { return (i.kind || 'course') === kind; });
     var topics = []; shelf.forEach(function (i) { (i.topics || [i.department]).forEach(function (t) { if (t && topics.indexOf(t) < 0) topics.push(t); }); });
     var order = (d.departments || []).map(function (x) { return x.name; });
     topics.sort(function (x, y) { return (order.indexOf(x) + 1 || 999) - (order.indexOf(y) + 1 || 999); });
     var topic = topics.filter(function (t) { return t.toLowerCase() === String(state.topic || '').toLowerCase(); })[0] || '';
     if (!topic && state.topic && !state.kindSet) { // a ?dept= topic: open the shelf that has it
-      var k2 = KINDS.filter(function (k) { return d.items.some(function (i) { return (i.kind || 'course') === k.key && (i.topics || [i.department]).some(function (t) { return t.toLowerCase() === state.topic.toLowerCase(); }); }); })[0];
+      var k2 = KINDS.filter(function (k) { return rest.some(function (i) { return (i.kind || 'course') === k.key && (i.topics || [i.department]).some(function (t) { return t.toLowerCase() === state.topic.toLowerCase(); }); }); })[0];
       if (k2 && k2.key !== kind) { state.kind = k2.key; state.kindSet = true; return html(); }
     }
     if (topic) shelf = shelf.filter(function (i) { return (i.topics || [i.department]).indexOf(topic) >= 0; });
@@ -259,9 +299,9 @@
       return '<button type="button" data-act="kind" data-kind="' + k.key + '" aria-pressed="' + (k.key === kind) + '">' + k.label + ' <small>' + counts[k.key] + '</small></button>'; }).join('') + '</div>';
     var pick = topics.length > 1 ? '<label class="elb-topic"><span>Topic</span><select data-act="topic"><option value="">All topics</option>' + topics.map(function (t) {
       return '<option value="' + esc(t) + '"' + (t === topic ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' : '';
-    var browse = '<section class="elb-sec" aria-labelledby="elb-all-h"><h2 class="elb-h2" id="elb-all-h">Browse the library</h2><div class="elb-bar">' + seg + pick + '</div>' +
+    var browse = !rest.length ? '' : '<section class="elb-sec" aria-labelledby="elb-all-h"><h2 class="elb-h2" id="elb-all-h">' + (mine.length || included.length ? 'More in the library' : 'Browse the library') + '</h2><div class="elb-bar">' + seg + pick + '</div>' +
       (shelf.length ? grid(shelf, stars, !topic) : '<p class="elb-none">Nothing here yet.</p>') + '</section>';
-    return head + searchBox() + msg + top + browse + dbg(d);
+    return head + searchBox() + msg + top + inc + browse + dbg(d);
   }
 
   var root = null;
@@ -272,6 +312,7 @@
     var a = t.dataset.act;
     if (a === 'kind') { state.kind = t.dataset.kind; state.kindSet = true; state.topic = ''; store(KKEY, state.kind); render(); }
     else if (a === 'clear') { state.q = ''; render(); focusSearch(); }
+    else if (a === 'more') { state.allIncluded = !state.allIncluded; render(); }
     else if (a === 'star') {
       var id = t.dataset.id, d = state.data, was = d.stars.indexOf(id) >= 0;
       // the star changes at once; if saving fails it goes back and says so

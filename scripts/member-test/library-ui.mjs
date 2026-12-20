@@ -27,7 +27,7 @@ const LIB = {
 };
 
 const b = await chromium.launch(); const errs = [];
-async function open({ joined = {}, query = '', vw = 1366, lib = LIB } = {}) {
+async function open({ joined = {}, query = '', vw = 1366, lib = LIB, progress = {} } = {}) {
   const ctx = await b.newContext({ viewport: { width: vw, height: 900 } });
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.message));
@@ -43,6 +43,7 @@ async function open({ joined = {}, query = '', vw = 1366, lib = LIB } = {}) {
     if (path === '/circle/library.js') return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: js });
     if (path === '/api/member/session') return j({ session: 's' });
     if (path === '/api/member/library') return j(lib);
+    if (path === '/api/member/library/progress') return j({ progress });
     return j({});
   });
   await p.goto(HOST + '/c/library' + query);
@@ -61,12 +62,11 @@ await t('My Course Library: My Courses at the top lists only what the member joi
   assert.deepEqual((await mineTitles(p)).sort(), ['Śiva Sūtras: Opening to Absolute Consciousness', 'The Tibetan Book of the Dead'].sort());
   assert.equal(await p.locator('#elb-mine .elb-card.is-locked').count(), 0);
   assert.equal(await p.locator('#elb-mine .elb-card a', { hasText: 'Tibetan' }).getAttribute('href'), `${HOST}/c/tibetan-book`);
-  // the shelves: Courses first, open ones before locked ones
-  assert.deepEqual(await p.locator('.elb-seg button').allInnerTexts(), ['Courses 4', 'Learning Pathways 1', 'Certificate Programs 1']);
+  // the shelves below: what they don't have yet (what's above isn't repeated)
+  assert.deepEqual(await p.locator('.elb-seg button').allInnerTexts(), ['Courses 2', 'Learning Pathways 1', 'Certificate Programs 1']);
   assert.match(await pressed(p), /^Courses/);
   const shelf = await shelfTitles(p);
-  assert.equal(shelf.length, 4);
-  assert.deepEqual(shelf.slice(0, 2).sort(), ['Śiva Sūtras: Opening to Absolute Consciousness', 'The Tibetan Book of the Dead'].sort(), 'open ones first');
+  assert.deepEqual(shelf.sort(), ['Loving Kindness Meditation', 'The Supreme Goddess'].sort());
   assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-locked').count(), 2, 'courses they have not joined show locked');
   await p.screenshot({ path: OUT + 'library-my-course-library.png', fullPage: true });
   // Learning Pathways: locked by plan, the card goes to where they can join
@@ -85,7 +85,7 @@ await t('the topic menu narrows the shelf', async () => {
   await p.selectOption('.elb-topic select', 'Buddhism');
   assert.deepEqual((await shelfTitles(p)).sort(), ['Loving Kindness Meditation', 'The Tibetan Book of the Dead'].sort());
   await p.selectOption('.elb-topic select', '');
-  assert.equal((await shelfTitles(p)).length, 4);
+  assert.equal((await shelfTitles(p)).length, 3, 'all but the one they have');
   await ctx.close();
 });
 
@@ -103,6 +103,7 @@ await t('a member with no courses: a plain note under My Courses, and the shelve
   const { p, ctx } = await open({ joined: { 'shiva-sutras': false } });
   assert.equal(await p.locator('#elb-mine .elb-card').count(), 0);
   assert.match(await p.locator('#elb-mine .elb-none').innerText(), /When you join a course, it appears here/);
+  assert.match(await p.locator('#elb-all-h').innerText(), /browse the library/i);
   assert.equal((await shelfTitles(p)).length, 4);
   await ctx.close();
 });
@@ -152,12 +153,57 @@ await t('Cyber Monday buyer: every course they have is at the top, each in a bra
   assert.ok(!bgs.includes('rgb(250, 245, 235)'), 'none beige');
   assert.equal(await p.locator('#elb-mine .elb-card.is-locked').count(), 0, 'nothing they have shows locked');
   assert.equal(await p.locator('#elb-mine .elb-card', { hasText: 'Tibetan' }).locator('.elb-star').count(), 0, 'no star on a card the Library cannot save yet');
-  assert.equal((await p.locator('.elb-card .elb-t', { hasText: 'Healing Stress' }).allInnerTexts()).length, 2, 'listed once on the shelf (plus once in My Courses)');
+  assert.equal((await p.locator('.elb-card .elb-t', { hasText: 'Healing Stress' }).allInnerTexts()).length, 1, 'shown once: in My Courses, not again below');
   assert.equal(await p.locator('#elb-mine .elb-card a', { hasText: 'Healing Stress' }).getAttribute('href'), `${HOST}/c/healing-stress`, 'the Circle copy is kept');
   const lockedBelow = await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-locked .elb-t').allInnerTexts();
   assert.deepEqual(lockedBelow.sort(), ['Loving Kindness Meditation', 'The Supreme Goddess'].sort(), 'what they do not have shows locked below');
   assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-mine').count(), 0, 'the shelves stay plain');
   await p.screenshot({ path: OUT + 'library-mine-coloured-phone.png', fullPage: true });
+  await ctx.close();
+});
+
+await t('Wisdom School Plus member: what they bought or started in My Courses, the rest of their plan under Included, then the locked library', async () => {
+  const plan = { plan: true }; // comes with a membership, and their plan covers it
+  const lib = { ...LIB, items: [
+    item('m', 'Meditation Resolution 2027', 'meditation-resolution-2027', 'Meditation & Daily Practice', 'Foundations', 'Special Event', 'course', { feature: true }),
+    item('p1', 'Myth, Shadow & the Inner Journey', 'myth-shadow', 'Psychology', 'Foundations', 'Learning Pathway', 'pathway', plan),
+    item('p2', 'Death, Dreams & the Luminous Mind', 'death-dreams', 'Buddhism', 'Foundations', 'Learning Pathway', 'pathway', plan),
+    item('p3', 'Sound, Mantra & Sacred Speech', 'sound-mantra', 'Yoga', 'Foundations', 'Learning Pathway', 'pathway', plan),
+    item('c1', 'Healing Stress', 'healing-stress', 'Buddhism', 'Foundations', 'Course', 'course', plan),
+    item('c2', 'Bought Outright', 'bought', 'Buddhism', 'Foundations', 'Course', 'course', { plan: true, locked: true, checkout: 'https://www.embodiedphilosophy.com/sadhana-school' }),
+    item('x1', 'Sādhana School: Winter Kālī', 'winter-kali', 'Kashmir Śaivism & Tantra', 'Deepening', 'Course', 'course', { plan: true, locked: true, checkout: 'https://www.embodiedphilosophy.com/sadhana-school' }),
+    item('x2', 'Yoga Philosophy Certificate', 'ypc', 'Yoga', 'Deepening', 'Certificate', 'certificate', { plan: true, locked: true, checkout: 'https://www.embodiedphilosophy.com/certificates' }),
+  ] };
+  const joined = { 'meditation-resolution-2027': { is_space_member: true, post_type: 'event' }, 'myth-shadow': true, 'death-dreams': true, 'sound-mantra': true, 'healing-stress': true, bought: true, 'winter-kali': false, ypc: false };
+  // ids follow the order above: 900 Meditation Resolution, 901 Myth & Shadow, 902 Death & Dreams …
+  const { p, ctx } = await open({ lib, joined, vw: 390, progress: { 902: { done: 3, total: 10 } } });
+  await p.waitForSelector('.elb-progt');
+  assert.deepEqual(await mineTitles(p), ['Meditation Resolution 2027', 'Death, Dreams & the Luminous Mind', 'Bought Outright'], 'event, then the one in progress, then the one they bought');
+  assert.equal(await p.locator('#elb-mine .elb-progt').innerText(), '3 of 10 lessons done');
+  assert.deepEqual(await p.locator('#elb-inc .elb-card .elb-t').allInnerTexts(), ['Myth, Shadow & the Inner Journey', 'Sound, Mantra & Sacred Speech', 'Healing Stress'], 'the rest of their plan, not started');
+  assert.match(await p.locator('#elb-inc-h').innerText(), /^INCLUDED WITH YOUR MEMBERSHIP\s*3$/i);
+  assert.equal(await p.locator('#elb-inc .elb-card.is-mine').count(), 0, 'Included cards stay plain');
+  assert.equal(await p.locator('#elb-inc .elb-card.is-locked').count(), 0, 'and open');
+  assert.match(await p.locator('#elb-all-h').innerText(), /more in the library/i);
+  const below = (await p.locator('section[aria-labelledby="elb-all-h"] .elb-card .elb-t').allInnerTexts());
+  assert.deepEqual(below, ['Sādhana School: Winter Kālī'], 'the Courses shelf below holds only what they do not have');
+  assert.equal(await p.locator('section[aria-labelledby="elb-all-h"] .elb-card.is-locked').count(), 1, 'and it is locked');
+  await p.screenshot({ path: OUT + 'library-three-tiers-phone.png', fullPage: true });
+  await ctx.close();
+});
+
+await t('an admin: only what they have started is in My Courses; everything else is under "Open to you as an admin", six at first', async () => {
+  const items = Array.from({ length: 9 }, (_, k) => item('a' + k, 'Course ' + (k + 1), 'course-' + k, 'Buddhism', 'Foundations', 'Course', 'course', { plan: true }));
+  const joined = Object.fromEntries(items.map(i => [i.url.split('/c/')[1], true]));
+  const { p, ctx } = await open({ lib: { ...LIB, admin: true, items }, joined, progress: { 904: { done: 2, total: 2 } } });
+  await p.waitForSelector('.elb-progt');
+  assert.deepEqual(await mineTitles(p), ['Course 5']);
+  assert.equal(await p.locator('#elb-mine .elb-progt').innerText(), 'Finished');
+  assert.match(await p.locator('#elb-inc-h').innerText(), /^OPEN TO YOU AS AN ADMIN\s*8$/i);
+  assert.equal(await p.locator('#elb-inc .elb-card').count(), 6);
+  await p.click('#elb-inc .elb-more');
+  assert.equal(await p.locator('#elb-inc .elb-card').count(), 8);
+  assert.equal(await p.locator('section[aria-labelledby="elb-all-h"]').count(), 0, 'nothing left below');
   await ctx.close();
 });
 

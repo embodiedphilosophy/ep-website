@@ -92,9 +92,11 @@ export default async function OpenSessionPage({ n, lp, c }) {
             <p>{longDate(s.sun).replace(/ \d{4}$/, '')} · 2.5 hours · rehearsal in front of a mentor, with affirming and critical feedback. Open only to the 2026–27 cohort.</p>
             <p className="thr"><b>Haṃsa thread</b>{s.thread}</p></div>
           <div className="os-interest"><span className="os-eyebrow">Sahṛdaya Upāya · 2027–28</span>
-            <h3>Teach it back next year. <em>Show your interest.</em></h3>
-            <p>Leave your email and we’ll write to you first, before applications for the next cohort are announced.</p>
-            <InterestForm source={lp.slug || s.page} />
+            <h3>Teach it back next year. <em>Applications are open.</em></h3>
+            <p>Join the 2027–28 cohort and take the Sunday Practicum yourself. Applications are read as they arrive; nothing is paid unless you’re accepted.</p>
+            <a className="btn btn-primary" href="/sahrdaya-upaya/apply">Apply for 2027–28</a>
+            <p style={{ marginTop: 14, fontSize: 14 }}>Not ready to apply? Leave your email for updates.</p>
+            <InterestForm source={lp.slug || s.page} cta="Keep me posted" />
             <a className="more" href="/sahrdaya-upaya">About the formation →</a></div>
         </div>
       </div></section>

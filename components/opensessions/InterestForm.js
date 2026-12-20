@@ -17,7 +17,7 @@ export default function InterestForm({ source, cta = 'Show your interest' }) {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'We couldn’t save that just now. Please try again, or write to hello@embodiedphilosophy.com.');
-      setState('done'); setMsg('Thank you. We’ll write to you before applications open.');
+      setState('done'); setMsg('Thank you. We’ll keep you posted about the next cohort.');
     } catch (err) { setState('idle'); setMsg(err.message); }
   }
   if (state === 'done') return <p className="os-form"><span className="msg">{msg}</span></p>;

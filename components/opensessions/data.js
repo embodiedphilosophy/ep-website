@@ -68,7 +68,7 @@ export function standardFaq(s, past, extra = []) {
       : ['When is it, and how long?', `${longDate(s.sat)}, 10:00am–12:30pm ET (3:00–5:30pm in the UK), live on Zoom. You’ll receive the link by email after you register.`],
     ...(past ? [] : [['What if I can’t make it live?', 'Register anyway: the recording goes to everyone who signs up.']]),
     ['I’m already in Sādhana School. Do I need to buy this?', 'No. Open Sessions are included for year-long Sādhana School students. Join from your Today page in Circle as usual.'],
-    ['Is the Sunday practicum included?', 'No. Sundays are for the apprentices of Sahṛdaya Upāya, this year’s cohort only. You can show your interest in next year’s cohort on this page.'],
+    ['Is the Sunday practicum included?', 'No. Sundays are for the apprentices of Sahṛdaya Upāya, this year’s cohort only. Applications for next year’s cohort are open: apply on this page.'],
     ['What if it isn’t right for me?', 'Write to hello@embodiedphilosophy.com within 30 days and we’ll refund you in full.'],
   ];
 }

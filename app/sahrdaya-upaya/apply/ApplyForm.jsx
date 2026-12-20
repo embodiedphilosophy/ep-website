@@ -1,289 +1,270 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { COHORT, PREREQS, STEPS, QUESTIONS, visible, missingIn, isEmail, answerText } from './questions';
 
-const CHECKOUT = 'https://ss.embodiedphilosophy.com/checkout/sadhana-school-sahrdaya-upaya';
-const DRAFT_KEY = 'su-apply-draft-2026';
+// The 2027–28 application, in five steps (the layout follows the Acharya School prototype's /apply).
+// Answers are kept in this browser as the applicant goes, so "Save and finish later" just means coming back.
+const DRAFT_KEY = 'su-apply-draft-2027';
 
-const PREREQS = [
-  'I have at least five years of yoga teaching experience.',
-  'I have at least one year of regular, daily meditation practice.',
+const COMMITMENTS = [
+  'A daily Sahṛdaya Meditation practice, kept across the year',
+  'The monthly weekend immersion: the Saturday Open Session and the Sunday Practicum (apprentices only)',
+  'Ten one-to-ones with a mentor, usually Jacob, sometimes a guest mentor',
+  'A written reflection each month, shared with the cohort',
+  'Monthly articulation practice with a partner you arrange within the cohort',
+  'The retreat practicum at the summer retreat, in person or online',
+  'A final teaching project, offered live and recorded, and a written report',
 ];
-const WORK_STUDY = 'I am Interested in a Work Study Arrangement';
 
-// One small field component for text inputs and text areas.
-function Field({ name, label, hint, long, required, type = 'text', form, set, err, autoComplete }) {
-  const Tag = long ? 'textarea' : 'input';
-  return (
-    <div className={`su-field${err ? ' bad' : ''}`}>
-      <label htmlFor={`f-${name}`}>{label}{required && <span className="req" aria-hidden="true"> *</span>}</label>
-      {hint && <p className="hint">{hint}</p>}
-      <Tag
-        id={`f-${name}`}
-        name={name}
-        type={long ? undefined : type}
-        rows={long ? 4 : undefined}
-        required={required}
-        autoComplete={autoComplete}
-        value={form[name] || ''}
-        onChange={e => set(name, e.target.value)}
-      />
-    </div>
+const words = s => (String(s || '').trim().match(/\S+/g) || []).length;
+const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m === 1 ? '1 min ago' : m < 60 ? `${m} min ago` : 'earlier'; };
+
+function Question({ q, form, set, bad, togglePrereq }) {
+  const id = `f-${q.key}`;
+  const head = (Tag = 'label') => (
+    <>
+      <Tag {...(Tag === 'label' ? { htmlFor: id } : {})}>{q.label}{q.req && <span className="req" aria-hidden="true"> *</span>}</Tag>
+      {q.hint && <p className="hint">{q.hint}</p>}
+    </>
   );
-}
+  const cls = `su-field${bad ? ' bad' : ''}`;
 
-function Radios({ name, label, hint, options, required, form, set, err }) {
-  return (
-    <fieldset className={`su-field${err ? ' bad' : ''}`}>
-      <legend>{label}{required && <span className="req" aria-hidden="true"> *</span>}</legend>
-      {hint && <p className="hint">{hint}</p>}
+  if (q.type === 'radio') return (
+    <fieldset className={cls}>
+      {head('legend')}
       <div className="su-choices">
-        {options.map(([value, text]) => (
-          <label key={value} className={form[name] === value ? 'on' : ''}>
-            <input type="radio" name={name} value={value} checked={form[name] === value} required={required} onChange={() => set(name, value)} />
-            <span>{text || value}</span>
+        {q.options.map(o => (
+          <label key={o} className={form[q.key] === o ? 'on' : ''}>
+            <input type="radio" name={q.key} value={o} checked={form[q.key] === o} onChange={() => set(q.key, o)} />
+            <span>{o}</span>
           </label>
         ))}
       </div>
     </fieldset>
   );
+  if (q.type === 'prereqs') return (
+    <fieldset className={cls}>
+      {head('legend')}
+      <div className="su-choices">
+        {PREREQS.map(v => (
+          <label key={v} className={(form.prereqs || []).includes(v) ? 'on' : ''}>
+            <input type="checkbox" checked={(form.prereqs || []).includes(v)} onChange={() => togglePrereq(v)} />
+            <span>{v}</span>
+          </label>
+        ))}
+      </div>
+      <input className="su-other" type="text" placeholder="Or describe your equivalent experience" aria-label="Equivalent experience"
+        value={form.prereqsOther || ''} onChange={e => set('prereqsOther', e.target.value, 'prereqs')} />
+    </fieldset>
+  );
+  if (q.type === 'check') return (
+    <div className={cls}>
+      <label className="su-agree">
+        <input type="checkbox" checked={form[q.key] === 'Yes'} onChange={e => set(q.key, e.target.checked ? 'Yes' : '')} />
+        <span>{q.text}</span>
+      </label>
+    </div>
+  );
+  const long = q.type === 'long';
+  const Tag = long ? 'textarea' : 'input';
+  return (
+    <div className={cls}>
+      {head()}
+      <Tag id={id} name={q.key} type={long ? undefined : (q.type || 'text')} rows={long ? (q.rows || 4) : undefined}
+        autoComplete={q.auto} value={form[q.key] || ''} onChange={e => set(q.key, e.target.value)} />
+      {q.words && <p className="su-count">{q.words} · {words(form[q.key])} so far</p>}
+    </div>
+  );
 }
-
-const opts = list => list.map(v => (Array.isArray(v) ? v : [v]));
 
 export default function ApplyForm() {
   const [form, setForm] = useState({ prereqs: [] });
+  const [step, setStep] = useState(0);
+  const [done, setDone] = useState([]);       // steps passed at least once
   const [missing, setMissing] = useState([]);
-  const [state, setState] = useState('idle'); // idle | sending | done
+  const [savedAt, setSavedAt] = useState(0);
+  const [, tick] = useState(0);
+  const [confirm, setConfirm] = useState(false);
+  const [state, setState] = useState('idle'); // idle | sending | sent
   const [error, setError] = useState('');
-  const [agree, setAgree] = useState(false);
   const top = useRef(null);
   const loaded = useRef(false);
 
-  // Keep a draft in this browser so a long application isn't lost on a refresh.
+  // Restore a saved draft, and keep saving as they type
   useEffect(() => {
-    try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) setForm({ prereqs: [], ...d }); } catch {}
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (d?.form) { setForm({ prereqs: [], ...d.form }); setStep(d.step || 0); setDone(d.done || []); setSavedAt(d.at || 0); }
+    } catch {}
     loaded.current = true;
+    const t = setInterval(() => tick(n => n + 1), 30000);
+    return () => clearInterval(t);
   }, []);
   useEffect(() => {
-    if (!loaded.current || state === 'done') return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); } catch {}
-  }, [form, state]);
+    if (!loaded.current || state === 'sent') return;
+    const at = Date.now();
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step, done, at })); setSavedAt(at); } catch {}
+  }, [form, step, done, state]);
 
-  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setMissing(m => m.filter(x => x !== k)); };
-  const togglePrereq = v => set('prereqs', form.prereqs.includes(v) ? form.prereqs.filter(x => x !== v) : [...form.prereqs, v]);
-  const p = { form, set };
-  const bad = k => missing.includes(k);
-  const workStudy = form.payment === WORK_STUDY;
+  const set = (k, v, clear = k) => { setForm(f => ({ ...f, [k]: v })); setMissing(m => m.filter(x => x !== clear)); };
+  const togglePrereq = v => { const p = form.prereqs || []; set('prereqs', p.includes(v) ? p.filter(x => x !== v) : [...p, v]); };
+  const cur = STEPS[step];
+  const qs = QUESTIONS.filter(q => q.step === cur.id && visible(q, form));
+
+  function go(i) {
+    setStep(i); setMissing([]); setError('');
+    setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }
+  function check(stepId) {
+    const m = missingIn(stepId, form);
+    if (stepId === 'you' && form.email && !isEmail(form.email)) m.push('email');
+    return m;
+  }
+  function next() {
+    const m = check(cur.id);
+    if (m.length) { setMissing(m); setError('Please answer the questions marked below.'); return; }
+    setDone(d => (d.includes(cur.id) ? d : [...d, cur.id]));
+    go(step + 1);
+  }
+  // Jump from the step list: forwards only through steps that are complete
+  function jump(i) {
+    if (i <= step) return go(i);
+    for (let s = step; s < i; s++) {
+      const m = check(STEPS[s].id);
+      if (m.length) { go(s); setMissing(m); setError('Please answer the questions marked below.'); return; }
+    }
+    go(i);
+  }
 
   async function submit(e) {
     e.preventDefault();
-    setError('');
-    setState('sending');
+    for (let s = 0; s < STEPS.length; s++) {
+      const m = check(STEPS[s].id);
+      if (m.length) { go(s); setMissing(m); setError('Please answer the questions marked below.'); return; }
+    }
+    if (!confirm) { setError('Please tick the box to confirm your application is accurate.'); return; }
+    setError(''); setState('sending');
     try {
       const res = await fetch('/api/apply/sahrdaya-upaya', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMissing(out.missing || []);
+        const firstBad = STEPS.findIndex(s => QUESTIONS.some(q => q.step === s.id && (out.missing || []).includes(q.key)));
+        if (firstBad >= 0) { go(firstBad); setMissing(out.missing); }
         throw new Error(out.error || 'Something went wrong. Please try again.');
       }
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
-      setState('done');
-      setTimeout(() => document.querySelector('.su-apply-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-    } catch (err) {
-      setError(err.message);
-      setState('idle');
-    }
+      setState('sent');
+      setTimeout(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    } catch (err) { setError(err.message); setState('idle'); }
   }
 
-  if (state === 'done') {
+  if (state === 'sent') {
     const first = String(form.name || '').trim().split(/\s+/)[0];
-    const enrolled = form.enrolled === 'Yes';
     return (
       <div className="su-apply-done" ref={top} role="status">
-        <span className="eyebrow">Application received</span>
+        <span className="eyebrow">Application received · {COHORT}</span>
         <h2>Thank you{first ? `, ${first}` : ''}.</h2>
-        <p>Your application is with Jacob. We&apos;ll write to you at <b>{form.email}</b> once it has been reviewed.</p>
-
-        {enrolled ? (
-          <div className="su-next">
-            <h3>You&apos;re already a Sādhana School student</h3>
-            <p>There&apos;s nothing more to pay right now. Please don&apos;t use the combined checkout, which includes the full Sādhana School year. We&apos;ll be in touch with your apprenticeship tuition ($1,300) once your application has been reviewed.</p>
-          </div>
-        ) : workStudy ? (
-          <div className="su-next">
-            <h3>About Work Study</h3>
-            <p>Because you&apos;ve asked about a Work Study arrangement, we&apos;ll be in touch before you pay anything for the apprenticeship. If you&apos;d like to secure your place in Sādhana School in the meantime, you can <a href="https://ss.embodiedphilosophy.com/checkout/sadhana-school-year">enroll for the year here</a>.</p>
-          </div>
-        ) : (
-          <div className="su-next">
-            <span className="k">Final step</span>
-            <h3>Complete your enrollment</h3>
-            <p>To hold your place in the cohort, enroll in Sādhana School and Sahṛdaya Upāya together:</p>
-            <div className="su-sum">
-              <div><span>Sādhana School, full year 2026–27</span><b>$1,797</b></div>
-              <div><span>Sahṛdaya Upāya apprenticeship</span><b>$1,300</b></div>
-            </div>
-            <div className="su-refund">
-              <b>If you&apos;re not accepted, you&apos;ll receive a full refund.</b>
-              <p>Applications are reviewed after the Oct 16 deadline. If we can&apos;t offer you a place, we refund your payment in full, or, if you&apos;d rather stay on in Sādhana School, we refund the $1,300 apprenticeship tuition.</p>
-            </div>
-            <label className="su-agree">
-              <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-              <span>I understand that I&apos;m paying before my application is reviewed, and that I&apos;ll receive a full refund if I&apos;m not accepted.</span>
-            </label>
-            <a
-              className={`btn btn-primary${agree ? '' : ' disabled'}`}
-              href={agree ? CHECKOUT : undefined}
-              aria-disabled={!agree}
-              onClick={e => { if (!agree) e.preventDefault(); }}
-            >Continue to checkout →</a>
-            <p className="hint">Pay-over-time options are available at checkout.</p>
-          </div>
-        )}
+        <p>Your application is with Jacob. Applications are read as they arrive, and we&apos;ll write to you at <b>{form.email}</b> once yours has been reviewed.</p>
+        <div className="su-next">
+          <span className="k">What happens next</span>
+          <ol className="su-apply-steps" style={{ marginTop: 0, width: '100%' }}>
+            <li><b>We read your application</b>, and may ask for a short call.</li>
+            <li><b>If you&apos;re offered a place</b>, we send a link to enroll in Sādhana School {COHORT} and Sahṛdaya Upāya together, with pay-over-time options.</li>
+            <li><b>Nothing is paid</b> until you&apos;ve been accepted.</li>
+          </ol>
+          <p>In the meantime, every Saturday Open Session is open to you. <a href="/sahrdaya-upaya#immersions">See the immersions →</a></p>
+        </div>
         <p className="hint" style={{ marginTop: 22 }}>Questions? Write to <a href="mailto:hello@embodiedphilosophy.com">hello@embodiedphilosophy.com</a>.</p>
       </div>
     );
   }
 
   return (
-    <form className="su-form" onSubmit={submit} ref={top}>
-      <input className="hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true"
-        checked={!!form.hp_trap} onChange={e => set('hp_trap', e.target.checked)} />
-      <p className="su-form-note"><span className="req">*</span> Required. Your answers are saved in this browser as you go.</p>
+    <div className="su-stepper" ref={top}>
+      <nav className="su-steps-nav" aria-label="Application steps">
+        <span className="eyebrow">Application · {COHORT} cohort</span>
+        <ol>
+          {STEPS.map((s, i) => (
+            <li key={s.id} className={i === step ? 'now' : done.includes(s.id) ? 'ok' : ''}>
+              <button type="button" onClick={() => jump(i)} aria-current={i === step ? 'step' : undefined}>
+                <span className="n">{done.includes(s.id) && i !== step ? '✓' : String(i + 1).padStart(2, '0')}</span>
+                <span>{s.title}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {savedAt > 0 && <p className="su-saved">Saved in this browser · {ago(savedAt)}</p>}
+      </nav>
 
-      {/* ELIGIBILITY */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">i</span><div><h2>Eligibility</h2><p>Sahṛdaya Upāya is held alongside the full Sādhana School year.</p></div></div>
-        <Radios name="enrolled" label="Are you already enrolled in Sādhana School 2026–27?"
-          hint="No one can be accepted to the apprenticeship without enrolling in the Sādhana School year. If you haven't yet, you'll enroll in both together after you apply."
-          options={opts([['Yes', 'Yes, I’m already enrolled'], ['No', 'Not yet']])} {...p} err={bad('enrolled')} />
-        <fieldset className={`su-field${bad('prereqs') ? ' bad' : ''}`}>
-          <legend>Please confirm you meet both prerequisites<span className="req" aria-hidden="true"> *</span></legend>
-          <p className="hint">If you don&apos;t have five years of yoga teaching experience, describe an equivalent below (therapy, coaching, facilitation, etc.).</p>
-          <div className="su-choices">
-            {PREREQS.map(v => (
-              <label key={v} className={form.prereqs.includes(v) ? 'on' : ''}>
-                <input type="checkbox" checked={form.prereqs.includes(v)} onChange={() => togglePrereq(v)} />
-                <span>{v}</span>
-              </label>
-            ))}
+      <form className="su-form" onSubmit={step === STEPS.length - 1 ? submit : e => { e.preventDefault(); next(); }} noValidate>
+        <input className="hp" type="checkbox" name="hp_trap" tabIndex={-1} aria-hidden="true"
+          checked={!!form.hp_trap} onChange={e => set('hp_trap', e.target.checked)} />
+
+        <div className="su-block">
+          <div className="su-block-head">
+            <span className="num">{step + 1} of {STEPS.length}</span>
+            <div><h2>{cur.title}</h2><p>{cur.blurb}</p></div>
           </div>
-          <input className="su-other" type="text" placeholder="Other equivalent experience" aria-label="Other equivalent experience"
-            value={form.prereqsOther || ''} onChange={e => { set('prereqsOther', e.target.value); setMissing(m => m.filter(x => x !== 'prereqs')); }} />
-        </fieldset>
-      </div>
 
-      {/* PERSONAL */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">ii</span><div><h2>About you</h2><p>The basics.</p></div></div>
-        <div className="su-row">
-          <Field name="name" label="Name" required autoComplete="name" {...p} err={bad('name')} />
-          <Field name="email" label="Email" type="email" required autoComplete="email" {...p} err={bad('email')} />
+          {cur.id === 'sample' && (
+            <p className="su-small">Send us 10–15 minutes of a real class, guided meditation, talk or workshop. If you don&apos;t have one, skip this step: it won&apos;t count against you, and we may ask for one later.</p>
+          )}
+          {cur.id === 'review' && (
+            <>
+              <p className="su-small">Over the {COHORT} year, every apprentice is expected to keep:</p>
+              <ul className="su-reqs">{COMMITMENTS.map(c => <li key={c}>{c}</li>)}</ul>
+              <p className="su-small">The immersion weekends run monthly through the Sādhana School year, from October 2027, with the retreat practicum the following summer. Dates are published before offers go out.</p>
+            </>
+          )}
+
+          {qs.map(q => (
+            <div key={q.key}>
+              {q.key === 'payment' && (
+                <p className="su-small" style={{ marginBottom: 14 }}><b>Tuition.</b> Sahṛdaya Upāya is taken alongside the Sādhana School year. For 2026–27 it was $1,300 on top of the $1,797 year; {COHORT} tuition is confirmed with your offer, and nothing is paid until you&apos;re accepted. A small number of scholarships and Work Study places are available.</p>
+              )}
+              <Question q={q} form={form} set={set} bad={missing.includes(q.key)} togglePrereq={togglePrereq} />
+            </div>
+          ))}
         </div>
-        <div className="su-row">
-          <Field name="phone" label="Phone" type="tel" autoComplete="tel" {...p} />
-          <Field name="pronouns" label="Pronouns (optional)" {...p} />
-        </div>
-        <div className="su-row">
-          <Field name="location" label="City & country" required {...p} err={bad('location')} />
-          <Field name="timezone" label="Time zone" hint="For scheduling your one-on-ones." required {...p} err={bad('timezone')} />
-        </div>
-        <Field name="heard" label="How did you find out about this apprenticeship?" required {...p} err={bad('heard')} />
-      </div>
 
-      {/* TEACHING */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">iii</span><div><h2>Teaching experience</h2><p>Your past and current teaching.</p></div></div>
-        <Field name="teachYears" label="How many years have you been actively teaching yoga?" required {...p} err={bad('teachYears')} />
-        <Field name="credentials" label="Which teaching credentials do you hold?" hint="RYT-200, RYT-500, E-RYT, other, none, etc." long required {...p} err={bad('credentials')} />
-        <Field name="schools" label="Certifying school(s) / lineage(s)" required {...p} err={bad('schools')} />
-        <Field name="teaching" label="Briefly describe your teaching: what you teach, where, and how regularly" long required {...p} err={bad('teaching')} />
-      </div>
-
-      {/* MEDITATION */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">iv</span><div><h2>Meditation practice</h2><p>Your practice and experience.</p></div></div>
-        <Field name="medYears" label="How many years have you maintained a regular meditation practice?" required {...p} err={bad('medYears')} />
-        <Field name="medPractice" label="Describe your meditation practice: tradition(s), technique(s), and how often you currently sit" long required {...p} err={bad('medPractice')} />
-        <Field name="dailyPractice" label="Have you had a consistent daily or near-daily practice? For roughly how long?" required {...p} err={bad('dailyPractice')} />
-        <Field name="tantra" label="Have you studied non-dual tantra, Kashmir Śaivism, or Pratyabhijñā? Please describe" long required {...p} err={bad('tantra')} />
-        <Field name="sanskrit" label="Sanskrit exposure" hint="None / a little / through chanting / can read some / reading fluency. No Sanskrit knowledge is required." required {...p} err={bad('sanskrit')} />
-        <Field name="priorCourses" label="Have you taken Sādhana School or other Embodied Philosophy courses before? If so, which ones?" long required {...p} err={bad('priorCourses')} />
-      </div>
-
-      {/* WHY */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">v</span><div><h2>Why this? Why now?</h2><p>Your desire to pursue this course of study and training.</p></div></div>
-        <Field name="why" label="Why do you want to undertake this apprenticeship, and why now?" long required {...p} err={bad('why')} />
-        <Field name="communities" label="What communities do you currently serve? How do you see yourself serving as a teacher in the future?" long required {...p} err={bad('communities')} />
-        <Field name="landed" label="Describe a moment when a teaching truly landed, in your own practice or in your teaching. What made it land?" long required {...p} err={bad('landed')} />
-        <Field name="positionality" label="Is there anything about your positionality, lineage, or relationship to these traditions you'd like us to know?" long required {...p} err={bad('positionality')} />
-      </div>
-
-      {/* COMMITMENTS */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">vi</span><div><h2>Commitments &amp; requirements</h2><p>Over the year, every apprentice is expected to complete:</p></div></div>
-        <ul className="su-reqs">
-          <li>A daily Sahṛdaya Meditation practice</li>
-          <li>A written reflection posted in the community group each month</li>
-          <li>A monthly 45-minute one-on-one with Jacob (booking opens after the October orientation)</li>
-          <li>Attendance at the monthly live immersion weekends</li>
-          <li>A final teaching project: a 60-minute live online teaching, offered freely to the Sādhana School and EP community</li>
-          <li>A final written report</li>
-        </ul>
-        <p className="su-small">An in-person summer practicum is offered as an optional capstone at the Sahṛdaya Sādhana Summer Retreat, July 10–16, 2027.</p>
-        <Radios name="attendLive" required label="Can you attend the live immersions?"
-          hint="One weekend a month: 11/14, 12/5, 2/6, 2/20, 3/13, 4/10, 5/8 and 5/29, plus the summer retreat (July 10–16) with the final practicum and presentations."
-          options={opts(['Yes', 'Mostly'])} {...p} err={bad('attendLive')} />
-        <Field name="unavailable" label="If you can't attend every weekend workshop and practicum, which dates are you unavailable?" {...p} />
-        <Radios name="summer" required label="The summer practicum is offered in person during the retreat. Do you expect to attend?"
-          options={opts(['Yes', 'Maybe', 'Unlikely'])} {...p} err={bad('summer')} />
-        <Radios name="commitments" required label="Are you able to meet all of the commitments described above?"
-          options={opts(['Yes', 'Yes, with some scheduling conflicts', 'Not Sure'])} {...p} err={bad('commitments')} />
-      </div>
-
-      {/* TUITION */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">vii</span><div><h2>Tuition</h2><p>$1,300 for the apprenticeship, on top of the $1,797 Sādhana School year.</p></div></div>
-        <p className="su-small">Includes nine monthly 45-minute one-on-ones with Jacob, eight small-group practicum and coaching sessions, feedback on your presentations, and a private Mentorship space for ongoing conversation.</p>
-        <Radios name="payment" required label="How would you prefer to arrange payment?"
-          options={opts([['Pay in Full'], ['Payment Plan', 'Pay over time'], [WORK_STUDY, 'I’m interested in a Work Study arrangement']])} {...p} err={bad('payment')} />
-
-        {workStudy && (
-          <div className="su-ws">
-            <p><b>Please read.</b> Based on financial need and relevant work experience, a limited number of students may be considered for Work Study with Embodied Philosophy. Anyone accepted is expected to show an ongoing commitment to the agreement and carry out agreed tasks with minimal oversight. Because the cohort is capped at twelve, and hosting the program takes real time and resources, applicants paying full tuition or on a payment plan are prioritized, so applying for Work Study may lower your chances of acceptance.</p>
-            <Field name="wsWhy" label="Why are you applying for Work Study?" hint="You don't need to share sensitive information." long {...p} />
-            <Field name="wsSkills" label="What administrative, project-management or other relevant work experience would you offer?" long {...p} />
+        {cur.id === 'review' && (
+          <div className="su-block su-review">
+            <div className="su-block-head"><span className="num">✓</span><div><h2>Your answers</h2><p>Check them over before you send.</p></div></div>
+            {STEPS.slice(0, -1).map((s, i) => (
+              <div key={s.id} className="su-review-step">
+                <div className="su-review-head"><h3>{s.title}</h3><button type="button" className="su-link" onClick={() => go(i)}>Edit</button></div>
+                <dl>
+                  {QUESTIONS.filter(q => q.step === s.id && visible(q, form)).map(q => {
+                    const a = answerText(q, form);
+                    return (
+                      <div key={q.key}>
+                        <dt>{q.type === 'prereqs' ? 'Prerequisites' : q.label}</dt>
+                        <dd className={a ? '' : 'none'}>{a ? (a.length > 220 ? `${a.slice(0, 220)}…` : a) : 'Not provided'}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
+            ))}
             <label className="su-agree">
-              <input type="checkbox" checked={form.wsAck1 === 'Yes'} onChange={e => set('wsAck1', e.target.checked ? 'Yes' : '')} />
-              <span>I understand that Work Study opportunities are limited, and that the financial limitations of EP and Sādhana School may not guarantee me an apprenticeship.</span>
-            </label>
-            <label className="su-agree">
-              <input type="checkbox" checked={form.wsAck2 === 'Yes'} onChange={e => set('wsAck2', e.target.checked ? 'Yes' : '')} />
-              <span>I understand that, should I be offered Work Study and my schedule or personal life become an obstacle to the arrangement, I may be removed from the apprenticeship.</span>
+              <input type="checkbox" checked={confirm} onChange={e => { setConfirm(e.target.checked); setError(''); }} />
+              <span>I confirm that this application is accurate.</span>
             </label>
           </div>
         )}
-      </div>
 
-      {/* ANYTHING ELSE */}
-      <div className="su-block">
-        <div className="su-block-head"><span className="num">viii</span><div><h2>Anything else?</h2></div></div>
-        <Field name="anythingElse" label="Is there anything else you'd like us to know that's relevant to your application?" long {...p} />
-      </div>
-
-      {error && <p className="su-err" role="alert">{error}</p>}
-      <div className="su-submit">
-        <button className="btn btn-primary" type="submit" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : 'Submit application'}
-        </button>
-        <p className="hint">Next, you&apos;ll see how to complete your enrollment. If you&apos;re not accepted, you receive a full refund.</p>
-      </div>
-    </form>
+        {error && <p className="su-err" role="alert">{error}</p>}
+        <div className="su-step-btns">
+          {step > 0 && <button type="button" className="btn btn-ghost" onClick={() => go(step - 1)}>Back</button>}
+          <span className="su-later">Your answers save as you go. Come back to this page on this device to finish later.</span>
+          {step < STEPS.length - 1
+            ? <button className="btn btn-primary" type="submit">Continue to {STEPS[step + 1].title.toLowerCase()} →</button>
+            : <button className="btn btn-primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit application'}</button>}
+        </div>
+      </form>
+    </div>
   );
 }

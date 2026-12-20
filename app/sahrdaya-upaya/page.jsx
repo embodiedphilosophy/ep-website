@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = {
   title: 'Sahṛdaya Upāya | Embodied Philosophy',
   description:
-    'A 100-hour apprenticeship in Sahṛdaya Meditation and Subtle Liberation-Based Teaching, held alongside the Sādhana School year. The 2026–27 cohort is under way; show your interest in 2027–28.',
+    'A 100-hour apprenticeship in Sahṛdaya Meditation and Subtle Liberation-Based Teaching, held alongside the Sādhana School year. The 2026–27 cohort is under way; applications for 2027–28 are open.',
   openGraph: { images: ['/woman-music.webp'] },
 };
 
@@ -38,10 +38,10 @@ const QUOTES = [
   ['Your deep knowledge, dedication and commitment to the path is what is needed for such precious information.', 'Serena'],
 ];
 const FAQ = [
-  ['Can I join this year?', 'The 2026–27 cohort began in October and is full. Every Saturday Open Session is still open to everyone, live or on demand. Show your interest on this page to hear first about 2027–28.'],
+  ['Can I join this year?', 'The 2026–27 cohort began in October and is full. Every Saturday Open Session is still open to everyone, live or on demand. Applications for the 2027–28 cohort are open now.'],
   ['Do I need to be enrolled in Sādhana School?', 'Yes. The Sādhana School process of study and practice is foundational to the apprenticeship, so every apprentice is also a year-long Sādhana School student.'],
   ['Do I need teaching experience?', 'In most cases. We look for past experience in teaching, training, coaching or facilitation, though some applicants are accepted on the strength of their interest and background. Without it, you’re very welcome in Sādhana School, including the Open Session half of every immersion.'],
-  ['What did it cost in 2026–27?', '$1,300 on top of the $1,797 Sādhana School year, with pay-over-time options at checkout. Tuition for 2027–28 will be announced when applications open.'],
+  ['What did it cost in 2026–27?', '$1,300 on top of the $1,797 Sādhana School year, with pay-over-time options at checkout. Tuition for 2027–28 is confirmed with each offer; nothing is paid unless you’re accepted.'],
   ['Is it online?', 'Yes. The year runs October to July online. The retreat practicum can be completed in person or in the online facilitated version.'],
   ['How much time does it take?', 'About 2–3 hours a week on top of Sādhana School. Immersion weekends carry the most, with a 2.5-hour Open Session and a 2.5-hour Practicum.'],
   ['Do I need to know Sanskrit?', 'No.'],
@@ -103,8 +103,8 @@ export default function SahrdayaUpayaPage() {
         <div className="os-hero-top">
           <h1>Nothing is acquired. <em>Consciousness is already full.</em></h1>
           <div>
-            <p className="os-lede">A 100-hour apprenticeship for experienced teachers, run alongside the Sādhana School year. Training in the practice of Sahṛdaya Meditation and the pedagogy that frames it. The 2026–27 cohort is under way; the next one is forming now.</p>
-            <div className="os-btns"><a className="btn btn-primary" href="#interest">Show your interest</a><a className="btn btn-ghost" href="#immersions">See the eight immersions</a></div>
+            <p className="os-lede">A 100-hour apprenticeship for experienced teachers, run alongside the Sādhana School year. Training in the practice of Sahṛdaya Meditation and the pedagogy that frames it. The 2026–27 cohort is under way; applications for 2027–28 are open.</p>
+            <div className="os-btns"><a className="btn btn-primary" href="/sahrdaya-upaya/apply">Apply for 2027–28</a><a className="btn btn-ghost" href="#immersions">See the eight immersions</a></div>
           </div>
         </div>
         <Leaf numeral="◆" label="Teacher formation" deva="सहृदय" term="sahṛdaya" pics={pics} />
@@ -203,7 +203,7 @@ export default function SahrdayaUpayaPage() {
 
       <section className="os-sec os-cream" id="interest"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">The next cohort · 2027–28</span><h2>Two programmes, <em>one year</em></h2></div>
-          <p>Sahṛdaya Upāya is open only to students in the Sādhana School year, by application. Applications for 2027–28 are not open yet: show your interest and we’ll write to you first.</p></div>
+          <p>Sahṛdaya Upāya is open only to students in the Sādhana School year, by application. Applications for 2027–28 are open now and read as they arrive. Nothing is paid unless you’re accepted.</p></div>
         <div className="su-price">
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sādhana School · the year</span><div className="amt">$1,797</div>
             <ul><li>Three live seasons, with recordings</li><li>All eight Open Sessions</li><li>The summer immersion</li></ul>
@@ -214,8 +214,10 @@ export default function SahrdayaUpayaPage() {
             <p className="note">2026–27 tuition. 2027–28 to be announced.</p></article>
           <article className="os-interest" style={{ gridColumn: 'auto' }}><span className="os-eyebrow">Together · 2027–28</span>
             <h3>Teach from the ground of <em>your own practice.</em></h3>
-            <p>Leave your email and we’ll write before applications are announced.</p>
-            <InterestForm source="sahrdaya-upaya" /></article>
+            <p>Applications are open and read as they arrive. The cohort is capped at twelve.</p>
+            <a className="btn btn-primary" href="/sahrdaya-upaya/apply">Start your application</a>
+            <p style={{ marginTop: 18, fontSize: 14 }}>Not ready to apply? Leave your email for updates.</p>
+            <InterestForm source="sahrdaya-upaya" cta="Keep me posted" /></article>
         </div>
         {next && href(next) && <p style={{ marginTop: 24, fontSize: 15 }}>Not ready for a year? <a href={href(next)}>Join the next Open Session, {next.title}, {longDate(next.sat)} →</a></p>}
       </div></section>
@@ -229,7 +231,7 @@ export default function SahrdayaUpayaPage() {
         <p className="skt-d" lang="sa">सहृदय</p>
         <p style={{ marginTop: 18 }}>Sahṛdaya, “one with heart”: classical aesthetics’ word for the person in whom a work of art lands.</p>
         <BreathLine color="var(--ivory)" />
-        <a className="btn btn-light" href="#interest">Show your interest</a>
+        <a className="btn btn-light" href="/sahrdaya-upaya/apply">Apply for 2027–28</a>
       </div></section>
     </div>
   );

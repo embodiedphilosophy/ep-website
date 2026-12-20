@@ -49,6 +49,8 @@ const DEFAULTS = {
     ticket_kicker: 'Just this {kind}',
     ticket_items: ['The live {kind} on Zoom, {date}', 'Your link by email before it starts'],
     ticket_button: 'Reserve one seat',
+    // Added under ticket_items when the ticket is sold on our own Stripe checkout ({days}: data/lecture-tickets.json replay_days)
+    ticket_replay_item: 'The recording for {days} days afterwards',
     // Shown in the ticket card while a session has no Registration URL yet
     ticket_soon: 'Single tickets for this {kind} open soon. Members are already in.',
     ticket_soon_button: 'Tickets open soon',

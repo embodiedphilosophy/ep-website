@@ -10,6 +10,7 @@ import { ATT_CSS, ATT_FONTS } from './attention-css';
 import DEFAULTS from './content';
 import themesFallback from '@/data/themes.json';
 import hubCfg from '@/data/ws-hub.json';
+import { ticketsOn, ticketOffer } from '@/lib/lectures/tickets';
 
 // /wisdom-school: an evergreen landing page that takes enrolments all year, in The Attention Project design (2027).
 // The year's theme leads; the header under it follows the next live lecture or seminar (or the one a monthly ad names:
@@ -64,7 +65,9 @@ export default async function WisdomSchool() {
   const today = todayET();
 
   // The hero and the closing band: the next lectures and seminars, plus recent past ones for old ad links
-  const leadEvents = events.filter(e => !isMM(e)).slice(0, 12).map(heroEvent);
+  // Lectures that sell single tickets on our own Stripe checkout carry the popup's offer (lib/lectures/tickets.js)
+  const sells = ticketsOn();
+  const leadEvents = events.filter(e => !isMM(e)).slice(0, 12).map(e => ({ ...heroEvent(e), ticket: sells ? ticketOffer(e) : null }));
   const leadPast = pastAll.filter(e => !isMM(e)).slice(0, 12).map(heroEvent);
   const serverNow = Date.now();
 

@@ -5,6 +5,11 @@ import { SESSIONS } from './opensessions/data';
 // Where a card goes: the offering's own page (page_url in the Catalog), an Open Session's landing page, or its Course Library page
 const OS_LP = Object.fromEntries(SESSIONS.filter(s => s.course && s.page).map(s => [s.course, `/lp/${s.page}`]));
 const linkOf = o => o.pageUrl || OS_LP[o.id] || `/courses/${o.id}`;
+// The Open Sessions' own card art (public/open-sessions): the session's colour, Kalighat painting, numeral and Sanskrit word
+const OS_ART = Object.fromEntries(SESSIONS.filter(s => s.course).map(s => [s.course, { image: `/open-sessions/art-${s.n}.webp`, ground: s.ground }]));
+const artOf = o => OS_ART[o.id]
+  ? { backgroundImage: `url("${OS_ART[o.id].image}")`, backgroundColor: OS_ART[o.id].ground }
+  : o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined;
 
 // The Course Library: search, filters (counts recalculate against every other active filter), sort, grid / list.
 // Phase 1 is signed out. `member` (a membership key, e.g. "wisdom_school") is wired for Phase 3 sign-in; until then it
@@ -152,7 +157,7 @@ export default function CatalogBrowser({ items, meta, today, programs = [], memb
                 const d = day(o.next);
                 return (
                   <a key={o.id} className="cl-ws-card" href={linkOf(o)}>
-                    <span className="cl-ws-art" style={o.cover ? { backgroundImage: `url("${o.cover}")` } : undefined}>
+                    <span className="cl-ws-art" style={artOf(o)}>
                       <span className="cl-ws-date"><b>{d.d}</b>{d.m}</span>
                     </span>
                     <span className="cl-ws-body">

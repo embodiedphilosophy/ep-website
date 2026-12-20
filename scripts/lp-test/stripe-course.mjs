@@ -75,7 +75,7 @@ ck('all eight carries the tags of the other seven sessions and the series tag', 
 ck('after paying: into the library', oa.success_url.includes('/api/library/enter?s=') && oa.cancel_url.endsWith('/lp/two-tongues'));
 const or = S.readSession({ id: 'cs_o', status: 'complete', payment_status: 'paid', amount_total: 69400, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: oa.metadata });
 ck('read back: all eight + certificate', or.bumps.map(b => b.key).join() === 'all,yp');
-ck('Grace & Initiation (no landing page) cancels back to its course page', S.itemFor('grace-and-initiation').cancel === '/courses/grace-and-initiation');
+ck('Grace & Initiation cancels back to its landing page', S.itemFor('grace-and-initiation').cancel === '/lp/grace-and-initiation');
 
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
 process.exit(bad ? 1 : 0);

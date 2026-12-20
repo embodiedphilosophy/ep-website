@@ -50,6 +50,11 @@ ck('all eight is on when any Open Session is', S.usesStripeCheckout(S.OPEN_SESSI
 const body = S.sessionBody({ item: all, cents: 41800, email: 'a@b.co' });
 ck('its Stripe session charges what the route worked out', body.line_items[0].price_data.unit_amount === 41800 && body.metadata.course === S.OPEN_SESSIONS_ALL);
 ck('reading it back finds the item', S.readSession({ metadata: body.metadata, customer_details: { email: 'a@b.co' } })?.item.slug === S.OPEN_SESSIONS_ALL);
+ck('all eight can add the certificate ($197, its own space)', all.bumps.length === 1 && all.bumps[0].key === 'yp' && all.bumps[0].cents === 19700 && all.bumps[0].space === S.OPEN_SESSIONS.ypSpace);
+const withYp = S.sessionBody({ item: all, cents: 49700, bumps: ['yp'], email: 'a@b.co' });
+ck('with the certificate ticked, the Stripe session has both lines', withYp.line_items.length === 2 && withYp.line_items[1].price_data.unit_amount === 19700);
+ck('the series page shows the same add-on', S.seriesAddOn().price === 197 && S.seriesAddOn().usual === 297 && S.seriesAddOn().key === 'yp');
+ck('the single seat still offers the certificate', seat.bumps.some(b => b.key === 'yp' && b.cents === 19700));
 
 // The emails
 const site = 'https://www.embodiedphilosophy.com';

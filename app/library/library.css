@@ -108,3 +108,18 @@
 .lib-up .os-eyebrow{color:var(--gold)}
 .lib-main .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:480px){.lib-main .lib-grid{grid-template-columns:1fr}}
+.lib-dlg-add{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px dashed var(--terra);background:#fff8ec;font-size:14px;line-height:1.5;cursor:pointer}
+.lib-dlg-add input{margin-top:4px;width:18px;height:18px;accent-color:var(--terra);flex:none}
+.lib-dlg-add s{color:var(--ink-soft)}
+.lib-out .lib-row{justify-content:flex-start;align-items:center;gap:18px;margin-top:24px}
+.lib-out .lib-row .lib-btn{width:auto;min-width:300px}
+
+/* On the Open Session pages the popup sits inside dark sections (hero, closing): keep it in its own colours and type */
+.os .lib-dlg{color:var(--ink);text-align:left}
+.os .lib-dlg .lib-dlg-line{color:var(--ink-soft)}
+.os .lib-dlg .lib-small{color:var(--ink-soft)}
+.os .lib-dlg-add s{font-size:inherit}
+.os .lib-dlg p{font-family:var(--font-sans);font-style:normal;margin:0}
+.os .lib-dlg .lib-dlg-line{font-size:14.5px;line-height:1.55}
+.os .lib-dlg .lib-small{font-size:12.5px;line-height:1.55;margin:14px 4px 0}
+.os .lib-dlg h2{font-size:34px;line-height:1;margin:0}

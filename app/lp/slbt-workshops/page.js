@@ -45,7 +45,7 @@ export default function OpenSessionsSeries() {
   const nums = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
   const status = `${done ? `${nums[done][0].toUpperCase()}${nums[done].slice(1)} ${done === 1 ? 'is' : 'are'} in the library now` : 'The first is still to come'}${left ? `; ${nums[left]} ${left === 1 ? 'is' : 'are'} still to come, live` : ''}.`;
   const Get = ({ className = 'btn btn-primary', children = `Get all eight — $${O.all}` }) => on
-    ? <Buy course={OPEN_SESSIONS_ALL} amount={O.all} className={className} title="All eight SLBT Workshops" price={`$${O.all}`} addOn={yp} landing="/lp/open-sessions" eyebrow="SLBT Workshops 2026–27"
+    ? <Buy course={OPEN_SESSIONS_ALL} amount={O.all} className={className} title="All eight SLBT Workshops" price={`$${O.all}`} addOn={yp} landing="/lp/slbt-workshops" eyebrow="SLBT Workshops 2026–27"
         line={`Every Saturday of 2026–27: the sessions still to come live on Zoom, and every recording in your library, for good. Already bought a single ticket? It counts toward the price at checkout.`}>{children}</Buy>
     : <a className={className} href={next && href(next) ? href(next) : '/sadhana-school'}>{next ? `Save your seat for ${next.title}` : 'Explore Sādhana School'}</a>;
 

@@ -1,4 +1,4 @@
-/* The whole-series page (/lp/open-sessions). Builds on components/opensessions/os.css; every class here starts with sr-. */
+/* The whole-series page (/lp/slbt-workshops). Builds on components/opensessions/os.css; every class here starts with sr-. */
 .sr-price{background:rgba(0,0,0,.18);border:1px solid rgba(217,179,106,.55);padding:30px;display:flex;flex-direction:column;gap:14px}
 .sr-price>.os-eyebrow{margin:0}
 .sr-price>.amt,.sr-best>.amt,.sr-yp .amt{font-family:var(--font-serif);font-size:64px;line-height:1;display:flex;align-items:baseline;gap:14px}

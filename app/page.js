@@ -95,44 +95,55 @@ export default async function Home() {
       </section>
 
       {/* THE PATH */}
-      <section className="sec path" id="path">
+      <section className="sec path path-fresh" id="path">
         <div className="wrap">
           <div className="sec-head center">
-            <span className="eyebrow">The Path</span>
+            <span className="eyebrow light">The Path</span>
             <h2>Where to begin, and when to go deep.</h2>
             <p>Three ways to study with us, from a weekly meditation to a full school year.</p>
           </div>
           <div className="path-grid">
-            <div className="tier">
-              <div className="step">Start here</div>
-              <h3>Weekly Meditations</h3>
-              <div className="price">Meditation Pass · {site.prices.meditationMonthly} / month · Free trial</div>
-              <p>A live guided meditation every Monday, rooted in the contemplative traditions. Drop in for a single week, or join with the Meditation Pass and build a steady practice with us.</p>
-              <a className="go" href="/meditation-pass">Start your free trial <span className="arw">→</span></a>
-            </div>
-            <div className="tier" style={{ borderTopColor: 'var(--ochre)' }}>
-              <div className="step">Build fluency</div>
-              <h3>Wisdom School</h3>
-              <div className="price">{site.prices.wisdomYear} / year · Rolling enrollment</div>
-              <p>Weekly meditations, monthly lectures and seasonal workshops, with the archive of every learning pathway in Wisdom School Plus. Become fluent in the foundational concepts of the traditions.</p>
-              <p className="tier-note">Yoga teachers: Plus includes continuing-education hours.</p>
-              <a className="go" href="/wisdom-school">Become a member <span className="arw">→</span></a>
-            </div>
-            <div className="tier" style={{ borderTopColor: 'var(--pine)' }}>
-              <div className="step">Go all the way</div>
-              <h3>Sādhana School</h3>
-              <div className="price">From {site.prices.sadhanaSemesterFrom} / semester · 2026–2027</div>
-              <p>Our flagship year of guided study and practice. Three 8-week semesters and a summer immersion, weekend workshops, and a community of serious practitioners walking the path together.</p>
-              <a className="go" href="/sadhana-school">Explore the year <span className="arw">→</span></a>
-            </div>
+            <a className="tier tier-terra" href="/meditation-pass">
+              <div className="tier-art grain-vermilion"><img className="cut" src="/kalighat/yogi-padmasana.webp" alt="" /><span className="step">Start here</span></div>
+              <div className="tier-body">
+                <h3>Weekly Meditations</h3>
+                <div className="price">Meditation Pass · {site.prices.meditationMonthly} / month · Free trial</div>
+                <p>A live guided meditation every Monday, rooted in the contemplative traditions. Drop in for a single week, or join with the Meditation Pass and build a steady practice with us.</p>
+                <span className="go">Start your free trial <span className="arw">→</span></span>
+              </div>
+            </a>
+            <a className="tier tier-ochre" href="/wisdom-school">
+              <div className="tier-art grain-ochre"><img className="cut" src="/kalighat/woman-music.webp" alt="" /><span className="step">Build fluency</span></div>
+              <div className="tier-body">
+                <h3>Wisdom School</h3>
+                <div className="price">{site.prices.wisdomYear} / year · Rolling enrollment</div>
+                <p>Weekly meditations, monthly lectures and seasonal workshops, with the archive of every learning pathway in Wisdom School Plus. Become fluent in the foundational concepts of the traditions.</p>
+                <span className="go">Become a member <span className="arw">→</span></span>
+              </div>
+            </a>
+            <a className="tier tier-pine" href="/sadhana-school">
+              <div className="tier-art grain-slate"><img className="cut" src="/kalighat/yogi-shiva.webp" alt="" /><span className="step">Go all the way</span></div>
+              <div className="tier-body">
+                <h3>Sādhana School</h3>
+                <div className="price">From {site.prices.sadhanaSemesterFrom} / semester · 2026–2027</div>
+                <p>Our flagship year of guided study and practice. Three 8-week semesters and a summer immersion, weekend workshops, and a community of serious practitioners walking the path together.</p>
+                <span className="go">Explore the year <span className="arw">→</span></span>
+              </div>
+            </a>
           </div>
-          <a className="ce-band" href="/continuing-education">
-            <span><b>Yoga teachers:</b> earn your Yoga Alliance continuing-education hours studying the sources, with a certificate for every pathway.</span>
-            <span className="ce-band-go">How CE works <span className="arw">→</span></span>
-          </a>
-          <div className="quiz-cta reading-cta" id="join">
-            <div><b>Prefer to start expanding your library?</b><span>Get the free Yoga Philosophy Reading List.</span></div>
-            <div className="reading-form"><a className="btn btn-primary" href="https://go.embodiedphilosophy.com/yp-reading-list">Send my reading list →</a></div>
+          <div className="path-extras" id="join">
+            <a className="px-box px-teach" href="/lp/slbt-workshops">
+              <span className="px-eyebrow">For yoga teachers</span>
+              <span className="px-title">Teach beyond the studio.</span>
+              <span className="px-text">Learn tools and perspectives for taking your yoga teaching career beyond the yoga studio model.</span>
+              <span className="px-go">See the eight Saturday workshops <span className="arw">→</span></span>
+            </a>
+            <div className="px-box px-read">
+              <span className="px-eyebrow">Free · Start your library</span>
+              <span className="px-title">The Yoga Philosophy Reading List</span>
+              <span className="px-text">The books we’d put on every serious student’s shelf, sent to your inbox.</span>
+              <a className="btn btn-primary" href="https://go.embodiedphilosophy.com/yp-reading-list">Send my reading list →</a>
+            </div>
           </div>
         </div>
       </section>
@@ -145,7 +156,7 @@ export default async function Home() {
             <h2>Somewhere to practice every week.</h2>
             <p>Weekly meditations, workshops, semesters of study, and annual celebrations of study and practice.</p>
           </div>
-          <Events events={events} limit={6} links={site.links} photos={site.photos} />
+          <Events events={events} limit={6} weeklySeries={['meditation-mondays']} links={site.links} photos={site.photos} layout="list" />
           <div className="events-foot"><a className="btn btn-ghost" href="/events">See the full calendar</a></div>
         </div>
       </section>

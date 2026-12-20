@@ -7,6 +7,8 @@ import { trackStep } from '@/components/Tracking';
 // "Not ready to book?" between the rooms and the FAQ: an email for the retreat guide (/lp/way-of-the-waves/guide).
 // The email goes to /api/retreat/interest (Kit tag + the follow-up emails). Counted as Vercel's guide_signup and Meta's Lead,
 // so the ads can optimise for guide requests as well as bookings.
+// Under the guide pitch: a link to book a 15-minute Discovery Call with Patricia (EP's Calendly).
+const DISCOVERY_CALL_URL = 'https://calendly.com/embodied-philosophy/meet-with-patricia-pinto';
 export default function GuideSignup() {
   const [first, setFirst] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +41,10 @@ export default function GuideSignup() {
           <p className="ww-eyebrow">Not ready to book yet?</p>
           <h2>Get the <em>retreat guide</em></h2>
           <p className="ww-lede">Flights and the little plane to Puerto Jiménez, what to pack, a day at the lodge, the rooms, and how the payment plan works, all in one place. We’ll email it to you, along with a few notes from Patricia and Jacob over the next two weeks.</p>
+          <div className="ww-call">
+            <p><strong>On the fence? Want to know more?</strong> Book a 15-minute Discovery Call with Patricia.</p>
+            <a className="ww-btn ww-ghost" href={DISCOVERY_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackStep('discovery_call_click')}>Book a Discovery Call</a>
+          </div>
         </div>
         {state === 'ok' ? (
           <div className="ww-guide-form" role="status">

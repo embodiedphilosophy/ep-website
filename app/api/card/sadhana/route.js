@@ -95,7 +95,7 @@ export async function GET(req) {
       <img src={ringsSvg} width={640} height={640} style={{ position: 'absolute', left: 280, top: 30 }} />
       <div style={{ position: 'absolute', left: 365, top: 115, width: 470, height: 470, borderRadius: 470, background: CREAM2, border: `7px solid ${PALE}`, overflow: 'hidden', display: 'flex', alignItems: framed ? 'center' : 'flex-end', justifyContent: 'center' }}>
         {framed
-          ? <img src={art} width={340} height={410} style={{ objectFit: 'contain' }} />
+          ? <img src={art} width={470} height={470} style={{ objectFit: 'cover', objectPosition: '50% 30%' }} />
           : <img src={art} width={430} height={432} style={{ objectFit: 'contain', objectPosition: 'bottom' }} />}
       </div>
       <div style={{ position: 'absolute', left: 588, top: 100, width: 26, height: 26, borderRadius: 26, background: '#C4472B', border: `6px solid ${PALE}` }} />

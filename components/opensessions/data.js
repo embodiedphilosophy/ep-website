@@ -45,10 +45,13 @@ export function nyToday(d = new Date()) {
 }
 
 // 'demand' (the Saturday has passed: the recording is on sale), 'next' (the next Saturday to come), or 'coming'.
-export function withStatus(today = nyToday()) {
-  const next = SESSIONS.find(s => s.sat >= today);
-  return SESSIONS.map(s => ({ ...s, status: s.sat < today ? 'demand' : s === next ? 'next' : 'coming' }));
+// list: SESSIONS as written here (the default), or as Ops names them (lib/opensessions/fromops.js, for what a visitor reads)
+export function withStatus(today = nyToday(), list = SESSIONS) {
+  const next = list.find(s => s.sat >= today);
+  return list.map(s => ({ ...s, status: s.sat < today ? 'demand' : s === next ? 'next' : 'coming' }));
 }
+// The title a visitor reads: Ops's when the program is switched over to its own session titles, else the code's
+export const shown = s => s.shownTitle || s.title;
 
 const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

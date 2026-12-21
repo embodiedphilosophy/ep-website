@@ -1,7 +1,8 @@
 import '@/components/opensessions/os.css';
 import '@/app/library/library.css';
 import './series.css';
-import { withStatus, longDate, href } from '@/components/opensessions/data';
+import { withStatus, longDate, href, nyToday, shown } from '@/components/opensessions/data';
+import { sessionsFromOps } from '@/lib/opensessions/fromops';
 import { Fonts, Strip, Leaf, BreathLine } from '@/components/opensessions/parts';
 import Buy from '@/app/library/Buy';
 import { FreeInline, FreeSlideIn, FreeLink } from '@/components/opensessions/FreeTeaching';
@@ -36,8 +37,9 @@ const ARC = [
 const YP_TOPICS = ['Yoga’s history, from ancient to modern', 'The Upaniṣads, the Bhagavad Gītā and the Yoga Sūtras', 'Vedānta, Sāṃkhya, Haṭha, Tantra and the Goddess traditions', 'Meditation, prāṇāyāma, chanting and contemplative inquiry', 'Ethics, Sanskrit basics and contemplative science'];
 const YP_FACULTY = 'Vineet Chander · Ramesh Bjonnes · Neil Delal · Mary Reilly Nichols · Marcy Goldstein · Jacob Kyle · Stephanie Corigliano · Isa Gucciardi · Andrea Jain · Jeffrey S. Lidke · Edwin Bryant';
 
-export default function OpenSessionsSeries() {
-  const all = withStatus();
+export default async function OpenSessionsSeries() {
+  // Titles, subtitles, dates and teachers as Ops names them, once the program is switched over (lib/opensessions/fromops.js)
+  const all = withStatus(nyToday(), await sessionsFromOps());
   const done = all.filter(s => s.status === 'demand').length, left = all.length - done;
   const next = all.find(s => s.status === 'next');
   const O = OPEN_SESSIONS, full = O.seat * all.length, save = full - O.all;
@@ -48,7 +50,7 @@ export default function OpenSessionsSeries() {
   const Get = ({ className = 'btn btn-primary', children = `Get all eight — $${O.all}` }) => on
     ? <Buy course={OPEN_SESSIONS_ALL} amount={O.all} className={className} title="All eight SLBT Workshops" price={`$${O.all}`} addOn={yp} landing="/lp/slbt-workshops" eyebrow="SLBT Workshops 2026–27"
         line={`Every Saturday of 2026–27: the sessions still to come live on Zoom, and every recording in your library, for good. Already bought a single ticket? It counts toward the price at checkout.`}>{children}</Buy>
-    : <a className={className} href={next && href(next) ? href(next) : '/sadhana-school'}>{next ? `Save your seat for ${next.title}` : 'Explore Sādhana School'}</a>;
+    : <a className={className} href={next && href(next) ? href(next) : '/sadhana-school'}>{next ? `Save your seat for ${shown(next)}` : 'Explore Sādhana School'}</a>;
 
   return (
     <div className="os" style={{ '--g': 'var(--pine)' }}>
@@ -88,7 +90,7 @@ export default function OpenSessionsSeries() {
           const inner = <>
             <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
             <div className="b"><span className="k">{k} · {longDate(x.sat)} · {x.teacher}</span>
-              <h3>{x.title}</h3><div className="sub">{x.sub}</div><span className="go">{link ? 'About this session →' : ''}</span></div>
+              <h3>{shown(x)}</h3><div className="sub">{x.sub}</div><span className="go">{link ? 'About this session →' : ''}</span></div>
           </>;
           return link ? <a key={x.n} href={link} style={{ '--g': x.ground }}>{inner}</a> : <div key={x.n} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
@@ -109,7 +111,7 @@ export default function OpenSessionsSeries() {
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>A single workshop</span>
             <div className="amt">${O.seat}</div>
             <ul><li>One Saturday, live on Zoom</li><li>Its recording in your library for 7 days</li><li>Counts toward all eight if you upgrade</li></ul>
-            {next && href(next) ? <a className="more" href={href(next)}>Next up: {next.title}, {longDate(next.sat)} →</a> : null}</article>
+            {next && href(next) ? <a className="more" href={href(next)}>Next up: {shown(next)}, {longDate(next.sat)} →</a> : null}</article>
           <article className="os-ticket dark sr-best"><div className="sr-row"><span className="os-eyebrow">The whole series</span><span className="sr-badge">Save ${save}</span></div>
             <div className="amt">${O.all}<s>${full}</s></div>
             <ul><li>All eight SLBT Workshops, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate for ${yp.price}</li><li>Full refund within 30 days</li></ul>

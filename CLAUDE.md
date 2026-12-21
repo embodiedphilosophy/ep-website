@@ -42,6 +42,10 @@ order. This file adds the safety rules and how to test.
 - **Kit** (email, `KIT_API_KEY`; read-only checks; promo broadcasts carry the
   event ID like `[E047] Promo #2`), **Circle** (community + live streams, `CIRCLE_API_TOKEN`; event sync is a dry
   run until `CIRCLE_EVENT_SYNC=live`), **Make** (automations), **Vercel Blob** (teacher uploads).
+- **Three things the rest of these notes don't mention (verified 21 Dec 2026; details in the ep-ops repo, `docs/harmony-knowledge/findings.md`, on branch claude/modest-archimedes-0k5x9c until PR 596 there merges):**
+  - **Zapier and Klaviyo are still wired in.** Stripe still sends live events to Zapier (two endpoints on the main account, one enabled) and to Klaviyo (main and Courses accounts). Kit took over email in October 2026. Don't switch either off without checking what still depends on it.
+  - **EP has four Stripe accounts:** Main (subscriptions: Wisdom School, Meditation Pass), Circle (paywalls), SC (website checkouts, retreat balances) and Courses (older invoices). The website's own Stripe webhook is switched on in one account and off in two.
+  - **Hidden switches in Vercel (website project) decide how a course is sold, and no sheet or dashboard screen shows them.** `STRIPE_OPEN_SESSIONS` lists the Open Session slugs sold on the site's own Stripe checkout (today the six Saturday workshops). `STRIPE_COURSE_CHECKOUT` lists course slugs sold on Stripe instead of Kit; it is a sensitive Vercel value, so it can only be read in Vercel. Adding or renaming a workshop needs a Vercel edit and a deploy, not only an Ops change.
 - Being retired: Kajabi, Uscreen, Vimeo (the Vimeo ID only feeds the site's free-preview players).
 
 ## People and access (`lib/ops/nav.js`, Team tab)

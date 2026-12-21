@@ -10,14 +10,15 @@ const srv = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const send = b => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(b)); };
   if (u.pathname.endsWith('/community_members/search')) return send(u.searchParams.get('email') === 'student@test' ? { id: 6236549 } : {});
-  if (u.pathname.endsWith('/space_members')) {
-    const sid = Number(u.searchParams.get('space_id'));
-    return send({ records: sid === FALL || sid === EVENTS ? [{ community_member_id: 6236549 }, { community_member_id: 1 }] : [{ community_member_id: 1 }], has_next_page: false });
+  // One member's spaces (since Dec 2026 the site asks about the one member instead of downloading the space's member list)
+  if (u.pathname.endsWith('/community_member_spaces')) {
+    return send({ records: u.searchParams.get('community_member_id') === '6236549' ? [{ id: FALL }, { id: EVENTS }] : [], has_next_page: false });
   }
   res.writeHead(404); res.end('{}');
 });
 await new Promise(r => srv.listen(4577, r));
 process.env.CIRCLE_API_TOKEN = 'test';
+delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
 process.env.CIRCLE_API_BASE = 'http://127.0.0.1:4577/api/admin/v2';
 const { confirmSpaces, adminConfirmsMember } = await import('../../lib/school/access.js');
 

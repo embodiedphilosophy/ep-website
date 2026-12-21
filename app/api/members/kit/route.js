@@ -29,6 +29,9 @@ export async function GET(req) {
 async function handle({ sub, tag, action }) {
   const email = clean(sub.email_address);
   if (!email || !tag) return { error: 'need subscriber email and tag' };
+  // Most tag changes have nothing to do with Circle: skip them before asking Kit anything (a bulk tagging of thousands of
+  // subscribers otherwise sends thousands of reads to Kit, which then refuses them all).
+  if (tag !== TAG.hold && !circleMap()[String(tag)]) return { skipped: 'tag opens no Circle group', email, tag };
   if (!sub.id) sub = (await findSubscriber(email)) || sub;
   const tags = await subscriberTagIds(sub.id);
   const held = tags.includes(TAG.hold);

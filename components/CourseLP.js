@@ -3,6 +3,7 @@ import EmailFirstCheckout from './EmailFirstCheckout';
 import FreeLesson from './FreeLesson';
 import StartFree from './StartFree';
 import { isKitCheckout } from '@/lib/attribution/kitcheckout';
+import StripePayPopup from './StripePayPopup';
 
 // One on-demand, pay-what-you-can course landing page (used by the folders in app/lp/).
 // Each page passes a `c` object with its copy; sections without data are left out.
@@ -36,7 +37,9 @@ function Enroll({ href, direct, children }) {
 }
 
 // fixed: { price, checkout } outside the course's pay-what-you-can window (lib/learn/pwycwindows.js): the regular price and the Circle checkout.
-export default function CourseLP({ c: course, checkout: kitCheckout, fixed = null }) {
+// pay: { f, tiers, heading, text, img } when the course is sold through our own Stripe checkout (lib/purchases/stripecourse.js): every
+// Enroll and unlock button then opens the Stripe popup (components/StripePayPopup.js) instead of the Kit checkout.
+export default function CourseLP({ c: course, checkout: kitCheckout, fixed = null, pay = null }) {
   const c = fixed ? { ...course, eyebrow: String(course.eyebrow || 'On demand').replace(/\s*·\s*Pay what you can/i, '') || 'On demand', enrollLabel: fixed.price ? `Enroll — ${fixed.price}` : 'Enroll' } : course;
   const checkout = fixed ? fixed.checkout : kitCheckout;
   const tiers = c.tiers;
@@ -45,6 +48,9 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
   const pwycFaq = c.min > 1 ? [PWYC_FAQ[0], `Choose the amount that fits your situation at checkout, from $${c.min}. The tiers are a guide: larger offerings help fund scholarships. Everyone receives the same course.`] : PWYC_FAQ;
   const faq = [...(c.faq || []), ...(fixed ? [] : [pwycFaq]), AFTER_FAQ, REFUND_FAQ];
   const fl = c.freeLesson, sf = c.startFree;
+  const Buy = ({ children, cls = 'btn btn-primary', direct: d = direct }) => pay && !fixed
+    ? <StripePayPopup f={pay.f} tiers={pay.tiers} heading={pay.heading} text={pay.text} img={pay.img} label={children} className={cls} />
+    : cls === 'btn btn-primary' ? <Enroll href={checkout} direct={d}>{children}</Enroll> : <a className={cls} href={checkout}>{children}</a>;
   return (
     <>
       <section className="hero page-hero cl-hero">
@@ -57,9 +63,9 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
             <div className="btns" style={{ marginTop: 22 }}>
               {sf ? (<>
                 <a className="btn btn-primary" href="#free-lesson">{sf.link || 'Start Module 1 free'}</a>
-                <a className="btn btn-ghost" href={checkout}>{sf.unlockLabel || 'Or unlock the full course'}</a>
+                <Buy cls="btn btn-ghost">{sf.unlockLabel || 'Or unlock the full course'}</Buy>
               </>) : (<>
-              <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>
+              <Buy>{c.enrollLabel || 'Enroll — pay what you can'}</Buy>
               {fl ? <a className="btn btn-ghost" href="#free-lesson">{fl.link || 'Watch the first lesson free'}</a>
                 : c.modules && <a className="btn btn-ghost" href="#course">{c.modulesLink || 'See the course'}</a>}
               </>)}
@@ -90,7 +96,7 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
         <section className="sec cl-lesson" id="free-lesson"><div className="wrap">
           <div className="sec-head center"><span className="eyebrow">{fl.eyebrow || 'Free lesson'}</span><h2>{fl.heading}</h2>{fl.text && <p>{fl.text}</p>}</div>
           <div className="cl-lesson-player"><FreeLesson lesson={fl.lesson} videoId={fl.videoId} title={fl.heading} previewMinutes={fl.previewMinutes || 8} startAt={fl.startAt || 0} crop={fl.crop} /></div>
-          <div className="hs-cta"><Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll></div>
+          <div className="hs-cta"><Buy>{c.enrollLabel || 'Enroll — pay what you can'}</Buy></div>
         </div></section>
       )}
 
@@ -179,7 +185,7 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
           <article className="plan featured"><h3>{c.title}</h3>{fixed.price && <div className="amt">{fixed.price}</div>}<p className="plan-sub">Every lesson, to keep.</p></article>
         </div>
         <div className="hs-cta">
-          <Enroll href={checkout} direct>{c.enrollLabel}</Enroll>
+          <Buy direct>{c.enrollLabel}</Buy>
           <p>Refund requests within 30 days are fully honored.</p>
         </div>
       </div></section>
@@ -201,7 +207,7 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
           ))}
         </div>
         <div className="hs-cta">
-          <Enroll href={checkout} direct={direct}>Enroll — choose your amount</Enroll>
+          <Buy>Enroll — choose your amount</Buy>
           <p>You’ll enter your amount at checkout. Every offering receives the full {c.kind || 'course'}{c.bonus ? ' and all bonuses' : ''}.</p>
           <p>Refund requests within 30 days are fully honored.</p>
         </div>
@@ -217,8 +223,8 @@ export default function CourseLP({ c: course, checkout: kitCheckout, fixed = nul
         {c.close[0] && <p className="skt">{c.close[0]}</p>}
         <h2>{c.close[1]}</h2>
         <p>{c.close[2]}</p>
-        {sf ? <div className="btns" style={{ justifyContent: 'center' }}><a className="btn btn-primary" href="#free-lesson">{sf.link || 'Start Module 1 free'}</a><a className="btn btn-ghost" href={checkout}>{sf.unlockLabel || 'Or unlock the full course'}</a></div>
-          : <Enroll href={checkout} direct={direct}>{c.enrollLabel || 'Enroll — pay what you can'}</Enroll>}
+        {sf ? <div className="btns" style={{ justifyContent: 'center' }}><a className="btn btn-primary" href="#free-lesson">{sf.link || 'Start Module 1 free'}</a><Buy cls="btn btn-ghost">{sf.unlockLabel || 'Or unlock the full course'}</Buy></div>
+          : <Buy>{c.enrollLabel || 'Enroll — pay what you can'}</Buy>}
         <p className="cl-more">Want to keep going? <a href="/wisdom-school">Wisdom School Plus</a> opens our full library of learning pathways and certificate programs.</p>
       </div></section>
     </>

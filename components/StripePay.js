@@ -62,8 +62,8 @@ export default function StripePay({ f, tiers, fixedPrice = null }) {
       <label className={`fn-bump${bump ? ' on' : ''}`}>
         <input type="checkbox" checked={bump} onChange={e => setBump(e.target.checked)} />
         <span className="fn-bump-text">
-          <span className="fn-bump-head"><b>Add {o.short} for {o.price}</b> <s>{o.usual}</s></span>
-          <span>{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}.{o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : o.key === 'opensessions' ? ' Live on Zoom or on demand, the sessions already held included.' : ''} The new-student price, for 72 hours after you enroll.</span>
+          <span className="fn-bump-head"><b>Add {o.short} for {o.price}</b>{o.usual && <> <s>{o.usual}</s></>}</span>
+          <span>{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}.{o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : o.key === 'opensessions' ? ' Live on Zoom or on demand, the sessions already held included.' : ''}{o.usual ? ' The new-student price, for 72 hours after you enroll.' : ' Lifetime access in Circle.'}</span>
         </span>
       </label>
       <label className="fn-email"><span>Your email</span>

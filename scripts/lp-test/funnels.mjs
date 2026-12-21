@@ -9,18 +9,22 @@ const rule = usual => usual < 200 ? 79 : usual < 350 ? 127 : usual < 600 ? 147 :
 
 // The data
 const slugs = F.funnelSlugs();
-ck('nine courses', slugs.length === 9, slugs.length);
+// the nine 2027 funnel courses, plus the Śiva Sūtras (Dec 2026: sold through our Stripe checkout, with its own welcome page)
+ck('nine courses and the Śiva Sūtras', slugs.length === 10 && slugs.includes('shiva-sutras'), slugs.length);
 for (const s of slugs) {
   const f = F.funnel(s);
-  ck(`${s}: has an offer, a reason, an image and a Kit checkout`, f.o && (f.o.newStudent || f.o.stripe) && f.why && f.img && /^https:\/\/go\.embodiedphilosophy\.com\/products\/[a-z0-9-]+$/.test(f.checkout));
+  ck(`${s}: has an offer, a reason, an image and a Kit checkout`, f.o && (f.o.newStudent || f.o.stripe || f.o.bumpOnly) && f.why && f.img && /^https:\/\/go\.embodiedphilosophy\.com\/products\/[a-z0-9-]+$/.test(f.checkout));
   if (!f.lp.startsWith(`/lp/${s}`) || !F.FUNNELS[s].lp) ck(`${s}: a drawn landing page has its words`, f.lede && f.about?.length && f.included?.length && f.bio && f.suggested);
 }
 for (const [k, o] of Object.entries(F.OFFERS)) {
   // An offer paid through our own Stripe checkout (the Open Sessions) has no Circle paywall, and its price was set by Jacob ($397, Dec 20 2026)
+  if (o.bumpOnly) { ck(`${k}: a checkout-only offer has a price, its Circle space and its tick-box words`, money(o.price) >= 79 && o.space > 0 && !!o.bumpText); continue; }
   if (o.stripe) { ck(`${k}: a Stripe offer has a price, a usual price and a public page`, money(o.price) >= 79 && money(o.price) < money(o.usual) && o.standard.startsWith('/')); continue; }
   ck(`${k}: the new-student price follows the rule (usual ${o.usual} → ${o.price})`, money(o.price) === rule(money(o.usual)) && money(o.price) >= 79);
   ck(`${k}: the new-student checkout is a secret Circle paywall, the usual one is not`, /\/checkout\/ns-/.test(o.newStudent) && !/\/checkout\/ns-/.test(o.standard) && o.newStudent.startsWith('https://ss.embodiedphilosophy.com/'));
 }
+const ss = F.funnel('shiva-sutras');
+ck('shiva-sutras: Stripe sends buyers to its own welcome page, cancel back to the course page', /^\/learn\/shiva-sutras\/welcome\?s=/.test(ss.success) && ss.cancel === '/learn/shiva-sutras#unlock' && ss.min === 5 && ss.space === 2907816);
 ck('tiers: suggested is in the middle', F.tiersOf(79)[1] === 79 && F.tiersOf(47)[0] < 47 && F.tiersOf(129)[2] > 129);
 
 // The clock

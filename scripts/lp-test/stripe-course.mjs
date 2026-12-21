@@ -78,4 +78,11 @@ ck('read back: all eight + certificate', or.bumps.map(b => b.key).join() === 'al
 ck('Grace & Initiation cancels back to its landing page', S.itemFor('grace-and-initiation').cancel === '/lp/grace-and-initiation');
 
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
+// Dec 21 2026: Śiva Sūtras is switched on in the code (FUNNELS['shiva-sutras'].stripe), whatever the Vercel setting says
+{
+  const S2 = await import('../../lib/purchases/stripecourse.js');
+  console.log((S2.usesStripeCheckout('shiva-sutras', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: '' }) ? 'ok  ' : 'FAIL') + ' shiva-sutras: on from the code');
+  console.log((!S2.usesStripeCheckout('shiva-sutras', { STRIPE_COURSE_CHECKOUT: '' }) ? 'ok  ' : 'FAIL') + ' shiva-sutras: still off without a Stripe key');
+  console.log((!S2.usesStripeCheckout('dream-yoga', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: '' }) ? 'ok  ' : 'FAIL') + ' other courses: unchanged (off unless named)');
+}
 process.exit(bad ? 1 : 0);

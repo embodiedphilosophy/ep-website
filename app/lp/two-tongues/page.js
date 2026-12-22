@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'Two Tongues: Teaching the Subtle in Secular Rooms — Embodied Philosophy',
   description: 'SLBT Workshop III with Mary Reilly Nichols, Saturday February 6, 2027, 10am ET. How to carry non-dual depth into clinics, classrooms, offices and studios full of skeptics, without thinning what it carries.',
   openGraph: { images: ['/parrot.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('two-tongues', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 3;
 
-export default function TwoTongues() {
+export default async function TwoTongues({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('two-tongues', searchParams);
+  if (hold.held) return <HeldPage slug="two-tongues" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -47,5 +55,5 @@ export default function TwoTongues() {
     closeTitle: 'The same teaching, in a language the room can hear.',
     closeLine: past ? 'The recording is waiting.' : 'Spend a Saturday morning learning to speak it.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

@@ -93,7 +93,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
       <section className="att-hero"><div className="wrap">
         <div className="a-stack">
           <p className="a-lbl"><span className="a-red">●</span>&nbsp; {year ? (copy.top_label || 'Wisdom School · {year} · {theme}').replace('{year}', year.year).replace('{theme}', year.title) : 'Wisdom School'}</p>
-          <h1 dangerouslySetInnerHTML={{ __html: copy.headline || 'Take back your <em>attention.</em>' }} />
+          <h1 dangerouslySetInnerHTML={{ __html: copy.headline || 'Wisdom School' }} />
           {copy.tagline && <p className="a-lede" style={{ maxWidth: 560 }}>{copy.tagline}</p>}
           <div className="att-month">
             <div className="a-stack" style={{ gap: 4 }}>
@@ -112,7 +112,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
             <a className="a-b" href={links?.wisdomJoin || '#join'}>{copy.member_cta || 'Join for the year'}</a>
             <a className="a-b a-ghost" href={ticket ? '#two-ways' : '#year'}>{ticket ? fill(copy.ticket_cta || 'Reserve this {kind} only') : copy.see_year || 'See the year'}</a>
           </div>
-          {inYear && (
+          {inYear && (done.length === 0 ? copy.catch_first : last ? copy.catch_last : copy.catch_mid) && (
             <p className="att-catch">
               {done.length === 0 ? fill(copy.catch_first)
                 : last ? <>{fill(copy.catch_last)} <b>{done.map(m => m.title).join(' · ')}</b></>
@@ -271,7 +271,7 @@ export function AttentionFinal({ events, serverNow, copy }) {
     <section className="att-final"><div className="wrap">
       <div className="a-stack" style={{ gap: 16 }}>
         <p className="a-lbl">{copy.label}</p>
-        <p className="a-t" dangerouslySetInnerHTML={{ __html: copy.heading }} />
+        {copy.heading && <p className="a-t" dangerouslySetInnerHTML={{ __html: copy.heading }} />}
       </div>
       <div className="a-stack" style={{ gap: 14, alignItems: 'flex-start' }}>
         <a className="a-b a-inkb" href="#join">{copy.join}</a>

@@ -3,6 +3,8 @@
 // the thread rail and /sahrdaya-upaya, so the pages always agree about what is on demand, next and coming.
 // `page`: the /lp/ slug once a landing page exists. `course`: the /courses/ page (with its Circle checkout), used when there is no /lp/ page.
 // Dates are New York days.
+import { isHeld, GROUP_PAGE } from '../../lib/holds.js';
+
 export const SESSIONS = [
   { n: 1, rn: 'I', title: 'Beneath the Pose', sub: 'Guiding movement practitioners into the subtle', sat: '2026-11-14', sun: '2026-11-15',
     teacher: 'Jacob Kyle', page: 'beneath-the-pose', img: 'yogi-padmasana', alt: 'Kalighat painting of a yogi seated in padmāsana',
@@ -58,7 +60,9 @@ const W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const parts = iso => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
 export const shortDate = iso => { const p = parts(iso); return `${p.d} ${M[p.m - 1]}`; };                 // 14 Nov
 export const longDate = iso => { const p = parts(iso); return `${W[p.w]} ${p.d} ${M[p.m - 1]} ${p.y}`; }; // Sat 14 Nov 2026
-export const href = s => (s.page ? `/lp/${s.page}` : s.course ? `/courses/${s.course}` : null);
+// A workshop whose page is on hold (data/page-holds.json) is linked to the whole series instead; the series page itself shows 'Details coming soon' (isHeldSession)
+export const isHeldSession = s => !!s && isHeld(s.page || s.course);
+export const href = s => (isHeldSession(s) ? GROUP_PAGE : s.page ? `/lp/${s.page}` : s.course ? `/courses/${s.course}` : null);
 
 // The questions every SLBT Workshop page answers, in past or future tense. `extra` goes after the first two.
 export function standardFaq(s, past, extra = []) {

@@ -10,6 +10,7 @@ const longDay = d => `${DOW[new Date(d + 'T12:00:00Z').getUTCDay()]}, ${MON[+d.s
 const startsLine = (date, time) => `Starts ${longDay(date)}${time ? ` at ${time}` : ''}`;
 
 import { cardUrl } from '@/lib/wscards';
+import { unheld } from '@/lib/holds';
 
 // Singular names and buttons by category (the button rule is the one Ops states under Upcoming Programs)
 const SINGULAR = { special_events: 'Special Event', seasonal: 'Seasonal Sādhana', sadhana_school: 'Sādhana School', wisdom_school: 'Wisdom School', meditation_pass: 'Meditation Pass', learning_pathways: 'Learning Pathway', specialization: 'Specialization', on_demand: 'Course' };
@@ -23,7 +24,7 @@ export const entryCard = o => ({
   title: o.title, promise: o.promise,
   meta: [o.whenLabel, o.length, o.liveLabel].filter(Boolean).join(' · '),
   price: o.priceLabel, cta: ctaOf(o),
-  href: o.pageUrl || `/courses/${o.id}`, cover: o.cover,
+  href: unheld(o.pageUrl || `/courses/${o.id}`), cover: o.cover,
   // A Sādhana School term gets its term card (l: the card's layout version, so a redrawn card isn't served from the cache) (the school's collage look, drawn from Ops → Seasons)
   ...(o.programme === 'sadhana_school' && /^\d{4}-\d{2}/.test(o.next || '') ? { cover: `/api/card/sadhana?k=${termOf(o.next)}&l=3`, coverBg: '#FAF5EB', coverFit: 'cover' } : {}),
 });

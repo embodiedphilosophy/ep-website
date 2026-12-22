@@ -5,6 +5,7 @@ import { libraryState, libraryEmail, LIBRARY_COOKIE, closesText, left, SEAT, ALL
 import { tagsOf, recordingFor } from '@/lib/opensessions/libraryload';
 import { usesStripeCheckout, OPEN_SESSIONS_ALL } from '@/lib/purchases/stripecourse';
 import { longDate } from '@/components/opensessions/data';
+import { isHeld } from '@/lib/holds';
 import Buy from './Buy';
 
 // "My library" for the SLBT Workshops (lib/opensessions/library.js): what someone has, open; everything else visible, locked, with what it
@@ -30,7 +31,7 @@ export default async function Library({ searchParams }) {
   const st = libraryState(t?.names || []);
   const signedIn = !!email;
   const allOn = usesStripeCheckout(OPEN_SESSIONS_ALL);
-  const seatOn = s => s.state === 'coming' && !!s.course && usesStripeCheckout(s.course);
+  const seatOn = s => s.state === 'coming' && !!s.course && !isHeld(s.course) && usesStripeCheckout(s.course);   // a workshop on hold (data/page-holds.json) isn't sold on its own
   const mine = st.sessions.filter(s => s.have);
   // Which session is open in the middle: ?n=, else the one most worth seeing now
   const pick = Number(q?.n) || (mine.find(s => s.state === 'live') || mine.find(s => s.state === 'replay') || mine.find(s => s.state === 'booked')
@@ -160,6 +161,6 @@ function Card({ s, seat, email }) {
         <h4><a href={`/library?n=${s.n}`}>{s.title}</a></h4><p>{s.sub}</p>
         <div className="f">{seat ? <Buy course={s.course} amount={SEAT} email={email} className="lib-link" title={s.title} price={`$${SEAT}`}
           line={`${longDate(s.sat)}, 10:00am–12:30pm ET, live on Zoom. Then the recording in your library for ${REPLAY_DAYS} days.`}>Add this one · ${SEAT}</Buy> : <span className="m">With all eight</span>}
-          {s.page && <a href={`/lp/${s.page}`}>About →</a>}</div></div>
+          {s.page && !isHeld(s.page) && <a href={`/lp/${s.page}`}>About →</a>}</div></div>
     </div>);
 }

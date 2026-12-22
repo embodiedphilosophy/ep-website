@@ -1,8 +1,10 @@
 import { SESSIONS } from './opensessions/data';
+import { isHeld, unheld } from '../lib/holds';
 
 // Where a catalog card goes: the offering's own page (page_url in the Catalog), an Open Session's landing page, or its Course Library page
 const OS_LP = Object.fromEntries(SESSIONS.filter(s => s.course && s.page).map(s => [s.course, `/lp/${s.page}`]));
-export const linkOf = o => o.pageUrl || OS_LP[o.id] || `/courses/${o.id}`;
+// A workshop whose page is on hold (data/page-holds.json) links to the whole series
+export const linkOf = o => isHeld(o.id) ? unheld(`/courses/${o.id}`) : unheld(o.pageUrl || OS_LP[o.id] || `/courses/${o.id}`);
 // The Open Sessions' own card art (public/open-sessions): the session's colour, Kalighat painting, numeral and Sanskrit word
 const OS_ART = Object.fromEntries(SESSIONS.filter(s => s.course).map(s => [s.course, { image: `/open-sessions/art-${s.n}.webp`, ground: s.ground }]));
 export const artOf = o => OS_ART[o.id]

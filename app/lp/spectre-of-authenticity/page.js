@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'The Practice (& Spectre) of Authenticity: Tradition, Imagination and Your Own Teaching Voice — Embodied Philosophy',
   description: 'SLBT Workshop VIII, Saturday May 29, 2027, 10am ET. The closing SLBT Workshop: what makes teaching authentic when no guru or institution stands behind you, and how to find a voice rooted in the teachings that is still your own.',
   openGraph: { images: ['/mirror.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('spectre-of-authenticity', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 8;
 
-export default function SpectreOfAuthenticity() {
+export default async function SpectreOfAuthenticity({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('spectre-of-authenticity', searchParams);
+  if (hold.held) return <HeldPage slug="spectre-of-authenticity" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -45,5 +53,5 @@ export default function SpectreOfAuthenticity() {
     closeTitle: 'Teach in a voice that’s yours.',
     closeLine: past ? 'The recording is waiting.' : 'The last Saturday of the year.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

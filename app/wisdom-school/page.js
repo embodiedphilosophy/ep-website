@@ -3,9 +3,9 @@ import FromBanner from '@/components/FromBanner';
 import AttentionLead, { Ring, AttentionPlans, AttentionFinal } from '@/components/AttentionLead';
 import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET, withSessionTitles } from '@/lib/events';
-import { getSite, getPathways, getTeachers, photoKey } from '@/lib/content';
+import { getSite, getPathways, getTeachers } from '@/lib/content';
 import { cardUrl } from '@/lib/wscards';
-import { heroEvent, withNames, matchEvent } from '@/lib/upnext';
+import { heroEvent, withNames } from '@/lib/upnext';
 import { landingRow, merged } from '@/lib/lp/content';
 import { ATT_CSS, ATT_FONTS } from './attention-css';
 import DEFAULTS from './content';
@@ -13,7 +13,8 @@ import themesFallback from '@/data/themes.json';
 import hubCfg from '@/data/ws-hub.json';
 import { ticketsOn, ticketOffer } from '@/lib/lectures/tickets';
 
-// /wisdom-school: an evergreen landing page that takes enrolments all year, in The Attention Project design (2027).
+// /wisdom-school: an evergreen landing page that takes enrolments all year, in The Attention Project design (2027), with modest words
+// (22 Dec 2026: back to the wording the page had before 19 Dec; sections without such wording are hidden).
 // The year's theme leads; the header under it follows the next live lecture or seminar (or the one a monthly ad names:
 // ?event=<title-slug | E### | date>) and moves on by itself, so the page always reads as "this month" and joining late
 // never feels late. Everything else is live from the sheets: the next 30 days, the year's twelve months (titles and
@@ -39,6 +40,9 @@ const dayParts = d => ({ dow: DOW[new Date(d + 'T12:00:00Z').getUTCDay()], day: 
 const split = x => String(x).split('|').map(s => s.trim());
 const H = html => ({ __html: html });
 const IMG = '/img/wisdom-2027/';
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// A name on the hide list (content.js → hide.teachers) is left out of the faculty lists
+const hidden = (hide, name) => (hide || []).some(h => String(name).toLowerCase().includes(String(h).toLowerCase()));
 // One picture per movement of the year (public domain or CC BY; credits in the captions)
 const MV_IMG = [
   { img: IMG + 'galileo.webp', alt: 'Galileo’s drawings of the Moon', cap: 'Galileo’s drawings of the Moon, Sidereus Nuncius (1610)' },
@@ -53,7 +57,7 @@ export default async function WisdomSchool() {
   // One section's words: the Ops-saved version wins, then content.js; strings and lists get prices filled in
   const sec = name => Object.fromEntries(Object.entries({ ...(DEFAULTS[name] || {}), ...(c0[name] || {}) })
     .map(([k, v]) => [k, Array.isArray(v) ? v.filter(Boolean).map(x => fill(x, site)) : fill(v, site)]));
-  const NAMES = ['lead', 'soon', 'year', 'plans', 'paths', 'team', 'faq', 'final', 'quotes', 'why', 'cultivate', 'who', 'how', 'movements', 'whyatt', 'mm', 'begin', 'voices', 'rebel', 'guarantee', 'feature'];
+  const NAMES = ['lead', 'soon', 'year', 'plans', 'paths', 'team', 'faq', 'final', 'how', 'movements', 'mm', 'feature'];
   const S = Object.fromEntries(NAMES.map(n => [n, sec(n)]));
   const { lead, soon, year, plans, paths, team, faq, final } = S;
 
@@ -88,72 +92,38 @@ export default async function WisdomSchool() {
   const nextLectureMonth = leadEvents[0] && Number(leadEvents[0].date.slice(0, 4)) === yearNum ? Number(leadEvents[0].date.slice(5, 7)) : nowMonth;
   const monthNo = m => MON.findIndex(x => x.toLowerCase() === String(m).slice(0, 3).toLowerCase()) + 1;
 
-  const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core');
-  const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest');
+  const hide = [...(DEFAULTS.hide?.teachers || []), ...[].concat(c0.hide?.teachers || [])];
+  const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core' && !hidden(hide, t.name));
+  const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest' && !hidden(hide, t.name));
   const firstTicket = leadEvents[0]?.registration_url;
 
 
   // The four movements and each month's note, for the header and "The year"
   const movements = (S.movements.items || []).map((x, i) => { const [num, name, span] = split(x); return { num, name, span, ...MV_IMG[i] }; });
-  const notes = Object.fromEntries((S.movements.notes || []).map(x => { const [m, ...t] = split(x); return [m.slice(0, 3).toLowerCase(), t.join(' | ')]; }));
-  const summaries = {}; // a lecture's own Summary wins over the note
-  for (const e of events.filter(e => !isMM(e) && Number(e.date.slice(0, 4)) === yearNum && e.track === 'WSML' && e.summary)) summaries[MON[+e.date.slice(5, 7) - 1].toLowerCase()] ||= e.summary;
   const months = theme?.months || [];
   const yearInfo = theme ? { year: theme.year, title: theme.title, months } : null;
-  // The upcoming lectures row: one card per coming lecture or seminar. Teacher photo from the Teachers tab, else the
-  // movement's plate; the lecture's Summary, else the month's note. The words in content.js → feature replace the sheet's
-  // for the one session they name.
-  const byName = Object.fromEntries(teachers.map(t => [photoKey(t.name), t]));
-  const firstTeacher = s => String(s || '').split(/,|&| and /)[0].trim();
+  // The upcoming lectures row: one card per coming lecture or seminar, with what the Master Schedule and the Annual Themes say
+  // (title, the month's question, the teacher's name, date and time). No summaries, no photos, no descriptions of people.
   const feat = S.feature;
   const lectures = leadEvents.map(e => {
-    const n = +e.date.slice(5, 7), k = MON[n - 1].toLowerCase(), inY = +e.date.slice(0, 4) === yearNum, sem = isSeminar(e);
+    const n = +e.date.slice(5, 7), inY = +e.date.slice(0, 4) === yearNum, sem = isSeminar(e);
     const m = inY && !sem ? months.find(x => monthNo(x.month) === n) : null;
     const mv = MV_IMG[Math.floor((n - 1) / 3)] || {};
-    const own = feat.title && matchEvent([e], feat.match);
-    const who = own && feat.teacher ? feat.teacher : e.teachers;
-    const t = byName[photoKey(firstTeacher(who))];
-    const summary = own && feat.summary?.length ? [].concat(feat.summary) : [e.summary || (!sem && (summaries[k] || notes[k])) || ''].filter(Boolean);
     return {
       key: e.id || e.sched_id || e.date + e.title, date: e.date, time: e.time, ends: e.ends,
       eyebrow: sem ? `Weekend seminar · ${MONTH_NAMES[n - 1]}` : `${MONTH_NAMES[n - 1]}${m ? ` · Lecture ${String(n).padStart(2, '0')} of 12` : ''}`,
-      title: own ? feat.title : (m?.title || e.title), question: m?.question || e.note || '',
-      teacher: who || '', role: (own && feat.role) || t?.role || '',
-      photo: t?.photo_url || (own ? feat.image : '') || '', img: mv.img || '', dark: !!mv.dark, summary,
-      // A monthly lecture of a themed year gets its Attention Project card (drawn from the same Ops words)
+      title: m?.title || e.title, question: m?.question || e.note || '',
+      teacher: e.teachers || '', role: '', photo: '', img: mv.img || '', dark: !!mv.dark, summary: [],
+      // A monthly lecture of a themed year gets its card (drawn from the same Ops words)
       card: !sem && inY && yearNum >= 2027 ? cardUrl(yearNum, n, String(m?.title || e.title).replace(/<[^>]+>/g, '')) : '',
     };
   });
-  const showBegin = S.begin.heading && (!S.begin.until || today <= S.begin.until);
 
   return (
     <div className="att">
       <link rel="stylesheet" href={ATT_FONTS} precedence="default" />
       <style>{ATT_CSS}</style>
-      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow} feature={feat} lectures={lectures} middle={<>
-      {S.quotes.items?.length > 0 && (
-        <section className="a-sec a-ink att-quotes" style={{ padding: 0 }}><div className="wrap">
-          <p className="a-lbl" style={{ color: '#9A9384' }}>{S.quotes.label}</p>
-          {S.quotes.items.slice(0, 2).map(x => { const [q, by] = split(x); return <p key={q}>“{q}” <span>— {by?.toUpperCase()}</span></p>; })}
-        </div></section>
-      )}
-
-      <section className="a-sec" id="why"><div className="wrap a-split">
-        <div className="a-stack">
-          <p className="a-lbl a-red">{S.why.eyebrow}</p>
-          <h2 className="a-h2" dangerouslySetInnerHTML={H(S.why.heading)} />
-          <div className="a-box" style={{ marginTop: 20 }}><img className="a-mul" src={IMG + 'duck.webp'} alt="The duck–rabbit illusion" width="918" height="570" loading="lazy" style={{ width: '100%', height: 'auto' }} /></div>
-          <p className="a-fig">FIG. 2 — Duck or rabbit? What we attend to decides what we see. Popular Science Monthly (1899)</p>
-        </div>
-        <div className="a-stack" style={{ gap: 24 }}>
-          <p className="a-lede" style={{ fontSize: 23 }}>{S.why.lead}</p>
-          {S.why.body.map(t => <p key={t} className="a-p" style={{ fontSize: 21 }}>{t}</p>)}
-          {S.why.quote && <div style={{ marginTop: 20, borderTop: '1px solid var(--ink)', paddingTop: 30 }}>
-            <p className="a-bigq">“{S.why.quote}”</p><p className="a-lbl a-mute" style={{ marginTop: 16 }}>{S.why.quote_by}</p>
-          </div>}
-        </div>
-      </div></section>
-      </>}>
+      <AttentionLead events={leadEvents} past={leadPast} year={yearInfo} movements={movements} copy={lead} prices={site.prices} links={site.links} serverNow={serverNow} feature={feat} lectures={lectures}>
         <PageHero eyebrow="Membership" title="Wisdom School" img="woman-music" ground="slate" lede={DEFAULTS.hero.lede}>
           <div className="btns" style={{ marginTop: 28 }}>
             <a className="btn btn-primary" href="#join">{fill(DEFAULTS.hero.cta_label, site)}</a>
@@ -163,31 +133,6 @@ export default async function WisdomSchool() {
       </AttentionLead>
 
       <FromBanner from="medres" until={c0.medres?.until ?? DEFAULTS.medres.until} eyebrow={fill(c0.medres?.eyebrow ?? DEFAULTS.medres.eyebrow, site)} text={fill(c0.medres?.text ?? DEFAULTS.medres.text, site)} cta_label={c0.medres?.cta_label ?? DEFAULTS.medres.cta_label} cta_href={c0.medres?.cta_href ?? DEFAULTS.medres.cta_href} />
-
-      <section className="a-sec a-p2"><div className="wrap a-split">
-        <div className="a-stack">
-          <p className="a-lbl a-red">{S.cultivate.eyebrow}</p>
-          <h2 className="a-h2">{S.cultivate.heading}</h2>
-          <div style={{ position: 'relative', marginTop: 20 }}>
-            <img className="a-mul" src={IMG + 'hooke.webp'} alt="Robert Hooke, the eyes of a drone fly" loading="lazy" style={{ width: '100%', height: 420, objectFit: 'cover' }} />
-            <div className="a-ringwrap" style={{ right: '14%', top: 110, width: 160, height: 160 }}><Ring /></div>
-          </div>
-          <p className="a-fig">FIG. 3 — Robert Hooke, eyes of a drone fly, Micrographia (1665). Wellcome Collection, CC BY 4.0</p>
-        </div>
-        <div className="a-numlist">{S.cultivate.items.map((b, i) => <div key={b}><span>{String(i + 1).padStart(2, '0')}</span><span>{b}</span></div>)}</div>
-      </div></section>
-
-      <section className="a-sec"><div className="wrap a-split">
-        <div className="a-stack">
-          <p className="a-lbl a-red">{S.who.eyebrow}</p>
-          <h2 className="a-h2">{S.who.heading}</h2>
-          {S.who.body.map(t => <p key={t} className="a-p" style={{ fontSize: 20 }}>{t}</p>)}
-        </div>
-        <div className="a-stack" style={{ gap: 18, paddingTop: 44 }}>
-          <div className="a-box"><p className="a-lbl">{S.who.yes_label}</p><ul>{S.who.yes.map(x => <li key={x}>{x}</li>)}</ul></div>
-          <div className="a-box a-dash"><p className="a-lbl">{S.who.no_label}</p><ul>{S.who.no.map(x => <li key={x}>{x}</li>)}</ul></div>
-        </div>
-      </div></section>
 
       <section className="a-sec a-ink att-rhythm">
         <div className="a-bg"><img src={IMG + 'obscura.webp'} alt="" loading="lazy" /></div>
@@ -226,7 +171,7 @@ export default async function WisdomSchool() {
       {months.length > 0 && (
         <section className="a-sec" id="year"><div className="wrap">
           <div className="a-head">
-            <div className="a-stack"><p className="a-lbl a-red">{year.eyebrow}</p><h2 className="a-h2" style={{ fontSize: 'clamp(48px,6.4vw,84px)' }} dangerouslySetInnerHTML={H(year.heading)} /></div>
+            <div className="a-stack"><p className="a-lbl a-red">{year.eyebrow}</p><h2 className="a-h2" style={{ fontSize: 'clamp(48px,6.4vw,84px)' }} dangerouslySetInnerHTML={H(year.heading.replace('{theme}', esc(theme?.title)).replace('{year}', esc(theme?.year)))} /></div>
             <p className="a-p" style={{ fontSize: 21 }}>{year.intro}</p>
           </div>
           {movements.map((mv, i) => {
@@ -252,15 +197,13 @@ export default async function WisdomSchool() {
                   </div>
                   <div>
                     {mine.map(m => {
-                      const n = monthNo(m.month), k = MON[n - 1].toLowerCase(), now = n === nextLectureMonth, past = n < nextLectureMonth;
-                      const note = summaries[k] || notes[k];
+                      const n = monthNo(m.month), now = n === nextLectureMonth, past = n < nextLectureMonth;
                       return (
                         <div key={m.month} className={`att-mo${now ? ' a-now' : past ? ' a-past' : ''}`}>
                           <div className="a-m"><span>{MON[n - 1]}</span>{(now || past) && <span className="a-tag">{now ? year.now_tag : year.past_tag}</span>}</div>
                           <div className="a-stack" style={{ gap: 6 }}>
                             <p className="a-t">{m.title}</p>
                             {m.question && <p className="a-q">“{String(m.question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
-                            {note && <p className="a-p">{note}</p>}
                           </div>
                         </div>
                       );
@@ -274,26 +217,11 @@ export default async function WisdomSchool() {
         </div></section>
       )}
 
-      <section className="a-sec a-night"><div className="wrap a-split" style={{ alignItems: 'center' }}>
-        <div style={{ position: 'relative' }}>
-          <img src={IMG + 'lacemaker.webp'} alt="Johannes Vermeer, The Lacemaker" loading="lazy" style={{ width: '100%', height: 'min(640px, 80vw)', objectFit: 'cover', objectPosition: '50% 30%' }} />
-          <div className="a-ringwrap" style={{ left: '28%', top: '34%', width: '44%', aspectRatio: 1 }}><Ring op={0.95} /></div>
-          <p className="a-fig">FIG. 5 — Johannes Vermeer, The Lacemaker (c. 1669–71), Louvre</p>
-        </div>
-        <div className="a-stack">
-          <p className="a-lbl a-red">{S.whyatt.eyebrow}</p>
-          <h2 className="a-h2">{S.whyatt.heading}</h2>
-          <div className="a-whys">{S.whyatt.items.map(x => { const [a, b] = split(x); return <div key={a}><p className="a-t">{a}</p><p className="a-p">{b}</p></div>; })}</div>
-          {S.whyatt.quote && <div style={{ marginTop: 20 }}><p className="a-bigq" style={{ fontSize: 40 }}>“{S.whyatt.quote}”</p><p className="a-lbl" style={{ color: '#9A9384', marginTop: 14 }}>{S.whyatt.quote_by}</p></div>}
-        </div>
-      </div></section>
-
       <section className="a-sec"><div className="wrap">
         <div className="a-head">
           <div className="a-stack"><p className="a-lbl a-red">{S.mm.eyebrow}</p><h2 className="a-h2">{S.mm.heading}</h2></div>
-          <p className="a-p">{S.mm.text} <a href="/meditation-pass" className="a-red">Meditation Pass →</a></p>
+          <p className="a-p">{S.mm.text} <a href="/meditation-pass" className="a-red">{S.mm.link_label} →</a></p>
         </div>
-        {S.mm.points?.length > 0 && <div className="att-streams att-points">{S.mm.points.map(x => { const [a, b] = split(x); return <div key={a}><p className="a-t">{a}</p><p className="a-p" style={{ fontSize: 17 }}>{b}</p></div>; })}</div>}
       </div></section>
 
       {core.length > 0 && (
@@ -303,26 +231,12 @@ export default async function WisdomSchool() {
             {core.map(t => (
               <div key={t.name}>
                 <span className="a-ph">{t.photo_url ? <img src={t.photo_url} alt="" width="76" height="76" loading="lazy" /> : initials(t.name)}</span>
-                <div className="a-stack" style={{ gap: 4 }}><p className="a-n">{t.name}</p>{t.role && <p className="a-lbl a-red">{t.role}</p>}</div>
+                <div className="a-stack" style={{ gap: 4 }}><p className="a-n">{t.name}</p></div>
               </div>
             ))}
           </div>
           <p className="a-p" style={{ marginTop: 34 }}>{guests.length > 0 && <>{team.guests_lead} <span style={{ color: 'var(--ink)' }}>{withNames(guests.map(g => g.name).join(','))}</span>. </>}<a href="/teachers" className="a-red">{team.more_link}</a></p>
         </div></section>
-      )}
-
-      {showBegin && (
-        <section className="a-sec a-night att-medres">
-          <div className="wrap">
-            <div className="a-stack">
-              <p className="a-lbl a-red">{S.begin.eyebrow}</p>
-              <h2 className="a-h2">{S.begin.heading}</h2>
-              <p className="a-p">{S.begin.text}</p>
-              <div><a className="a-b" href={S.begin.cta_href}>{S.begin.cta_label}</a></div>
-            </div>
-            <a className="a-art" href={S.begin.cta_href} tabIndex={-1} aria-hidden="true"><img src="/mr27/collage-01.webp" alt="" width="900" height="900" loading="lazy" /></a>
-          </div>
-        </section>
       )}
 
       {pathways.length > 0 && (() => {
@@ -338,7 +252,7 @@ export default async function WisdomSchool() {
           <section className="a-sec att-plus" id="plus"><div className="wrap">
             <div className="a-head">
               <div className="a-stack"><p className="a-lbl a-red">{paths.eyebrow}</p><h2 className="a-h2" dangerouslySetInnerHTML={H(paths.heading)} /></div>
-              <p className="a-p" style={{ fontSize: 20 }}>{paths.text}</p>
+              {paths.text && <p className="a-p" style={{ fontSize: 20 }}>{paths.text}</p>}
             </div>
             {paths.stats?.length > 0 && (
               <div className="att-plus-stats">
@@ -355,7 +269,7 @@ export default async function WisdomSchool() {
                 </>}
                 {certs.length > 0 && (
                   <div className="att-certs">
-                    <div className="a-stack" style={{ gap: 12 }}><p className="a-lbl a-red">{paths.certs_heading}</p><p className="a-p">{paths.certs_text}</p></div>
+                    <div className="a-stack" style={{ gap: 12 }}><p className="a-lbl a-red">{paths.certs_heading}</p>{paths.certs_text && <p className="a-p">{paths.certs_text}</p>}</div>
                     <ul>{certs.map(c => <li key={c}>{c}</li>)}</ul>
                   </div>
                 )}
@@ -369,39 +283,14 @@ export default async function WisdomSchool() {
         );
       })()}
 
-      {S.voices.items?.length > 0 && (
-        <section className="a-sec a-p2" style={{ padding: '90px 0' }}><div className="wrap">
-          <p className="a-lbl a-red" style={{ marginBottom: 34 }}>{S.voices.eyebrow}</p>
-          <div className="att-voices">{S.voices.items.map(x => { const [q, by] = split(x); return <div key={q}><p>“{q}”</p><p className="a-lbl a-red">— {by}</p></div>; })}</div>
-        </div></section>
-      )}
-
-      <section className="a-sec"><div className="wrap a-split" style={{ gridTemplateColumns: '1.1fr .9fr', alignItems: 'center' }}>
-        <div className="a-stack">
-          <p className="a-lbl a-red">{S.rebel.eyebrow}</p>
-          <p className="a-bigq" style={{ fontSize: 'clamp(34px,4.4vw,56px)' }} dangerouslySetInnerHTML={H(S.rebel.heading.replace('<em>', '<em style="color:var(--red)">'))} />
-          <p className="a-p" style={{ fontSize: 20 }}>{S.rebel.text}</p>
-        </div>
-        <div>
-          <img src={IMG + 'astronomer.webp'} alt="Johannes Vermeer, The Astronomer" loading="lazy" style={{ width: '100%', height: 'min(560px, 90vw)', objectFit: 'cover', objectPosition: '60% 40%' }} />
-          <p className="a-fig">FIG. 7 — Johannes Vermeer, The Astronomer (1668), Louvre</p>
-        </div>
-      </div></section>
-
       <section className="a-sec" id="join" style={{ borderTop: '1px solid var(--ink)' }}><div className="wrap">
         <div className="a-stack" style={{ alignItems: 'center', textAlign: 'center', marginBottom: 34 }}><p className="a-lbl a-red">{plans.eyebrow}</p><h2 className="a-h2">{plans.heading}</h2></div>
         <AttentionPlans prices={site.prices} links={site.links} copy={plans} />
         <p className="a-p" style={{ textAlign: 'center', marginTop: 30, fontSize: 18 }}>{plans.note} <a className="a-red" href="/meditation-pass">{plans.note_link}</a></p>
-        {S.guarantee.text && (
-          <div className="att-guar">
-            <div style={{ width: 110, height: 110 }}><Ring /></div>
-            <div><p className="a-lbl">{S.guarantee.label}</p><p className="a-p" style={{ marginTop: 8, fontSize: 18 }}>{S.guarantee.text}</p></div>
-          </div>
-        )}
       </div></section>
 
       <section className="a-sec a-p2"><div className="wrap a-split" style={{ gridTemplateColumns: '.7fr 1.3fr' }}>
-        <div className="a-stack"><p className="a-lbl a-red">{faq.eyebrow}</p><h2 className="a-h2">{faq.heading}</h2></div>
+        <div className="a-stack">{faq.eyebrow && <p className="a-lbl a-red">{faq.eyebrow}</p>}<h2 className="a-h2">{faq.heading}</h2></div>
         <div className="att-faq">
           {faq.items.map((x, i) => { const [q, a] = split(x); return <details key={q} open={i === 0}><summary>{q}</summary><p className="a-p">{a}</p></details>; })}
         </div>

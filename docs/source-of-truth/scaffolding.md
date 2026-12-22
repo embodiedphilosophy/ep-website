@@ -17,15 +17,17 @@ The issue is assembled by `lib/scaffolding.js` from four places, none of them a 
 | Layout, colours, section order | Copied from the Kit draft "The Weekly Scaffolding — MASTER (duplicate, don't send)", a hand-made draft in Kit | The design's source is a Kit draft nobody edits through Ops |
 | The issue's words (subject, reflection, Sanskrit, video, Tarka, P.S.) | One row per issue in the "Weekly Scaffolding" tab of EP-Programming-Calendar | A sheet tab, behind the Ops form |
 | This Week's events and buttons | The Master Schedule plus Track Defaults | Already Ops-fed: the model to follow |
-| Masthead title, section names, Study With Us cards (copy, prices, colours), the members' block label, member tags | Constants in `lib/scaffolding.js` and the env var `SCAFFOLDING_PILGRIMAGE_TAGS` | Fixed in code, invisible to staff |
+| Masthead title, section names, Study With Us cards (copy, prices, colours), the members' block label, member tags | Constants in `lib/scaffolding.js` and the env var `SCAFFOLDING_PILGRIMAGE_TAGS` (in ep-ops, the live copy, also `lib/scaffoldtree.js`) | Fixed in code, invisible to staff |
 
-## Drift this has already caused
+## Drift found
 
-- The masthead still says **"The Weekly Scaffolding"**; the decision is **"The Scaffolding"**.
-- The members' block is still labelled **"Pilgrimage Weekly"**; it was renamed **"Wisdom School Weekly"** (Nov 2026) so it
-  needn't change with each year's project.
+- **This repo's copy of the builder is the stale one.** Its masthead says **"The Weekly Scaffolding"** and its members'
+  block says **"Pilgrimage Weekly"**. The live builder is in the ep-ops repo (`lib/scaffolding.js`, `lib/scaffoldtree.js`),
+  where the names are already "The Scaffolding" and "Wisdom School Weekly". The dashboard (`/ops`) no longer lives here.
+- In ep-ops those names are typed twice, in two builders, so the next rename can make the preview and the Kit draft disagree.
 - "Meditation Pass · $9.99/mo" and the other Study With Us lines are typed in code, so a price or name change in Ops
   would not reach the email.
+- The Weekly Scaffolding cron here duplicates the one in ep-ops.
 
 ## What "fed by Ops" means here
 
@@ -41,8 +43,8 @@ The issue is assembled by `lib/scaffolding.js` from four places, none of them a 
 
 ## For Harmony
 
-The Harmony knowledge base lives in the ep-ops repo (`docs/harmony-knowledge/`), which this change could not touch.
-Please:
+The Harmony knowledge base and the live builder are in the ep-ops repo. The same finding is filed there
+(`docs/harmony-knowledge/inbox/2026-12-22-scaffolding-source-of-truth.md`). Please:
 
 - Log this as a dated entry in `findings.md`, and Jacob's rule above in the decisions log.
 - Treat any output whose words differ from Ops (masthead, block names, card prices) as a "Different" in Connections

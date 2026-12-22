@@ -55,6 +55,18 @@ const shelfTitles = p => p.locator('section[aria-labelledby="elb-all-h"] .elb-ca
 const pressed = p => p.locator('.elb-seg button[aria-pressed="true"]').innerText();
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('PASS ', name); };
 
+await t('a course Circle lists with no membership flag is not theirs; a one-time event they joined comes first (22 Dec 2026)', async () => {
+  const lib = { ...LIB, items: [...LIB.items, item('m', 'Meditation Resolution 2027', 'medres', 'Meditation', 'Foundations', 'Live Online', 'course', { event: true, feature: true })] };
+  const { p, ctx } = await open({ lib, joined: { 'shiva-sutras': true, 'tibetan-book': undefined, 'supreme-goddess': undefined, medres: { is_space_member: true, post_type: 'event' } } });
+  assert.deepEqual(await mineTitles(p), ['Meditation Resolution 2027', 'Śiva Sūtras: Opening to Absolute Consciousness']);
+  await ctx.close();
+});
+await t('Circle stops sending the flag at all: nothing is locked by mistake', async () => {
+  const { p, ctx } = await open({ joined: { 'shiva-sutras': undefined, 'tibetan-book': undefined } });
+  assert.equal(await p.locator('.elb-card.is-locked').count(), 0);
+  await ctx.close();
+});
+
 await t('My Course Library: My Courses at the top lists only what the member joined', async () => {
   const { p, ctx } = await open({ joined: { 'shiva-sutras': true, 'tibetan-book': true, 'supreme-goddess': false, 'loving-kindness': false, 'non-duality': false } });
   assert.equal(await p.locator('.elb-h1').innerText(), 'My Course Library');

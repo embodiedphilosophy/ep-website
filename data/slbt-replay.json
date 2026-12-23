@@ -1,0 +1,4 @@
+{
+  "_about": "The replay pages of the SLBT Workshops (the eight Saturdays), lib/opensessions/replay.js. One setting for every page, link and email: how many days a single-workshop ticket keeps the recording after the workshop ends (Jacob, 23 Dec 2026). The whole series keeps every recording for good, so it has no setting.",
+  "replay_days": 30
+}

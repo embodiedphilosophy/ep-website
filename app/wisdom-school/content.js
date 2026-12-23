@@ -63,9 +63,36 @@ const DEFAULTS = {
     credit_note: '',
     member_button: 'Join Wisdom School',
   },
-  // The upcoming lectures, a sideways-scrolling row: every coming lecture and seminar from the Master Schedule, with its title, the
-  // month's question, the teacher's name, the date and time. Nothing else is written here: no summaries, no teacher descriptions.
-  feature: { eyebrow: 'Upcoming lectures', heading: '' },
+  // The upcoming lectures, a sideways-scrolling row of full cards: title, question, teacher (photo and role from the Teachers tab)
+  // and a description. The words below replace the sheet's for the one session `match` names (its date, E### or title slug).
+  feature: {
+    eyebrow: 'Upcoming lectures',
+    heading: 'The months <em>ahead</em>.',
+    match: '2027-01-12',
+    title: 'The Scattered Mind in the <em>Modern World</em>',
+    teacher: 'Dr. Joe Loizzo',
+    role: 'Psychiatrist, Buddhist scholar and founder of the Nalanda Institute for Contemplative Science',
+    image: '/img/wisdom-2027/joe-loizzo.webp',
+    summary: [
+      'Why does the mind keep slipping away from the life in front of it? Dr. Joe Loizzo opens the Attention Project by laying the oldest maps of distraction beside the newest. Yoga’s account of the restless mind and the Buddhist image of the “monkey mind” sit next to what neuroscience now tells us about mind-wandering, stress and the brain’s default network.',
+      'From there he asks what screens, feeds and constant alerts are doing to a nervous system that was already inclined to scatter, and why the contemplative traditions treat noticing that scatter as the first real act of practice. The evening closes with a short guided practice for gathering the mind, and time for your questions.',
+    ],
+    // The words on each month's card (Mon|text), until the lecture has its own Summary in Ops
+    notes: [
+      'Jan|We begin where most of us live: scattered. With yoga’s account of the restless mind and the Buddhist “monkey mind,” we map how attention fragments, and why noticing it is the first act of practice.',
+      'Feb|How feeds, notifications and machines compete for the mind, and what the contemplative traditions offer as resistance: restraint, renunciation and the right use of attention.',
+      'Mar|Patañjali’s dhāraṇā, the Stoic prosochē and the Christian practice of recollection: the classical disciplines of placing the mind and keeping it there.',
+      'Apr|Mind-wandering in neuroscience and in the contemplative texts: not only an obstacle, but a window onto habit, memory and desire.',
+      'May|From bhakti and the prayer of the heart to the mystics who called attention a form of devotion: how sustained regard becomes care.',
+      'Jun|Somatic and Tantric approaches that bring attention back into the body, the breath and the textures of ordinary experience.',
+      'Jul|Sound, silence and the listening practices of the Buddhist, Sufi and Indian traditions, from mantra to nāda, the inner sound.',
+      'Aug|Relationship, community and conflict as fields of practice: the ethics of giving and receiving attention.',
+      'Sep|Nature, place and the more-than-human world: contemplative ecology and the discipline of wonder.',
+      'Oct|Turning attention back on itself: self-inquiry in Advaita Vedānta, recognition in Kashmir Śaivism and open awareness in the Tibetan traditions.',
+      'Nov|The Tantric insight that every movement of the mind can return us to its source, and practices that make distraction workable.',
+      'Dec|Integration: an attentive life in work, relationship and creativity, and a practice that carries the year forward.',
+    ],
+  },
   // People who are not shown in the faculty list, by name (a teacher who hasn't confirmed). The Teachers tab itself is untouched.
   hide: { teachers: ['Joe Loizzo'] },
   how: {

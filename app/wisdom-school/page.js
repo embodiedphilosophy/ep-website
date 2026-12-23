@@ -3,9 +3,9 @@ import FromBanner from '@/components/FromBanner';
 import AttentionLead, { Ring, AttentionPlans, AttentionFinal } from '@/components/AttentionLead';
 import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET, withSessionTitles } from '@/lib/events';
-import { getSite, getPathways, getTeachers } from '@/lib/content';
+import { getSite, getPathways, getTeachers, photoKey } from '@/lib/content';
 import { cardUrl } from '@/lib/wscards';
-import { heroEvent, withNames } from '@/lib/upnext';
+import { heroEvent, withNames, matchEvent } from '@/lib/upnext';
 import { landingRow, merged } from '@/lib/lp/content';
 import { ATT_CSS, ATT_FONTS } from './attention-css';
 import DEFAULTS from './content';
@@ -102,19 +102,28 @@ export default async function WisdomSchool() {
   const movements = (S.movements.items || []).map((x, i) => { const [num, name, span] = split(x); return { num, name, span, ...MV_IMG[i] }; });
   const months = theme?.months || [];
   const yearInfo = theme ? { year: theme.year, title: theme.title, months } : null;
-  // The upcoming lectures row: one card per coming lecture or seminar, with what the Master Schedule and the Annual Themes say
-  // (title, the month's question, the teacher's name, date and time). No summaries, no photos, no descriptions of people.
+  // The upcoming lectures row: one card per coming lecture or seminar. Teacher photo from the Teachers tab, else the
+  // movement's plate; the lecture's Summary, else the month's note. The words in content.js → feature replace the sheet's
+  // for the one session they name.
+  const byName = Object.fromEntries(teachers.map(t => [photoKey(t.name), t]));
+  const firstTeacher = s => String(s || '').split(/,|&| and /)[0].trim();
   const feat = S.feature;
+  const notes = Object.fromEntries((feat.notes || []).map(x => { const [m, ...t] = split(x); return [m.slice(0, 3).toLowerCase(), t.join(' | ')]; }));
   const lectures = leadEvents.map(e => {
-    const n = +e.date.slice(5, 7), inY = +e.date.slice(0, 4) === yearNum, sem = isSeminar(e);
+    const n = +e.date.slice(5, 7), k = MON[n - 1].toLowerCase(), inY = +e.date.slice(0, 4) === yearNum, sem = isSeminar(e);
     const m = inY && !sem ? months.find(x => monthNo(x.month) === n) : null;
     const mv = MV_IMG[Math.floor((n - 1) / 3)] || {};
+    const own = feat.title && matchEvent([e], feat.match);
+    const who = own && feat.teacher ? feat.teacher : e.teachers;
+    const t = byName[photoKey(firstTeacher(who))];
+    const summary = own && feat.summary?.length ? [].concat(feat.summary) : [e.summary || (!sem && notes[k]) || ''].filter(Boolean);
     return {
       key: e.id || e.sched_id || e.date + e.title, date: e.date, time: e.time, ends: e.ends,
       eyebrow: sem ? `Weekend seminar · ${MONTH_NAMES[n - 1]}` : `${MONTH_NAMES[n - 1]}${m ? ` · Lecture ${String(n).padStart(2, '0')} of 12` : ''}`,
-      title: m?.title || e.title, question: m?.question || e.note || '',
-      teacher: e.teachers || '', role: '', photo: '', img: mv.img || '', dark: !!mv.dark, summary: [],
-      // A monthly lecture of a themed year gets its card (drawn from the same Ops words)
+      title: own ? feat.title : (m?.title || e.title), question: m?.question || e.note || '',
+      teacher: who || '', role: (own && feat.role) || t?.role || '',
+      photo: t?.photo_url || (own ? feat.image : '') || '', img: mv.img || '', dark: !!mv.dark, summary,
+      // A monthly lecture of a themed year gets its Attention Project card (drawn from the same Ops words)
       card: !sem && inY && yearNum >= 2027 ? cardUrl(yearNum, n, String(m?.title || e.title).replace(/<[^>]+>/g, '')) : '',
     };
   });

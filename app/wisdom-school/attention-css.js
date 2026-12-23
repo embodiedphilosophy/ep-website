@@ -100,7 +100,7 @@ export const ATT_CSS = `
 .att-arrows button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 .att-arrows button:disabled{opacity:.3;cursor:default}
 .att-arrows .a-lbl{margin-right:8px}
-.att-row{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(-1 * max(24px, (100vw - 1180px) / 2));padding-right:max(24px, (100vw - 1180px) / 2)}
+.att-row{align-items:flex-start;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(-1 * max(24px, (100vw - 1180px) / 2));padding-right:max(24px, (100vw - 1180px) / 2)}
 .att-row::-webkit-scrollbar{display:none}
 .att-slide{flex:0 0 min(1000px, 86%);scroll-snap-align:start;display:grid;grid-template-columns:.75fr 1.25fr;gap:56px;align-items:center;padding:40px;background:var(--paper);border-top:3px solid var(--ink)}
 .att-slide:first-child{border-color:var(--red)}

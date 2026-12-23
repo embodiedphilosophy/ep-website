@@ -1,10 +1,11 @@
 import './os.css';
 import { getSite } from '@/lib/content';
-import { SESSIONS, withStatus, longDate, shortDate, href, isHeldSession } from './data';
+import { SESSIONS, withStatus, longDate, shortDate, href, isHeldSession, teacherPhoto } from './data';
 import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
 import InterestForm from './InterestForm';
 import { SeatButton, SeatDialog } from './OpenSessionPay';
 import { FreeInline, FreeSlideIn, FreeLink } from './FreeTeaching';
+import { REPLAY_DAYS } from '@/lib/opensessions/library';
 import { openSessionOffer, OPEN_SESSIONS, OPEN_SESSIONS_ALL, usesStripeCheckout } from '@/lib/purchases/stripecourse';
 import Buy from '@/app/library/Buy';
 import '@/app/library/library.css';
@@ -13,7 +14,8 @@ import '@/app/library/library.css';
 // and its lp.js (checkout key and fallback, price). The session's date, teacher, colour and status come from data.js.
 const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
 const MARY = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/mary-reilly-nichols.jpg';
-const PHOTOS = { 'Jacob Kyle': JACOB, 'Mary Reilly Nichols': MARY };
+const NATARAJ = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/nataraj-chaitanya.jpg';
+const PHOTOS = { 'Jacob Kyle': JACOB, 'Mary Reilly Nichols': MARY, 'Nataraj Chaitanya': NATARAJ };
 
 export default async function OpenSessionPage({ n, lp, c }) {
   const site = await getSite();
@@ -26,7 +28,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
   // Sold through our own Stripe checkout (a popup with add-ons) when STRIPE_COURSE_CHECKOUT names this session; otherwise the Circle paywall
   const offer = !past && s.course ? openSessionOffer(s.course) : null;
   // A session already given, once the SLBT Workshops are on our Stripe checkout: its recording comes with all eight (Dec 20 2026: single
-  // recordings are no longer sold; a single ticket's recording is in the buyer's library for a week)
+  // recordings are no longer sold; a single ticket's recording is in the buyer's library for REPLAY_DAYS days)
   const pastAll = past && usesStripeCheckout(OPEN_SESSIONS_ALL);
   const Cta = ({ children, className = 'btn btn-primary' }) => pastAll
     ? <Buy course={OPEN_SESSIONS_ALL} amount={OPEN_SESSIONS.all} className={className} title="All eight SLBT Workshops" price={`$${OPEN_SESSIONS.all}`}
@@ -35,18 +37,18 @@ export default async function OpenSessionPage({ n, lp, c }) {
     ? <a className={className} href={checkout}>{children}</a>
     : <a className={className} href={`mailto:hello@embodiedphilosophy.com?subject=${subject}`}>Registration opening soon: email us</a>;
   const buy = pastAll ? `Get all eight — $${OPEN_SESSIONS.all}` : past ? `Watch on demand — ${price}` : `Save your seat — ${price}`;
-  // On our Stripe checkout a single ticket's recording is in the buyer's library for a week, and past recordings come with all eight:
+  // On our Stripe checkout a single ticket's recording is in the buyer's library for REPLAY_DAYS days, and past recordings come with all eight:
   // the shared lines that still speak of Circle say so instead
   const stripe = !!(offer || pastAll);
-  const SWAP = { 'The full recording, posted on the session page in Circle': 'The recording in your library for 7 days afterwards',
+  const SWAP = { 'The full recording, posted on the session page in Circle': `The recording in your library for ${REPLAY_DAYS} days afterwards`,
     'The full 2.5-hour recording in Circle': 'The recording in your library for good, with all eight SLBT Workshops' };
   const includes = stripe ? c.includes.map(x => SWAP[x] || x) : c.includes;
   const FAQ = {
-    'What if I can’t make it live?': 'Book anyway. After the session its recording opens in your library for 7 days. Upgrade to all eight and it stays for good.',
+    'What if I can’t make it live?': `Book anyway. After the session its recording opens in your library for ${REPLAY_DAYS} days. Upgrade to all eight and it stays for good.`,
     'Can I still join?': `Yes. It was recorded on ${longDate(s.sat)}, and its recording now comes with all eight SLBT Workshops: get all eight and it’s in your library at once, with every session still to come.`,
   };
   const faq = stripe ? c.faq.map(([q, a]) => [q, FAQ[q] || a]) : c.faq;
-  const photo = PHOTOS[s.teacher];
+  const photo = PHOTOS[s.teacher] || teacherPhoto(s.teacher, site.photos);   // Teachers tab photo first, then public/img/teachers/
   const when = past ? `${longDate(s.sat)} (recorded)` : longDate(s.sat);
 
   return (
@@ -67,7 +69,7 @@ export default async function OpenSessionPage({ n, lp, c }) {
         <Leaf numeral={s.rn} label="SLBT Workshop" deva={s.deva} term={s.term} pics={[{ img: s.img, alt: s.alt }]} />
         <div className="os-facts">
           <div><div className="k">When</div><div className="v">{when}</div><div className="s">10:00am–12:30pm ET · 3:00–5:30pm UK</div></div>
-          <div><div className="k">Where</div><div className="v">{pastAll ? 'In your library' : past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{pastAll ? 'With all eight SLBT Workshops, for good' : past ? 'The full recording, for everyone who registers' : offer ? 'Then the recording in your library for 7 days' : 'Recording for everyone who registers'}</div></div>
+          <div><div className="k">Where</div><div className="v">{pastAll ? 'In your library' : past ? 'On demand in Circle' : 'Live on Zoom'}</div><div className="s">{pastAll ? 'With all eight SLBT Workshops, for good' : past ? 'The full recording, for everyone who registers' : offer ? `Then the recording in your library for ${REPLAY_DAYS} days` : 'Recording for everyone who registers'}</div></div>
           <div><div className="k">Teacher</div><div className="v">{s.teacher}</div><div className="s">With guided practice and Q&amp;A</div></div>
           <div><div className="k">SLBT Workshop</div><div className="v">{s.rn} of VIII</div><div className="s">Practicum for apprentices {shortDate(s.sun)}</div></div>
         </div>

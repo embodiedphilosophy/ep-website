@@ -1,5 +1,6 @@
 import '../sahrdaya-upaya.css';
 import ApplyForm from './ApplyForm';
+import { YP_CERT_URL } from '@/components/opensessions/data';
 
 export const metadata = {
   title: 'Apply · Sahṛdaya Upāya 2027–28 | Embodied Philosophy',
@@ -22,6 +23,7 @@ export default function ApplyPage() {
 
       <section className="sec su-apply-sec">
         <div className="wrap">
+          <p className="su-yp-line">New to yoga philosophy? Start with the <a href={YP_CERT_URL}>Yoga Philosophy Certificate Program</a>, then apply.</p>
           <ApplyForm />
         </div>
       </section>

@@ -329,3 +329,5 @@
 @media (prefers-reduced-motion:reduce){
   .su-page *{transition:none!important}
 }
+.su-page .su-yp-line{max-width:760px;margin:0 0 28px;padding:14px 18px;border-left:3px solid var(--gold);background:var(--cream);font-size:16.5px;line-height:1.6}
+.su-page .su-yp-line a{color:var(--terra);text-decoration:underline;text-underline-offset:3px}

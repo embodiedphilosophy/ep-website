@@ -4,7 +4,7 @@
 // Dates are New York days.
 const lp = {
   title: 'Dying Before Death: An Open Session',
-  teacher: 'Jacob Kyle',
+  teacher: 'Tias Little',
   startsAt: '2027-03-13',
   endsAt: '2027-03-13',
   checkoutKey: 'dyingBeforeDeathCheckout',

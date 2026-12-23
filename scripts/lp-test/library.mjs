@@ -22,7 +22,7 @@ ck('all eight for them: $497 less $79 = $418', st.credit === 79 && st.upgrade ==
 ck('live during the session', L.libraryState([ttTag], L.startsAt(tt) + H).sessions[2].state === 'live');
 ck('replay for the week after', L.libraryState([ttTag], L.endsAt(tt) + 6 * D).sessions[2].state === 'replay');
 ck('closed after the week', L.libraryState([ttTag], L.replayClosesAt(tt) + H).sessions[2].state === 'closed');
-ck('the week ends seven days after 12:30pm ET', L.replayClosesAt(tt) - L.endsAt(tt) === 7 * D && new Date(L.endsAt(tt)).toISOString() === '2027-02-06T17:30:00.000Z');
+ck('the replay ends thirty days after 12:30pm ET', L.replayClosesAt(tt) - L.endsAt(tt) === 30 * D && new Date(L.endsAt(tt)).toISOString() === '2027-02-06T17:30:00.000Z');
 const allTags = [...SESSIONS.map(L.sessionTag), L.SERIES_TAG];
 st = L.libraryState(allTags, L.replayClosesAt(tt) + 30 * D);
 ck('all eight: every past session in the library for good, nothing to upgrade', st.series && st.sessions[2].state === 'library' && st.upgrade === 0 && L.upgradePrice(allTags) === null);
@@ -60,7 +60,7 @@ ck('the single seat still offers the certificate', seat.bumps.some(b => b.key ==
 const site = 'https://www.embodiedphilosophy.com';
 const rep = E.buildLibraryEmail('replay', tt, site);
 ck('replay email: the library link signs them in', rep.content.includes('/api/library/enter?sid={{ subscriber.id }}&amp;n=3') || rep.content.includes('/api/library/enter?sid={{ subscriber.id }}&n=3'));
-ck('replay email names the closing day', rep.preview_text.includes('Sat, Feb 13'), rep.preview_text);
+ck('replay email names the closing day', rep.preview_text.includes('Mon, Mar 8'), rep.preview_text);
 const end = L.endsAt(tt), closes = L.replayClosesAt(tt);
 ck('replay due once the recording is found', E.libraryEmailsDue({ s: tt, now: end + H, hasVideo: true }).map(d => d.kind).join() === 'replay');
 ck('not before the recording', E.libraryEmailsDue({ s: tt, now: end + H, hasVideo: false }).length === 0);

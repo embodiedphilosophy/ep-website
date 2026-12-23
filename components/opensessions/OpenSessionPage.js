@@ -1,6 +1,6 @@
 import './os.css';
 import { getSite } from '@/lib/content';
-import { SESSIONS, withStatus, longDate, shortDate, href } from './data';
+import { SESSIONS, withStatus, longDate, shortDate, href, isHeldSession } from './data';
 import { Fonts, Strip, Leaf, Thread, Chip, BreathLine, Padlock } from './parts';
 import InterestForm from './InterestForm';
 import { SeatButton, SeatDialog } from './OpenSessionPay';
@@ -132,9 +132,10 @@ export default async function OpenSessionPage({ n, lp, c }) {
           <p>Past sessions are on demand now, and every upcoming one is open for registration.</p></div>
         <div className="os-else">{all.map(x => {
           const here = x.n === n;
-          const link = !here && href(x);
+          const held = isHeldSession(x);   // on hold (data/page-holds.json): no link, no selling
+          const link = !here && !held && href(x);
           const k = here ? 'You’re here' : x.status === 'demand' ? 'On demand now' : x.status === 'next' ? 'Next live' : 'Coming';
-          const go = here ? 'This session' : !link ? 'Registration opens soon' : x.status === 'demand' ? 'Watch the recording →' : 'Save your seat →';
+          const go = here ? 'This session' : held ? 'Details coming soon' : !link ? 'Registration opens soon' : x.status === 'demand' ? 'Watch the recording →' : 'Save your seat →';
           const inner = <>
             <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
             <div className="b"><span className="k">{k} · {longDate(x.sat)}</span>

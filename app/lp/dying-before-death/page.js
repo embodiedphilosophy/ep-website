@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'Dying Before Death: Embracing Dissolution on the Path of Sādhana — Embodied Philosophy',
   description: 'SLBT Workshop V, Saturday March 13, 2027, 10am ET. Every serious path passes through dissolution. On holding intensity, the breath as the measure of time, and knowing where a teacher’s competence ends.',
   openGraph: { images: ['/savitri-yama.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('dying-before-death', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 5;
 
-export default function DyingBeforeDeath() {
+export default async function DyingBeforeDeath({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('dying-before-death', searchParams);
+  if (hold.held) return <HeldPage slug="dying-before-death" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -45,5 +53,5 @@ export default function DyingBeforeDeath() {
     closeTitle: 'Learn to die a little, and to stay.',
     closeLine: past ? 'The recording is waiting.' : 'Spend a Saturday morning at the threshold.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'Grace & Initiation: Śaktipāta, Dīkṣā and the Timing of Transmission — Embodied Philosophy',
   description: 'SLBT Workshop VI, Saturday April 10, 2027, 10am ET. What the tradition’s account of grace and initiation means for people who teach today: letting go of performance, waiting for readiness, and courses with real thresholds in them.',
   openGraph: { images: ['/yogi-shiva.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('grace-and-initiation', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 6;
 
-export default function GraceAndInitiation() {
+export default async function GraceAndInitiation({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('grace-and-initiation', searchParams);
+  if (hold.held) return <HeldPage slug="grace-and-initiation" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -45,5 +53,5 @@ export default function GraceAndInitiation() {
     closeTitle: 'Prepare the ground, and wait well.',
     closeLine: past ? 'The recording is waiting.' : 'A Saturday morning on grace and timing.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

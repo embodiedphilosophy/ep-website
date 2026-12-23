@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'Cult or Community? Authority, Consent and Dependency in Spiritual Groups — Embodied Philosophy',
   description: 'SLBT Workshop VII, Saturday May 8, 2027, 10am ET. Spiritual autonomy, consent, and how to tell when a community has tipped, rooted in svātantrya, the freedom the tradition puts at the heart of consciousness.',
   openGraph: { images: ['/two-lovers.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('cult-or-community', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 7;
 
-export default function CultOrCommunity() {
+export default async function CultOrCommunity({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('cult-or-community', searchParams);
+  if (hold.held) return <HeldPage slug="cult-or-community" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -45,5 +53,5 @@ export default function CultOrCommunity() {
     closeTitle: 'Belong, and stay free.',
     closeLine: past ? 'The recording is waiting.' : 'A Saturday morning on freedom and fellowship.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

@@ -6,6 +6,7 @@ import { lectureIdOf, lectureItem, onSale } from '@/lib/lectures/tickets';
 import { lectureRow } from '@/lib/lectures/load';
 import { upgradePrice, libraryState } from '@/lib/opensessions/library';
 import { tagsOf } from '@/lib/opensessions/libraryload';
+import { isHeld } from '@/lib/holds';
 
 // The pay-what-you-can form on a course's or an event's landing page (components/StripePay.js, the Meditation Resolution page), for what
 // is sold through our own Stripe checkout (lib/purchases/stripecourse.js; only what STRIPE_COURSE_CHECKOUT names). A free place (an event
@@ -20,6 +21,8 @@ export async function POST(req) {
   try { b = await req.json(); } catch {}
   let item = itemFor(String(b.course || ''));
   if (!item || !usesStripeCheckout(item.slug)) return Response.json({ error: 'This isn’t sold here.' }, { status: 404 });
+  // A single workshop ticket whose page is on hold (data/page-holds.json) isn't sold. All eight is a different item and is untouched.
+  if (item.openSession && isHeld(item.slug)) return Response.json({ error: 'This workshop isn’t open for booking just now. You can see the whole series on the SLBT Workshops page.' }, { status: 404 });
   // A lecture ticket: priced and named from its calendar row, and only before the lecture starts
   if (item.lecture) {
     const row = await lectureRow(lectureIdOf(item.slug)).catch(() => null);

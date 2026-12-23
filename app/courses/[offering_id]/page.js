@@ -7,6 +7,8 @@ import { longDate } from '@/lib/dates';
 import { SESSIONS } from '@/components/opensessions/data';
 import { openSessionOffer, OPEN_SESSIONS } from '@/lib/purchases/stripecourse';
 import { SeatButton, SeatDialog } from '@/components/opensessions/OpenSessionPay';
+import HeldPage from '@/components/opensessions/HeldPage';
+import { isHeld } from '@/lib/holds';
 
 // A Course Library offering (the Catalog tab), or, failing that, a course page a teacher wrote in onboarding.
 export const revalidate = 300;
@@ -23,6 +25,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const id = (await params).offering_id;
+  if (isHeld(id)) return { title: `${SESSIONS.find(s => s.course === id)?.title || 'Workshop'} — Embodied Philosophy`, robots: { index: false, follow: false } };
   const o = await getOffering(id).catch(() => null);
   if (o) return { title: `${o.title} — Embodied Philosophy`, description: o.promise || o.description.slice(0, 160) };
   const d = await getCoursePage(id).catch(() => null);
@@ -33,6 +36,8 @@ export default async function CoursePage({ params }) {
   const id = (await params).offering_id;
   // An SLBT Workshop with its own landing page lives there: send the old course address to it
   const os = SESSIONS.find(s => s.course === id && s.page);
+  // On hold (data/page-holds.json): the same holding page as /lp/, at this address
+  if (os && isHeld(id)) return <HeldPage slug={id} />;
   if (os) redirect(`/lp/${os.page}`);
   const o = await getOffering(id).catch(() => null);
   if (o) return <Offering o={o} />;

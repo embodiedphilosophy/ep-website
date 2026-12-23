@@ -3,6 +3,7 @@ import pages from '@/lib/lp/pages';
 import { getSite } from '@/lib/content';
 import { landingRows, underLp } from '@/lib/lp/content';
 import { calendarConfigured, loadCalendar } from '@/lib/calendar';
+import { isHeld } from '@/lib/holds';
 
 // Every landing page under /lp/, for the ops dashboard's Landing Pages screen (ops.embodiedphilosophy.com/ops/landing).
 // The list is built from the app/lp/ folders at build time (scripts/lp-index.mjs), so a new page shows up on its
@@ -21,7 +22,8 @@ const cors = req => {
 
 export async function GET(req) {
   const site = await getSite().catch(() => ({ links: {} }));
-  const out = pages.map(p => ({
+  // Pages on hold (data/page-holds.json) are left out of the list
+  const out = pages.filter(p => !isHeld(p.slug)).map(p => ({
     slug: p.slug,
     title: p.title || p.slug,
     teacher: p.teacher || '',

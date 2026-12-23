@@ -1,7 +1,7 @@
 import '@/components/opensessions/os.css';
 import '@/app/library/library.css';
 import './series.css';
-import { withStatus, longDate, href, nyToday, shown } from '@/components/opensessions/data';
+import { withStatus, longDate, href, nyToday, shown, isHeldSession } from '@/components/opensessions/data';
 import { sessionsFromOps } from '@/lib/opensessions/fromops';
 import { Fonts, Strip, Leaf, BreathLine } from '@/components/opensessions/parts';
 import Buy from '@/app/library/Buy';
@@ -85,12 +85,13 @@ export default async function OpenSessionsSeries() {
         <div className="os-head"><div><span className="os-eyebrow">The eight workshops</span><h2>Eight colours, <em>one thread</em></h2></div>
           <p>Each Saturday is 2.5 hours of teaching, guided practice and conversation, 10:00am–12:30pm ET (3:00–5:30pm UK). Miss one live and its recording is waiting in your library.</p></div>
         <div className="os-else">{all.map(x => {
-          const link = href(x);
+          const held = isHeldSession(x);   // its page is on hold (data/page-holds.json): a card with no link
+          const link = held ? null : href(x);
           const k = x.status === 'demand' ? 'In the library' : x.status === 'next' ? 'Next live' : 'Live';
           const inner = <>
             <div className="top"><span className="rn">{x.rn}</span><img src={`/kalighat/${x.img}.webp`} alt="" /></div>
             <div className="b"><span className="k">{k} · {longDate(x.sat)} · {x.teacher}</span>
-              <h3>{shown(x)}</h3><div className="sub">{x.sub}</div><span className="go">{link ? 'About this session →' : ''}</span></div>
+              <h3>{shown(x)}</h3><div className="sub">{x.sub}</div><span className="go">{link ? 'About this session →' : held ? 'Details coming soon' : ''}</span></div>
           </>;
           return link ? <a key={x.n} href={link} style={{ '--g': x.ground }}>{inner}</a> : <div key={x.n} style={{ '--g': x.ground }}>{inner}</div>;
         })}</div>
@@ -111,7 +112,7 @@ export default async function OpenSessionsSeries() {
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>A single workshop</span>
             <div className="amt">${O.seat}</div>
             <ul><li>One Saturday, live on Zoom</li><li>Its recording in your library for 7 days</li><li>Counts toward all eight if you upgrade</li></ul>
-            {next && href(next) ? <a className="more" href={href(next)}>Next up: {shown(next)}, {longDate(next.sat)} →</a> : null}</article>
+            {next && href(next) ? <a className="more" href={isHeldSession(next) ? '#sessions' : href(next)}>Next up: {shown(next)}, {longDate(next.sat)} →</a> : null}</article>
           <article className="os-ticket dark sr-best"><div className="sr-row"><span className="os-eyebrow">The whole series</span><span className="sr-badge">Save ${save}</span></div>
             <div className="amt">${O.all}<s>${full}</s></div>
             <ul><li>All eight SLBT Workshops, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate for ${yp.price}</li><li>Full refund within 30 days</li></ul>

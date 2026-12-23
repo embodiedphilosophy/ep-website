@@ -1,17 +1,25 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
 import lp from './lp';
+import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
+import { holdState, heldMetadata } from '@/lib/holdgate';
 
 export const revalidate = 300;
-export const metadata = {
+const meta = {
   title: 'Shadow Speech: Ferocity, Discomfort & Discernment — Embodied Philosophy',
   description: 'SLBT Workshop IV with Jacob Kyle, Saturday February 20, 2027, 10am ET. On speaking with clarity, and staying silent, when the teaching room turns charged: grief, conflict, longing, and a student’s devotion turning toward the teacher.',
   openGraph: { images: ['/shyamakanta-tiger.webp'] },
 };
 
+// On hold (data/page-holds.json): the title only, and never indexed
+export const generateMetadata = () => heldMetadata('shadow-speech', meta, SESSIONS.find(x => x.n === N).title);
+
 const N = 4;
 
-export default function ShadowSpeech() {
+export default async function ShadowSpeech({ searchParams }) {
+  // On hold (data/page-holds.json): a plain holding page, or the real page under a banner with Jacob's ?preview= link
+  const hold = await holdState('shadow-speech', searchParams);
+  if (hold.held) return <HeldPage slug="shadow-speech" />;
   const s = withStatus().find(x => x.n === N);
   const past = s.status === 'demand';
   const c = {
@@ -45,5 +53,5 @@ export default function ShadowSpeech() {
     closeTitle: 'Speak clearly. Stay present. Know your edge.',
     closeLine: past ? 'The recording is waiting.' : 'Spend a Saturday morning on the conversations that matter most.',
   };
-  return <OpenSessionPage n={N} lp={lp} c={c} />;
+  return <>{hold.preview && <PreviewBanner />}<OpenSessionPage n={N} lp={lp} c={c} /></>;
 }

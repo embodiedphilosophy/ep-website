@@ -24,6 +24,10 @@ order. This file adds the safety rules and how to test.
   `scripts/ops-test/` flows, phone width, and `site-check.sh` if `lib/` or a public page changed. Say in the PR
   what you tested and what you couldn't.
 - Write UI copy and messages in plain, warm English; no jargon in what staff read.
+- **Ops is the source of truth; hand-made originals are not.** Every fact in an email, page or screen must come from what
+  is centred in Ops. Something Jacob once made by hand outside any system (a Kit draft, a sheet tab, a constant in
+  code) is a debt to move into Ops, never the truth to copy. When you find one driving an output, say so in the PR and
+  record it. Example and plan: `docs/source-of-truth/scaffolding.md`.
 
 ## Systems and sheets
 - **EP-Programming-Calendar** (`CALENDAR_SHEET_ID`): Schedule + Event Details (header row 4, IDs `E###`) feed the

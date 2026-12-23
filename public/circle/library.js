@@ -81,13 +81,15 @@
           if (!j || !j.records) return;
           j.records.forEach(function (sp) {
             if (!sp || !sp.slug) return;
-            out[sp.slug] = sp.is_space_member !== false;
+            // Circle says true for a space they're in and leaves the flag out for one they aren't (seen 22 Dec 2026), so only true counts
+            out[sp.slug] = sp.is_space_member === true;
             if (out[sp.slug]) mine.push({ id: sp.id, slug: sp.slug, name: sp.name || '', type: sp.post_type || '' });
           });
           if (j.has_next_page && n < 5) return page(n + 1);
         });
     }
-    return page(1).then(function () { state.joined = out; state.spaces = mine; }, function () { state.joined = null; state.spaces = []; });
+    // Every member is in some space: none at all means Circle changed its answer, so fall back to their plan rather than lock everything
+    return page(1).then(function () { state.joined = mine.length ? out : null; state.spaces = mine; }, function () { state.joined = null; state.spaces = []; });
   }
   function slugOf(u) { var m = /^https:\/\/[^\/]+\/c\/([^\/?#]+)/.exec(u || ''); return m ? m[1] : ''; }
   // One card per course: a course listed twice (its website page and its Circle space) keeps the Circle one
@@ -119,7 +121,7 @@
       seen[sp.slug] = 1;
       out.push({ id: 'circle-' + sp.id, title: sp.name, url: 'https://ss.embodiedphilosophy.com/c/' + sp.slug, label: 'Course', teachers: '', note: '', level: '', topics: [], kind: 'course', noStar: true });
     });
-    var rank = function (i) { return EVENT.test(i.label || '') ? 0 : i.feature ? 1 : 2; };
+    var rank = function (i) { return i.event || EVENT.test(i.label || '') ? 0 : i.feature ? 1 : 2; };
     return out.map(function (i, n) { return [rank(i), n, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
   // The top of the page, in two parts. "My Courses": what they enrolled in themselves (bought, registered for, or a course that
@@ -134,7 +136,7 @@
       var enrolled = !admin && (!i.plan || i.locked || i.bought || /^circle-/.test(i.id || ''));
       (started || enrolled ? mine : included).push(i);
     });
-    var rank = function (i) { var p = progressOf(i); return EVENT.test(i.label || '') ? 0 : p && p.done > 0 && p.done < p.total ? 1 : i.feature ? 2 : 3; };
+    var rank = function (i) { var p = progressOf(i); return i.event || EVENT.test(i.label || '') ? 0 : p && p.done > 0 && p.done < p.total ? 1 : i.feature ? 2 : 3; };
     mine = mine.map(function (i, n) { return [rank(i), n, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
     return { mine: mine, included: included };
   }

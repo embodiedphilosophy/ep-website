@@ -119,6 +119,17 @@ for (const [tier, w] of Object.entries(WANT)) {
   await ctx.close();
 }
 console.log('enrolments: ok');
+// a one-off programme they signed up for (lib/member/joined.js): first under Now, listed this week, and a card of its own
+{
+  const J = await import('../../lib/member/joined.js'), T2 = 'Special Event 2026', list = [{ series: 'special-2026', title: T2, url: HOST + '/c/special-2026' }];
+  const ev = [...events, { id: 'S', title: T2, date: '2026-10-18', end_date: '2026-10-19', time: '', program: 'seasonal', series: 'special-2026' }];
+  const mine = J.markEnrolled(ev, list, [...ev, { id: 'S1', title: T2 + ': The first sit', date: '2026-10-18', end_date: '', time: '9am ET', program: 'seasonal', series: 'special-2026' }]);
+  const { p, ctx } = await open('wisdom', { data: { ...await payload('wisdom'), cards: P.openCards({ events: mine, tier: 'wisdom', today: TODAY }), week: P.weekAhead(mine, 'wisdom', TODAY), comingUp: P.comingUp(mine, 'wisdom', TODAY) } });
+  assert.match(await p.locator('.etd-next').innerText(), /The first sit/); assert.equal(await p.locator('.etd-next a').first().getAttribute('href'), HOST + '/c/special-2026');
+  assert.ok((await text(p, '.etd-li .etd-lit')).some(x => /The first sit/.test(x))); assert.ok((await text(p, '.etd-card h2')).some(x => x.trim() === T2));
+  await p.screenshot({ path: `${OUT}/today-one-off.png`, fullPage: true }); await ctx.close();
+}
+console.log('one-off sign-up on Today: ok');
 
 // ---- the cards' own words
 {

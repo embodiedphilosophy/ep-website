@@ -10,7 +10,7 @@ const DEFAULTS = {
   layout: 'school',
   meta: {
     title: 'Wisdom School — Embodied Philosophy',
-    description: 'A weekly live meditation, a monthly lecture, seasonal workshops and, with Wisdom School Plus, the archive of every learning pathway and our certificate programs.',
+    description: 'A weekly live meditation, monthly lectures, learning pathways and, with Wisdom School Plus, the archive of every learning pathway and past certificate programs.',
   },
   hero: {
     eyebrow: 'Membership',
@@ -26,9 +26,12 @@ const DEFAULTS = {
     // {n} = lectures already on demand, {lectures}/{are} agree with it, {theme} = the year's title, {year} = its year.
     top_label: 'Wisdom School · {year} · {theme}',
     headline: 'Wisdom School',
-    tagline: 'Contemplative study for modern life. A live meditation every week, a lecture every month, and seasonal workshops.',
+    tagline: 'Ancient Wisdom for Modern Life. Weekly meditations, monthly lectures on the traditions and practices of attention, and two new learning pathways on Astrology and Perennial Mysticism.',
+    // Under the countdown: before the first lecture of the year, then once the year is under way
+    count_first: 'until the year begins',
+    count_next: 'until we go live',
     member_cta: 'Join Wisdom School',
-    ticket_cta: 'Reserve one seat',
+    ticket_cta: 'Reserve a spot',
     see_year: 'See the year',
     // Under the buttons. Empty hides a line. The first month has none.
     catch_first: '',
@@ -50,7 +53,7 @@ const DEFAULTS = {
     ways_heading: 'Come for one evening, or stay for the year.',
     ticket_kicker: 'Just this {kind}',
     ticket_items: ['The live {kind} on Zoom, {date}', 'Your link by email before it starts'],
-    ticket_button: 'Reserve one seat',
+    ticket_button: 'Reserve a spot',
     // Added under ticket_items when the ticket is sold on our own Stripe checkout ({days}: data/lecture-tickets.json replay_days)
     ticket_replay_item: 'The recording for {days} days afterwards',
     // Shown in the ticket card while a session has no Registration URL yet
@@ -62,6 +65,12 @@ const DEFAULTS = {
     // Optional line under the membership card, e.g. a ticket-credit offer once there's a coupon for it. Empty hides it.
     credit_note: '',
     member_button: 'Join Wisdom School',
+    // Wisdom School Plus, on the same card (prices are live)
+    plus_kicker: 'Or add the whole archive',
+    plus_items: ['Everything in Wisdom School', 'Every learning pathway and course in the library', 'Certificate programs'],
+    plus_button: 'Join Wisdom School Plus',
+    monthly_label: 'Monthly',
+    annual_label: 'Annual · best value',
   },
   // The upcoming lectures, a sideways-scrolling row of full cards: title, question, teacher (photo and role from the Teachers tab)
   // and a description. The words below replace the sheet's for the one session `match` names (its date, E### or title slug).
@@ -80,7 +89,7 @@ const DEFAULTS = {
     // The words on each month's card (Mon|text), until the lecture has its own Summary in Ops
     notes: [
       'Jan|We begin where most of us live: scattered. With yoga’s account of the restless mind and the Buddhist “monkey mind,” we map how attention fragments, and why noticing it is the first act of practice.',
-      'Feb|How feeds, notifications and machines compete for the mind, and what the contemplative traditions offer as resistance: restraint, renunciation and the right use of attention.',
+      'Feb|with Floss Harry, Yoga teacher and Embodied Philosophy faculty member. How feeds, notifications and machines compete for the mind, and what the contemplative traditions offer as resistance: restraint, renunciation and the right use of attention.',
       'Mar|Patañjali’s dhāraṇā, the Stoic prosochē and the Christian practice of recollection: the classical disciplines of placing the mind and keeping it there.',
       'Apr|Mind-wandering in neuroscience and in the contemplative texts: not only an obstacle, but a window onto habit, memory and desire.',
       'May|From bhakti and the prayer of the heart to the mystics who called attention a form of devotion: how sustained regard becomes care.',
@@ -94,7 +103,11 @@ const DEFAULTS = {
     ],
   },
   // People who are not shown in the faculty list, by name (a teacher who hasn't confirmed). The Teachers tab itself is untouched.
-  hide: { teachers: ['Joe Loizzo'] },
+  hide: { teachers: [] },
+  // Faculty shown on the page: only people confirmed for the year. Anyone named on a coming Wisdom School session in the Schedule is
+  // added by itself (so confirming a teacher in Ops puts them on the page); the names here are confirmed already (Jacob, 23 Dec 2026).
+  // Everyone else in the Teachers tab stays off this page until they are confirmed.
+  confirmed: ['Mary Reilly Nichols', 'Abha Rajbhandari', 'Jacob Kyle', 'Andrew Holecek', 'Joe Loizzo', 'Floss Harry'],
   how: {
     eyebrow: 'Wisdom School', heading: 'What’s happening in Wisdom School',
     aside: 'Three live threads run through the year. Every session is recorded, so you can join live or catch up when it suits you.',
@@ -142,14 +155,14 @@ const DEFAULTS = {
     eyebrow: '',
     heading: 'Questions',
     items: [
-      'Can I come to just one lecture?|Yes, when a lecture has single tickets you’ll see a “Reserve one seat” button above. Membership gets you that lecture and every other session of the year.',
+      'Can I come to just one lecture?|Yes, when a lecture has single tickets you’ll see a “Reserve a spot” button above. Membership gets you that lecture and every other session of the year.',
       'What if I can’t make it live?|Every session is recorded and posted to your dashboard shortly after it ends. Members keep the whole year’s recordings.',
       'I’m joining mid-year. Have I missed out?|No. Each month stands on its own, and every earlier session of the year is waiting for you on demand.',
       'How do I get the Zoom link?|It’s on your dashboard, and in a reminder email an hour before each session.',
       'Can I cancel?|Any time, from your account. No emails, no hoops.',
     ],
   },
-  final: { label: 'Wisdom School · {theme}', heading: '', ticket: 'Reserve one seat', join: 'Join for the year' },
+  final: { label: 'Wisdom School · {theme}', heading: '', ticket: 'Reserve a spot', join: 'Join for the year' },
   medres: {
     // Shown only to visitors who arrive with ?from=medres, until this date (New York time). Empty text switches it off.
     until: '2027-01-17',

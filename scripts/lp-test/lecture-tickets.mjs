@@ -55,7 +55,7 @@ ck('the key is per lecture', !T.keyOk('E062', k, env));
 ck('a wrong or missing key fails', !T.keyOk('E053', 'x'.repeat(24), env) && !T.keyOk('E053', undefined, env));
 ck('no secret → no key at all', T.replayKey('E053', {}) === '' && !T.keyOk('E053', '', {}));
 ck('window: early, open, closed', T.replayState(row, end - 1) === 'early' && T.replayState(row, end + H) === 'open' && T.replayState(row, closes + 1) === 'closed');
-ck('closes seven days after the end', closes - end === 7 * D);
+ck('closes thirty days after the end', closes - end === 30 * D);
 
 // Which emails are due
 const due = (now, made = [], hasVideo = false) => T.emailsDue({ row, now, made, hasVideo }).map(d => d.kind).join();

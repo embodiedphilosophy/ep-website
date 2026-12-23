@@ -1,0 +1,27 @@
+{
+  "_about": "One length and one start time (lib/calendar.js lengthOf, startOf). own = the session's own cell (Schedule Time / Event Details Live Duration), usual = its kind's Track Defaults cell. Synthetic: no real row. The website's repo runs this same file.",
+  "length": [
+    { "name": "its own length wins over the kind's", "own": "60", "usual": "90", "minutes": 60, "source": "own" },
+    { "name": "no own length: the kind's usual one (Meditation Mondays 60)", "own": "", "usual": "60", "minutes": 60, "source": "kind" },
+    { "name": "Sādhana School weekend workshop usual 240", "own": "", "usual": "240", "minutes": 240, "source": "kind" },
+    { "name": "numbers as numbers (a sheet read can hand either)", "own": 75, "usual": "", "minutes": 75, "source": "own" },
+    { "name": "KNOWN FACT: Winter 2027 Sādhana School runs 150 minutes (2 hours teaching + 30 minutes student conversation) when the row says so", "own": "150", "usual": "", "minutes": 150, "source": "own" },
+    { "name": "KNOWN FACT: Winter 2027 rows today have no length and the kind has none: blank + flag, not 90 and not 120", "own": "", "usual": "", "minutes": null, "source": "", "flag": true },
+    { "name": "nothing at all (undefined, undefined): blank + flag", "own": null, "usual": null, "minutes": null, "source": "", "flag": true },
+    { "name": "only spaces are nothing", "own": "   ", "usual": "  ", "minutes": null, "source": "", "flag": true },
+    { "name": "launch (internal) has no usual length: blank + flag", "own": "", "usual": "", "minutes": null, "source": "", "flag": true },
+    { "name": "0 is not a length: blank + flag, never 90", "own": "0", "usual": "", "minutes": null, "source": "", "flag": true },
+    { "name": "words in the cell are not a length: blank + flag, and the kind's usual does not cover the typo", "own": "an hour", "usual": "90", "minutes": null, "source": "", "flag": true },
+    { "name": "'90 min' is not a plain number: blank + flag (the editor only saves whole numbers)", "own": "90 min", "usual": "", "minutes": null, "source": "", "flag": true },
+    { "name": "a negative number is not a length", "own": "-30", "usual": "60", "minutes": null, "source": "", "flag": true }
+  ],
+  "start": [
+    { "name": "its own time wins", "own": "7pm ET", "usual": "12pm ET", "time": "7pm ET", "source": "own" },
+    { "name": "no own time: the kind's usual one (Meditation Mondays 12pm ET)", "own": "", "usual": "12pm ET", "time": "12pm ET", "source": "kind" },
+    { "name": "KNOWN FACT: Winter 2027 Sādhana School runs at 9am ET when the row says so", "own": "9am ET", "usual": "", "time": "9am ET", "source": "own" },
+    { "name": "KNOWN FACT: Fall ran at 2pm ET (its own, not Winter's)", "own": "2pm ET", "usual": "9am ET", "time": "2pm ET", "source": "own" },
+    { "name": "KNOWN FACT: Winter 2027 rows today have no time and the kind has none: blank + flag, not a guess", "own": "", "usual": "", "time": "", "source": "", "flag": true },
+    { "name": "words stay as typed (the website shows them): not read, not changed", "own": "  Evening ET ", "usual": "9am ET", "time": "Evening ET", "source": "own" },
+    { "name": "nothing at all: blank + flag", "own": null, "usual": null, "time": "", "source": "", "flag": true }
+  ]
+}

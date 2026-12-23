@@ -50,6 +50,7 @@ function Dial({ cur }) {
 
 export default function AttentionLead({ events, past, year, movements = [], copy, prices, links, serverNow, middle, feature, lectures = [], children }) {
   const now = useNow(serverNow);
+  const [annual, setAnnual] = useState(true);
   const key = useParam('event');
   const upcoming = events.filter(e => e.ends > now);
   const asked = key ? matchEvent(upcoming, key) : null;
@@ -126,7 +127,7 @@ export default function AttentionLead({ events, past, year, movements = [], copy
           <div className="a-ringwrap"><Ring op={0.9} /></div>
           <div className="att-count">
             <p className="a-n">{big[0]}</p>
-            <div><p className="a-lbl" style={{ color: '#B9B2A4' }}>{big[1]}</p><p className="a-lbl">until we go live</p></div>
+            <div><p className="a-lbl" style={{ color: '#B9B2A4' }}>{big[1]}</p><p className="a-lbl">{done.length === 0 && inYear ? (copy.count_first || 'until the year begins') : (copy.count_next || 'until we go live')}</p></div>
           </div>
         </div>
       </div></section>
@@ -149,11 +150,25 @@ export default function AttentionLead({ events, past, year, movements = [], copy
           </div>
           <div className="a-card a-deep">
             <p className="a-lbl a-red">{fill(copy.member_kicker)}</p>
+            <div className="att-toggle" role="group" aria-label="Billing period">
+              <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{copy.monthly_label || 'Monthly'}</button>
+              <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{copy.annual_label || 'Annual · best value'}</button>
+            </div>
             <p className="a-t">Wisdom School</p>
-            <p className="a-pr">{prices.wisdomMonthly}<small> /month · or {prices.wisdomYear}/year</small></p>
+            <p className="a-pr">{annual ? prices.wisdomYear : prices.wisdomMonthly}<small> /{annual ? 'year' : 'month'}</small></p>
             <ul>{copy.member_items.map(x => <li key={x}>{fill(x)}</li>)}</ul>
             {copy.credit_note && <p className="a-p">{copy.credit_note}</p>}
-            <a className="a-b" href={links?.wisdomJoin || '#join'}>{copy.member_button}</a>
+            <a className="a-b" href={(annual ? links?.wisdomJoin : links?.wisdomMonthly || links?.wisdomJoin) || '#join'}>{copy.member_button}</a>
+            {prices?.wisdomPlusYear && (
+              <>
+                <hr style={{ border: 0, borderTop: '1px solid currentColor', opacity: 0.2, margin: '22px 0' }} />
+                <p className="a-lbl a-red">{copy.plus_kicker || 'Or add the whole archive'}</p>
+                <p className="a-t">Wisdom School Plus</p>
+                <p className="a-pr">{annual ? prices.wisdomPlusYear : prices.wisdomPlusMonthly}<small> /{annual ? 'year' : 'month'}</small></p>
+                <ul>{(copy.plus_items || []).map(x => <li key={x}>{fill(x)}</li>)}</ul>
+                <a className="a-b a-ghost" href={(annual ? links?.wisdomPlusJoin : links?.wisdomPlusMonthly || links?.wisdomPlusJoin) || links?.wisdomJoin || '#join'}>{copy.plus_button || 'Join Wisdom School Plus'}</a>
+              </>
+            )}
           </div>
         </div>
         {offer && <TicketDialog key={offer.slug} offer={offer} memberUrl={links?.wisdomJoin} memberPrice={prices?.wisdomMonthly ? `${prices.wisdomMonthly} a month` : ''} />}

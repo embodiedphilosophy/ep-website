@@ -93,8 +93,14 @@ export default async function WisdomSchool() {
   const monthNo = m => MON.findIndex(x => x.toLowerCase() === String(m).slice(0, 3).toLowerCase()) + 1;
 
   const hide = [...(DEFAULTS.hide?.teachers || []), ...[].concat(c0.hide?.teachers || [])];
-  const core = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'core' && !hidden(hide, t.name));
-  const guests = teachers.filter(t => String(t.wisdom_school).toLowerCase() === 'guest' && !hidden(hide, t.name));
+  // Faculty: only people confirmed for the year. The names in content.js → confirmed, plus anyone named on a coming Wisdom School
+  // session in the Schedule, so confirming a teacher in Ops puts them here. Nobody else in the Teachers tab is shown.
+  const confirmedNames = [...(DEFAULTS.confirmed || []), ...[].concat(c0.confirmed || [])];
+  const onSchedule = events.map(e => String(e.teachers || '')).join(' , ').toLowerCase();
+  const isConfirmed = t => !hidden(hide, t.name) && (confirmedNames.some(n => String(t.name).toLowerCase().includes(String(n).toLowerCase())) || onSchedule.includes(String(t.name).toLowerCase()));
+  const faculty = teachers.filter(t => ['core', 'guest'].includes(String(t.wisdom_school).toLowerCase()) && isConfirmed(t));
+  const core = faculty;
+  const guests = [];
   const firstTicket = leadEvents[0]?.registration_url;
 
 

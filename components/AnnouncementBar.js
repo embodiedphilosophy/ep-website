@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 
 // Rotating announcement banner for big upcoming events. Items come from lib/announcements.js.
 // Rotates every 7 seconds, pauses on hover/focus, and stays still for visitors who prefer reduced motion.
-const HIDE_ON = ['/ops', '/teach', '/lp/'];
+const HIDE_ON = ['/ops', '/teach', '/lp/', '/wisdom-school'];
 
 // Pages cached longer than a day still drop an announcement once its last day has passed
 const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());

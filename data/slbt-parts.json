@@ -1,0 +1,151 @@
+{
+ "_about": "The SLBT Workshops 2026–27 as one course with eight parts (docs/course-system/step-6-slbt-eight-parts-design.md, section 2). A SEED copied once from the website code (ep-website components/opensessions/data.js and the purchase-name rules); the same file is in ep-website data/slbt-parts.json and a test in each repo fails if they differ. legacy.* is copied verbatim and never edited: it is what Stripe items, Circle paywalls and Kit tags carry today. Hand-made original: a debt to move onto the course record in the Course Library (Neon) once Jacob says go.",
+ "name": "SLBT Workshops 2026–27",
+ "kind": "series of workshops",
+ "aliases": [
+  "slbt-workshops",
+  "open-sessions",
+  "SLBT Workshops",
+  "Open Sessions",
+  "Open Sessions · All eight 2026–27"
+ ],
+ "series_tag": "Open Sessions · All eight 2026–27",
+ "parts": [
+  {
+   "part_id": "part-1",
+   "n": 1,
+   "title": "Beneath the Pose",
+   "subtitle": "Guiding movement practitioners into the subtle",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "beneath-the-pose",
+   "course_slug": "",
+   "saturday": "2026-11-14",
+   "sunday": "2026-11-15",
+   "legacy": {
+    "product_name": "Beneath the Pose · Open Session (Sat Nov 14)",
+    "tag_name": "Purchased: Open Session · Beneath the Pose"
+   }
+  },
+  {
+   "part_id": "part-2",
+   "n": 2,
+   "title": "Tasting the Real",
+   "subtitle": "Rasa, wonder and the fruit of practice",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "tasting-the-real",
+   "course_slug": "",
+   "saturday": "2026-12-05",
+   "sunday": "2026-12-06",
+   "legacy": {
+    "product_name": "Tasting the Real · Open Session (Sat Dec 5)",
+    "tag_name": "Purchased: Tasting the Real · Open Session (Sat Dec 5)"
+   }
+  },
+  {
+   "part_id": "part-3",
+   "n": 3,
+   "title": "Two Tongues",
+   "subtitle": "Teaching the subtle in secular rooms",
+   "teachers": [
+    "Mary Reilly Nichols"
+   ],
+   "landing": "two-tongues",
+   "course_slug": "two-tongues",
+   "saturday": "2027-02-06",
+   "sunday": "2027-02-07",
+   "legacy": {
+    "product_name": "Two Tongues · Open Session (Sat Feb 6)",
+    "tag_name": "Purchased: Two Tongues · Open Session (Sat Feb 6)"
+   }
+  },
+  {
+   "part_id": "part-4",
+   "n": 4,
+   "title": "Shadow Speech",
+   "subtitle": "Ferocity, discomfort and discernment",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "shadow-speech",
+   "course_slug": "shadow-speech",
+   "saturday": "2027-02-20",
+   "sunday": "2027-02-21",
+   "legacy": {
+    "product_name": "Shadow Speech · Open Session (Sat Feb 20)",
+    "tag_name": "Purchased: Shadow Speech · Open Session (Sat Feb 20)"
+   }
+  },
+  {
+   "part_id": "part-5",
+   "n": 5,
+   "title": "Dying Before Death",
+   "subtitle": "Embracing dissolution on the path of sādhana",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "dying-before-death",
+   "course_slug": "dying-before-death",
+   "saturday": "2027-03-13",
+   "sunday": "2027-03-14",
+   "legacy": {
+    "product_name": "Dying Before Death · Open Session (Sat Mar 13)",
+    "tag_name": "Purchased: Dying Before Death · Open Session (Sat Mar 13)"
+   }
+  },
+  {
+   "part_id": "part-6",
+   "n": 6,
+   "title": "Grace & Initiation",
+   "subtitle": "Śaktipāta, dīkṣā and the timing of transmission",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "grace-and-initiation",
+   "course_slug": "grace-and-initiation",
+   "saturday": "2027-04-10",
+   "sunday": "2027-04-11",
+   "legacy": {
+    "product_name": "Grace & Initiation · Open Session (Sat Apr 10)",
+    "tag_name": "Purchased: Grace & Initiation · Open Session (Sat Apr 10)"
+   }
+  },
+  {
+   "part_id": "part-7",
+   "n": 7,
+   "title": "Cult or Community?",
+   "subtitle": "Authority, consent and dependency in spiritual groups",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "cult-or-community",
+   "course_slug": "cult-or-community",
+   "saturday": "2027-05-08",
+   "sunday": "2027-05-09",
+   "legacy": {
+    "product_name": "Cult or Community? · Open Session (Sat May 8)",
+    "tag_name": "Purchased: Cult or Community? · Open Session (Sat May 8)"
+   }
+  },
+  {
+   "part_id": "part-8",
+   "n": 8,
+   "title": "The Practice (& Spectre) of Authenticity",
+   "subtitle": "Tradition, imagination and your own teaching voice",
+   "teachers": [
+    "Jacob Kyle"
+   ],
+   "landing": "spectre-of-authenticity",
+   "course_slug": "spectre-of-authenticity",
+   "saturday": "2027-05-29",
+   "sunday": "2027-05-30",
+   "legacy": {
+    "product_name": "The Practice (& Spectre) of Authenticity · Open Session (Sat May 29)",
+    "tag_name": "Purchased: The Practice (& Spectre) of Authenticity · Open Session (Sat May 29)"
+   }
+  }
+ ]
+}

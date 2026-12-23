@@ -71,7 +71,7 @@ const DEFAULTS = {
   how: {
     eyebrow: 'Wisdom School', heading: 'What’s happening in Wisdom School',
     aside: 'Three live threads run through the year. Every session is recorded, so you can join live or catch up when it suits you.',
-    cards: ['Every week|Meditation Mondays|A live meditation every week.', 'Once a month|Monthly lecture|A lecture every month.', 'Each season|Workshops & book club|Seasonal workshops.', 'Always|On demand|Every session is recorded and posted to your dashboard shortly after it ends.'],
+    cards: ['Every week|Meditation Mondays|A live meditation every week.', 'Once a month|Monthly lecture|A lecture every month.', 'Through the year|Learning Pathways|Deep Dives into Contemplative Traditions and Practices.', 'Always|On demand|Every session is recorded and posted to your dashboard shortly after it ends.'],
   },
   movements: {
     // One line per quarter of the year: Roman numeral|months|label. The months themselves come from the lectures and the Annual Themes tab.

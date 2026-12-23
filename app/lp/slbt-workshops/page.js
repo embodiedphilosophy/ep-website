@@ -1,7 +1,9 @@
 import '@/components/opensessions/os.css';
 import '@/app/library/library.css';
 import './series.css';
-import { withStatus, longDate, href, nyToday, shown, isHeldSession } from '@/components/opensessions/data';
+import { withStatus, longDate, href, nyToday, shown, isHeldSession, teacherPhoto, TEACHER_BIOS, YP_CERT_URL } from '@/components/opensessions/data';
+import { getSite } from '@/lib/content';
+import { REPLAY_DAYS } from '@/lib/opensessions/library';
 import { sessionsFromOps } from '@/lib/opensessions/fromops';
 import { Fonts, Strip, Leaf, BreathLine } from '@/components/opensessions/parts';
 import Buy from '@/app/library/Buy';
@@ -20,25 +22,28 @@ export const metadata = {
 const JACOB = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/jacob-kyle.jpg';
 const MARY = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/mary-reilly-nichols.jpg';
 const NATARAJ = 'https://nustrh8agxtgmkrb.public.blob.vercel-storage.com/teachers/nataraj-chaitanya.jpg';
-// Tias and Nikki have no photo in the blob store yet: their initials show until one is added (teachers/<name>.jpg).
+// Photos: the Teachers tab's photo_url when it has one, else the file in public/img/teachers/ (Tias Little, Nikki Vilella), else initials.
+// Nataraj Chaitanya and Mary Reilly Nichols keep the pictures this page already used. Bios: components/opensessions/data.js (TEACHER_BIOS).
 const MENTORS = [
-  { name: 'Jacob Kyle', img: JACOB, role: 'Workshops I, II and IV–VIII', bio: 'Founding director of Embodied Philosophy and Sādhana School, and a doctoral candidate at Oxford researching Utpaladeva and Abhinavagupta. He teaches recognition philosophy, rasa and Tantric meditation, in the lineage of Paul Muller-Ortega, and is lead mentor in Sahṛdaya Upāya.' },
-  { name: 'Mary Reilly Nichols', img: MARY, role: 'Workshop III · Two Tongues', bio: 'A long-time teacher of yoga and meditation, a guest mentor in Sahṛdaya Upāya and faculty on Embodied Philosophy’s Yoga Philosophy Certificate Program.' },
-  { name: 'Nataraj Chaitanya', img: NATARAJ, role: 'Mentor · meditation and devotion', bio: 'Nataraj has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri, he is based in Melbourne and is a guest mentor in Sahṛdaya Upāya.' },
-  { name: 'Tias Little', img: null, role: 'Mentor · the subtle body', bio: 'Trained in B.K.S. Iyengar’s method from 1984 and in Ashtanga Vinyasa in Mysore, Tias directs Prajna Yoga in Santa Fe with his wife Surya. He holds a master’s in Eastern philosophy and is the author of Yoga of the Subtle Body and The Practice Is the Path.' },
-  { name: 'Nikki Vilella', img: null, role: 'Mentor · alignment and sequencing', bio: 'Co-director of Kula Yoga Project in New York, where she has taught since 2005 and leads the 200-hour teacher training. Known for her sequencing and hands-on adjustments, she has written for Yoga Journal and was named one of America’s 100 most influential yoga teachers.' },
+  { name: 'Jacob Kyle', img: JACOB, role: 'Workshops I, II, VII and VIII', bio: 'Founding director of Embodied Philosophy and Sādhana School, and a doctoral candidate at Oxford researching Utpaladeva and Abhinavagupta. He teaches recognition philosophy, rasa and Tantric meditation, in the lineage of Paul Muller-Ortega, and is lead mentor in Sahṛdaya Upāya.' },
+  { name: 'Mary Reilly Nichols', img: MARY, role: 'Workshop III · Two Tongues', bio: TEACHER_BIOS['Mary Reilly Nichols'] },
+  { name: 'Nikki Vilella', img: null, role: 'Workshop IV · Shadow Speech', bio: TEACHER_BIOS['Nikki Vilella'] },
+  { name: 'Tias Little', img: null, role: 'Workshop V · Dying Before Death', bio: TEACHER_BIOS['Tias Little'] },
+  { name: 'Nataraj Chaitanya', img: NATARAJ, role: 'Workshop VI · Grace & Initiation: Śaktipāta, Dīkṣā and the Timing of Transmission', bio: TEACHER_BIOS['Nataraj Chaitanya'] },
 ];
+// The arc, in Jacob's words (docs/slbt-landing-copy-23dec.md). The titles are written out here; Ops is where they live (a hand-made copy to move into Ops).
 const ARC = [
-  ['November–December', 'The ground', 'Beneath the Pose and Tasting the Real: what a class is for, and what its fruit tastes like.'],
-  ['February', 'The voice', 'Two Tongues and Shadow Speech: how to speak the teaching in secular rooms and charged ones.'],
-  ['March–April', 'The threshold', 'Dying Before Death and Grace & Initiation: holding intensity, and the timing of transmission.'],
-  ['May', 'The community', 'Cult or Community? and Authenticity: belonging without control, and a voice of your own.'],
+  ['November–December', 'The ground', 'Beneath the Pose and Tasting the Real.'],
+  ['February', 'The voice', 'Two Tongues: Teaching the Subtle in Secular Rooms, and Shadow Speech: Ferocity, Discomfort and Discernment.'],
+  ['March–April', 'The threshold', 'Dying Before Death: Embracing Dissolution on the Path of Sādhana, and Grace & Initiation: Śaktipāta, Dīkṣā and the Timing of Transmission.'],
+  ['May', 'The community', 'Cult or Community?: Authority, Consent and Dependency in Spiritual Groups, and The Practice (& Spectre) of Authenticity: Tradition, Imagination and Your Own Teaching Voice.'],
 ];
 const YP_TOPICS = ['Yoga’s history, from ancient to modern', 'The Upaniṣads, the Bhagavad Gītā and the Yoga Sūtras', 'Vedānta, Sāṃkhya, Haṭha, Tantra and the Goddess traditions', 'Meditation, prāṇāyāma, chanting and contemplative inquiry', 'Ethics, Sanskrit basics and contemplative science'];
 const YP_FACULTY = 'Vineet Chander · Ramesh Bjonnes · Neil Delal · Mary Reilly Nichols · Marcy Goldstein · Jacob Kyle · Stephanie Corigliano · Isa Gucciardi · Andrea Jain · Jeffrey S. Lidke · Edwin Bryant';
 
 export default async function OpenSessionsSeries() {
   // Titles, subtitles, dates and teachers as Ops names them, once the program is switched over (lib/opensessions/fromops.js)
+  const site = await getSite();   // the Teachers tab's photos
   const all = withStatus(nyToday(), await sessionsFromOps());
   const done = all.filter(s => s.status === 'demand').length, left = all.length - done;
   const next = all.find(s => s.status === 'next');
@@ -60,8 +65,8 @@ export default async function OpenSessionsSeries() {
       <section className="os-hero sr-hero"><div className="wrap">
         <span className="os-eyebrow">Subtle Liberation-Based Teaching (SLBT) Workshops · November 2026 to May 2027</span>
         <div className="os-hero-top">
-          <div><h1>Eight Saturdays on teaching, <em>ancient and modern.</em></h1>
-            <p className="os-lede">Subtle Liberation-Based Teaching treats a class as transmission, not information: eight questions every teacher meets, answered from the texts and from the room. {status}</p>
+          <div><h1>Eight Saturdays focused on methods and techniques for teachers passionate about <em>developing subtler skills and deeper knowledge</em> in yoga teaching.</h1>
+            <p className="os-lede">Subtle Liberation-Based Teaching treats a class as a form of transmission, not just the transplanting of information: eight deep dives into methods and techniques inspired by ancient teachings for the future of modern teachers. {status}</p>
             <FreeLink source="slbt-workshops" /></div>
           <div className="sr-price">
             <span className="os-eyebrow">All eight workshops</span>
@@ -83,7 +88,7 @@ export default async function OpenSessionsSeries() {
 
       <section className="os-sec" id="sessions"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">The eight workshops</span><h2>Eight colours, <em>one thread</em></h2></div>
-          <p>Each Saturday is 2.5 hours of teaching, guided practice and conversation, 10:00am–12:30pm ET (3:00–5:30pm UK). Miss one live and its recording is waiting in your library.</p></div>
+          <p>Eight different approaches to Subtle Liberation-Based Teaching, with master teachers specializing in diverse areas from philosophy to alignment. Each Saturday is 2.5 hours of teaching, guided practice and conversation, 10:00am–12:30pm ET (3:00–5:30pm UK). Miss one live and its recording is waiting in your library.</p></div>
         <div className="os-else">{all.map(x => {
           const held = isHeldSession(x);   // its page is on hold (data/page-holds.json): a card with no link
           const link = held ? null : href(x);
@@ -101,7 +106,7 @@ export default async function OpenSessionsSeries() {
 
       <section className="os-sec os-dark"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Why the whole series</span><h2>One Saturday answers a question. <em>Eight make a teacher’s year.</em></h2></div>
-          <p>Each workshop trains one of the competencies of SLBT. It is subtle because transmission happens beneath surface instruction, and liberation-based because the practice still aims at freedom. Together they make an arc: from the breath in a single class to the voice you teach in for the rest of your life.</p></div>
+          <p>Each Saturday explores a different set of considerations for the future of subtle yoga teaching. All eight becomes a training in new and innovative teachings and techniques, always anchored to the traditions themselves. Each workshop trains one of the competencies of SLBT. It is subtle because transmission happens beneath the surface of mere anatomical instruction, and liberation-based because the practice still foregrounds yoga’s ancient attention to the cultivation of freedom in this lifetime. Our aim is to give you resources to build on for the rest of your teaching career, as well as for your personal practice.</p></div>
         <div className="sr-arc">{ARC.map(([a, b, c]) => <div key={a}><span>{a}</span><h3>{b}</h3><p>{c}</p></div>)}</div>
         <div style={{ maxWidth: 720, marginTop: 32 }}><BreathLine color="var(--gold)" /></div>
       </div></section>
@@ -111,20 +116,20 @@ export default async function OpenSessionsSeries() {
         <div className="sr-tiers">
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>A single workshop</span>
             <div className="amt">${O.seat}</div>
-            <ul><li>One Saturday, live on Zoom</li><li>Its recording in your library for 7 days</li><li>Counts toward all eight if you upgrade</li></ul>
+            <ul><li>One Saturday, live on Zoom</li><li>Its recording on a replay page for you for {REPLAY_DAYS} days</li><li>Counts toward all eight if you loved one Saturday and decide to upgrade</li></ul>
             {next && href(next) ? <a className="more" href={isHeldSession(next) ? '#sessions' : href(next)}>Next up: {shown(next)}, {longDate(next.sat)} →</a> : null}</article>
           <article className="os-ticket dark sr-best"><div className="sr-row"><span className="os-eyebrow">The whole series</span><span className="sr-badge">Save ${save}</span></div>
             <div className="amt">${O.all}<s>${full}</s></div>
-            <ul><li>All eight SLBT Workshops, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate for ${yp.price}</li><li>Full refund within 30 days</li></ul>
+            <ul><li>All eight SLBT Workshops, live and recorded</li><li>{done ? `The ${nums[done]} recorded so far, today` : 'Every recording as it’s made'}</li><li>Every recording in your library, for good</li><li>Add the Yoga Philosophy Certificate Program for ${yp.price}</li><li>Full refund within 30 days</li></ul>
             <Get className="btn btn-light" /></article>
           <article className="os-ticket"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Sādhana School · the year</span>
-            <div className="amt">$1,797</div>
-            <ul><li>All eight SLBT Workshops</li><li>Three live seasons of study and practice</li><li>The online summer retreat</li><li>Wisdom School</li></ul>
+            <div className="amt">{site.prices?.sadhanaYear || '$1,497'}</div>
+            <ul><li>All eight workshops</li><li>Three live seasons</li><li>The online summer retreat</li></ul>
             <a className="more" href="/sadhana-school">Explore Sādhana School →</a></article>
           <article className="os-interest sr-su"><span className="os-eyebrow">Next year · Sahṛdaya Upāya 2027–28</span>
             <h3>Teach from the ground of <em>your own practice.</em></h3>
             <p>Each Saturday workshop is the public half of a weekend. On Sunday, the teachers in formation of Sahṛdaya Upāya rehearse what Saturday taught, in front of a mentor and the cohort.</p>
-            <p>A 100-hour apprenticeship in Sahṛdaya Meditation and SLBT, held alongside the Sādhana School year. Applications for 2027–28 are open and read as they arrive; nothing is paid unless you’re accepted.</p>
+            <p>A 100-hour apprenticeship in Sahṛdaya Meditation and SLBT, held alongside the Sādhana School year. Applications for 2027–28 are open and are read during the enrollment period during the Spring and Summer; nothing is paid unless you’re accepted.</p>
             <a className="btn btn-light" href="/sahrdaya-upaya/apply">Start your application</a>
             <a className="more" href="/sahrdaya-upaya">About Sahṛdaya Upāya →</a></article>
         </div>
@@ -132,7 +137,11 @@ export default async function OpenSessionsSeries() {
 
       <section className="os-sec"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Add the foundations</span><h2>The series teaches you to carry the texts. <em>The certificate teaches you the texts.</em></h2></div>
-          <p>Over 250 students have taken the Yoga Philosophy Certificate Program. It is the grounding the workshops assume, and you can study it at your own pace alongside them.</p></div>
+        </div>
+        <div className="sr-found">
+          <p>The series teaches you techniques you likely were never privy to in your first yoga teacher training. The certificate teaches you about texts you’ve never heard of, and trains you in practices grounded in what we learn from them. Over 250 students have taken the Yoga Philosophy Certificate Program. It is a helpful ground to begin with, if you are new to yoga philosophy and the Sanskrit textual tradition undergirding it. Start the Yoga Philosophy Certificate Program now as a prerequisite that will support your application, and prepare yourself for next year’s mentorship.</p>
+          <a className="btn btn-primary" href={YP_CERT_URL}>See the Yoga Philosophy Certificate Program</a>
+        </div>
         <div className="sr-yp">
           <div className="l"><span className="os-eyebrow" style={{ color: 'var(--ink-soft)' }}>Certificate program · on demand</span>
             <h3>Yoga Philosophy: <em>Texts, Traditions &amp; Practices</em></h3>
@@ -149,7 +158,7 @@ export default async function OpenSessionsSeries() {
       <section className="os-sec os-cream"><div className="wrap">
         <div className="os-head"><div><span className="os-eyebrow">Your mentors</span><h2>Masters of their craft, <em>from philosophy to alignment</em></h2></div></div>
         <div className="sr-teachers">{MENTORS.map(m => (
-          <div key={m.name}>{m.img ? <img src={m.img} alt={m.name} /> : <span className="sr-ini" aria-hidden="true">{m.name.split(' ').map(w => w[0]).join('')}</span>}
+          <div key={m.name}>{(m.img || teacherPhoto(m.name, site.photos)) ? <img src={m.img || teacherPhoto(m.name, site.photos)} alt={m.name} /> : <span className="sr-ini" aria-hidden="true">{m.name.split(' ').map(w => w[0]).join('')}</span>}
             <div><span className="os-eyebrow">{m.role}</span><h3>{m.name}</h3><p>{m.bio}</p></div></div>
         ))}</div>
       </div></section>

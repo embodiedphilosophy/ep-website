@@ -19,16 +19,15 @@ export const SESSIONS = [
     ground: '#6B4E1F', deva: 'हंस', term: 'haṃsa', competency: 'Ethical speech & cultural responsibility',
     thread: 'Teaching the haṃsa without Sanskrit.' },
   { n: 4, course: 'shadow-speech', rn: 'IV', title: 'Shadow Speech', sub: 'Ferocity, discomfort and discernment', sat: '2027-02-20', sun: '2027-02-21',
-    teacher: 'Jacob Kyle', page: 'shadow-speech', img: 'shyamakanta-tiger', alt: 'Kalighat painting of a man wrestling a tiger',
+    teacher: 'Nikki Vilella', page: 'shadow-speech', img: 'shyamakanta-tiger', alt: 'Kalighat painting of a man wrestling a tiger',
     ground: '#1E1A14', deva: 'विवेक', term: 'viveka', competency: 'Relational pedagogy & language ethics',
     thread: 'Transference and longing, savoured not grasped.' },
-  // Teacher: Tias Little has been offered this weekend (Dec 2026); change `teacher` here once he confirms.
   { n: 5, course: 'dying-before-death', rn: 'V', title: 'Dying Before Death', sub: 'Embracing dissolution on the path of sādhana', sat: '2027-03-13', sun: '2027-03-14',
-    teacher: 'Jacob Kyle', page: 'dying-before-death', img: 'savitri-yama', alt: 'Kalighat painting of Sāvitrī pleading with Yama',
+    teacher: 'Tias Little', page: 'dying-before-death', img: 'savitri-yama', alt: 'Kalighat painting of Sāvitrī pleading with Yama',
     ground: '#34383A', deva: 'काल', term: 'kāla', competency: 'Embodied observation & holding intensity',
     thread: 'Breath as time, kalayan jagat (Svacchandatantra 7.146); when to refer.' },
   { n: 6, course: 'grace-and-initiation', rn: 'VI', title: 'Grace & Initiation', sub: 'Śaktipāta, dīkṣā and the timing of transmission', sat: '2027-04-10', sun: '2027-04-11',
-    teacher: 'Jacob Kyle', page: 'grace-and-initiation', img: 'yogi-shiva', alt: 'Kalighat painting of a yogi',
+    teacher: 'Nataraj Chaitanya', page: 'grace-and-initiation', img: 'yogi-shiva', alt: 'Kalighat painting of a yogi',
     ground: '#83341F', deva: 'शक्तिपात', term: 'śaktipāta', competency: 'Thresholds, rituals & curriculum design',
     thread: 'Ritual and upadeśa; the āṇava, śākta, śāmbhava arc.' },
   { n: 7, course: 'cult-or-community', rn: 'VII', title: 'Cult or Community?', sub: 'Authority, consent and dependency in spiritual groups', sat: '2027-05-08', sun: '2027-05-09',
@@ -40,6 +39,16 @@ export const SESSIONS = [
     ground: '#5B2B36', deva: 'प्रसिद्धि', term: 'prasiddhi', competency: 'Lineage-informed creativity & teaching integrity',
     thread: 'A voice of one’s own, rooted in the teachings.' },
 ];
+
+// The Yoga Philosophy Certificate Program: the public Circle checkout (there is no certificate page on this site). Used by the
+// series page's "Add the foundations" block and the Sahṛdaya Upāya application page.
+export const YP_CERT_URL = 'https://ss.embodiedphilosophy.com/checkout/yoga-philosophy-certificate';
+
+// Teacher photos kept in the repo (public/img/teachers/), for teachers whose Teachers tab row has no photo_url. Keyed like lib/content.js photoKey
+// (lower case, letters only). `teacherPhoto(name, site.photos)`: the Teachers tab's photo first, then these, else nothing (initials show).
+const STATIC_PHOTOS = { 'nikki vilella': '/img/teachers/nikki-vilella.jpg', 'tias little': '/img/teachers/tias-little.jpg' };
+const key = n => String(n || '').toLowerCase().replace(/^dr\.?\s+/, '').replace(/[^a-z]+/g, ' ').trim();
+export const teacherPhoto = (name, sitePhotos = {}) => sitePhotos[key(name)] || STATIC_PHOTOS[key(name)] || null;
 
 // Today as a New York date string, YYYY-MM-DD.
 export function nyToday(d = new Date()) {
@@ -84,3 +93,13 @@ export const JACOB_BIO = [
   'Meditation teacher, writer, philosophy educator and publisher, and founding director of Embodied Philosophy. His work turns on the conviction that the modern divorce between scholarship and spirituality has impoverished both, and that healing it is among the more urgent tasks of our time.',
   'Jacob is a doctoral student at the University of Oxford, researching Pratyabhijñā philosophy and Abhinavagupta’s aesthetics with Diwakar Acharya and Monima Chadha. He holds an MPhil in Classical Indian Religions from Oxford, an MA in Philosophy from the New School for Social Research, and an MSc in Political Theory from the London School of Economics.',
 ];
+
+// Short bios of the guest teachers, for the series page's mentors and a workshop page's "Your teacher" (Jacob's is JACOB_BIO, below)
+export const TEACHER_BIOS = {
+  'Mary Reilly Nichols': 'A long-time teacher of yoga and meditation, a guest mentor in Sahṛdaya Upāya and faculty on Embodied Philosophy’s Yoga Philosophy Certificate Program.',
+  'Nataraj Chaitanya': 'Nataraj has led retreats, kīrtans and teacher trainings for more than twenty years. A formal initiate and custodian of the meditation tradition of Bhagavan Nityananda of Ganeshpuri, he is based in Melbourne and is a guest mentor in Sahṛdaya Upāya.',
+  'Tias Little': 'Trained in B.K.S. Iyengar’s method from 1984 and in Ashtanga Vinyasa in Mysore, Tias directs Prajna Yoga in Santa Fe with his wife Surya. He holds a master’s in Eastern philosophy and is the author of Yoga of the Subtle Body and The Practice Is the Path.',
+  'Nikki Vilella': 'Co-director of Kula Yoga Project in New York, where she has taught since 2005 and leads the 200-hour teacher training. Known for her sequencing and hands-on adjustments, she has written for Yoga Journal and was named one of America’s 100 most influential yoga teachers.',
+};
+// Bio paragraphs for a workshop page: the guest teacher's own, else Jacob's
+export const bioFor = teacher => TEACHER_BIOS[teacher] ? [TEACHER_BIOS[teacher]] : JACOB_BIO;

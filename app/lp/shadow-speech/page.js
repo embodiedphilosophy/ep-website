@@ -1,5 +1,5 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, bioFor } from '@/components/opensessions/data';
 import lp from './lp';
 import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
 import { holdState, heldMetadata } from '@/lib/holdgate';
@@ -7,7 +7,7 @@ import { holdState, heldMetadata } from '@/lib/holdgate';
 export const revalidate = 300;
 const meta = {
   title: 'Shadow Speech: Ferocity, Discomfort & Discernment — Embodied Philosophy',
-  description: 'SLBT Workshop IV with Jacob Kyle, Saturday February 20, 2027, 10am ET. On speaking with clarity, and staying silent, when the teaching room turns charged: grief, conflict, longing, and a student’s devotion turning toward the teacher.',
+  description: 'SLBT Workshop IV with Nikki Vilella, Saturday February 20, 2027, 10am ET. On speaking with clarity, and staying silent, when the teaching room turns charged: grief, conflict, longing, and a student’s devotion turning toward the teacher.',
   openGraph: { images: ['/shyamakanta-tiger.webp'] },
 };
 
@@ -47,8 +47,8 @@ export default async function ShadowSpeech({ searchParams }) {
       ['Mentors & facilitators', 'Navigating projection, devotion and dependency in the people they guide.'],
       ['Practitioners', 'Learning to stay with what is difficult without fleeing or flooding.'],
     ],
-    bio: JACOB_BIO,
-    includes: [past ? 'The full 2.5-hour recording in Circle' : '2.5 hours live with Jacob Kyle on Zoom', 'Teaching, guided practice and Q&A', ...(past ? [] : ['The full recording, posted on the session page in Circle'])],
+    bio: bioFor(s.teacher),
+    includes: [past ? 'The full 2.5-hour recording in Circle' : `2.5 hours live with ${s.teacher} on Zoom`, 'Teaching, guided practice and Q&A', ...(past ? [] : ['The full recording, posted on the session page in Circle'])],
     faq: standardFaq(s, past, [['Is this therapy?', 'No. It’s teacher education: how to speak and hold a room well, and how to recognise when a student needs a professional rather than a teacher.']]),
     closeTitle: 'Speak clearly. Stay present. Know your edge.',
     closeLine: past ? 'The recording is waiting.' : 'Spend a Saturday morning on the conversations that matter most.',

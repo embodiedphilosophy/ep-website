@@ -4,7 +4,7 @@
 // Dates are New York days.
 const lp = {
   title: 'Shadow Speech: An Open Session',
-  teacher: 'Jacob Kyle',
+  teacher: 'Nikki Vilella',
   startsAt: '2027-02-20',
   endsAt: '2027-02-20',
   checkoutKey: 'shadowSpeechCheckout',

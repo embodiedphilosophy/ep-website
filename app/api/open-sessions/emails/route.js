@@ -7,9 +7,9 @@ import { buildLibraryEmail, libraryEmailsDue } from '@/lib/opensessions/emails';
 import { usesStripeCheckout, OPEN_SESSIONS_ALL } from '@/lib/purchases/stripecourse';
 
 // The library emails for single Open Session tickets (lib/opensessions/emails.js), every 15 minutes (vercel.json). For a session in its
-// replay week it schedules in Kit, to the session's tag and never to all-eight holders (SERIES_TAG):
+// replay period it schedules in Kit, to the session's tag and never to all-eight holders (SERIES_TAG):
 //   replay   the recording is in your library, as soon as the recording is found
-//   lastday  the day before the replay week ends, to whoever was sent the replay
+//   lastday  the day before the replay ends, to whoever was sent the replay
 // Each broadcast's description carries a marker like [OS-REPLAY 3]; it is never made twice.
 // Creates broadcasts only with OPEN_SESSION_EMAILS=live (Vercel). Otherwise, and with ?dry=1, it only says what it would do.
 // By hand (?key=CRON_SECRET): &dry=1 · &preview=replay|lastday&n=3 (the email as a web page; sends nothing)

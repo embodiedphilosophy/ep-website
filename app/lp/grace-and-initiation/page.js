@@ -1,5 +1,5 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, bioFor } from '@/components/opensessions/data';
 import lp from './lp';
 import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
 import { holdState, heldMetadata } from '@/lib/holdgate';
@@ -47,8 +47,8 @@ export default async function GraceAndInitiation({ searchParams }) {
       ['Practitioners', 'Curious what initiation is, and what it isn’t.'],
       ['Students of Tantra', 'Reading the texts on grace with practical questions.'],
     ],
-    bio: JACOB_BIO,
-    includes: [past ? 'The full 2.5-hour recording in Circle' : '2.5 hours live with Jacob Kyle on Zoom', 'Teaching, guided practice and Q&A', ...(past ? [] : ['The full recording, posted on the session page in Circle'])],
+    bio: bioFor(s.teacher),
+    includes: [past ? 'The full 2.5-hour recording in Circle' : `2.5 hours live with ${s.teacher} on Zoom`, 'Teaching, guided practice and Q&A', ...(past ? [] : ['The full recording, posted on the session page in Circle'])],
     faq: standardFaq(s, past, [['Will there be an initiation?', 'No. This is teaching about initiation, what the texts say and what it can mean for how we design courses. Nothing is conferred, and nothing secret is asked of anyone.']]),
     closeTitle: 'Prepare the ground, and wait well.',
     closeLine: past ? 'The recording is waiting.' : 'A Saturday morning on grace and timing.',

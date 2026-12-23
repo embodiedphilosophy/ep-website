@@ -9,7 +9,7 @@ import { isHeld } from '@/lib/holds';
 import Buy from './Buy';
 
 // "My library" for the SLBT Workshops (lib/opensessions/library.js): what someone has, open; everything else visible, locked, with what it
-// would add. Single tickets: the live session, then the recording for seven days. All eight: every recording, for good.
+// would add. Single tickets: the live session, then the recording for thirty days. All eight: every recording, for good.
 // Reached through /api/library/enter (after paying, or from our emails). Never indexed.
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'My library · The SLBT Workshops — Embodied Philosophy', robots: { index: false, follow: false } };
@@ -138,7 +138,7 @@ function Stage({ s, video, allBuy, seat, email, st }) {
   if (s.state === 'live') return (<div className="lib-stage lib-wait" style={{ '--g': s.ground }}><img src={`/kalighat/${s.img}.webp`} alt="" />
     <div className="lib-wait-in"><span>Happening now</span><p>Your Zoom link is in your email. The recording opens here afterwards.</p></div></div>);
   if (s.state === 'closed') return (
-    <div className="lib-stage lib-ended"><LockI /><b>Your replay week has ended</b>
+    <div className="lib-stage lib-ended"><LockI /><b>Your replay has ended</b>
       <p>{s.title} closed on {closesText(s.closesAt)}. It’s in all eight, for good.</p>
       {allBuy('lib-btn lib-btn-g', `Unlock all eight — $${st.upgrade}`)}
       {st.credit ? <p className="lib-small">${ALL}, less the ${st.credit} you paid. This price doesn’t expire.</p> : null}</div>);
@@ -148,7 +148,7 @@ function Stage({ s, video, allBuy, seat, email, st }) {
       {video ? <iframe src={video} title={s.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
         : <div className="lib-wait-in"><span>The recording is being prepared</span><p>It usually appears within a day of the session. We’ll email you when it’s ready.</p></div>}
     </div>
-    {s.state === 'replay' && <div className="lib-week"><div><span>Your replay week</span><b>Open until {closesText(s.closesAt)}</b></div><Count ms={s.closesAt} /></div>}
+    {s.state === 'replay' && <div className="lib-week"><div><span>Your replay</span><b>Open until {closesText(s.closesAt)}</b></div><Count ms={s.closesAt} /></div>}
     {s.state === 'replay' && <div className="lib-keep"><b>Keep this one, and the other seven.</b> All eight for ${st.upgrade}{st.credit ? ` (your $${st.credit} counts)` : ''}. {allBuy('lib-link', 'Unlock →')}</div>}
   </>);
 }

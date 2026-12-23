@@ -37,9 +37,9 @@ const WANT = [   // written out literally: a later edit to the data can't move b
 ];
 const SERIES_TAG = 'Open Sessions · All eight 2026–27';
 
-await ok('data/slbt-parts.json is the same file as in ep-ops (pinned by its hash; the ep-ops test pins the same one)', () => {
+await ok('data/slbt-parts.json is the file we pin by its hash (ep-ops keeps a twin and pins its own copy: update both when it changes)', () => {
   const sha = crypto.createHash('sha256').update(fs.readFileSync(new URL('../../data/slbt-parts.json', import.meta.url))).digest('hex');
-  assert.equal(sha, 'b347e246701cdab419159384fd9a711c90a10f7032aa90166224bce313d390b5');
+  assert.equal(sha, 'fda2f90cc20c29000498333c02eb3fcc1f11ea673d56e4787dd71580eb87b8c2');
 });
 await ok('the parts + PART_ART equal today’s SESSIONS field by field, for all eight', () => {
   assert.equal(record.parts.length, 8); assert.equal(Object.keys(PART_ART).length, 8);

@@ -1,5 +1,5 @@
 import OpenSessionPage from '@/components/opensessions/OpenSessionPage';
-import { SESSIONS, withStatus, standardFaq, JACOB_BIO } from '@/components/opensessions/data';
+import { SESSIONS, withStatus, standardFaq, bioFor } from '@/components/opensessions/data';
 import lp from './lp';
 import HeldPage, { PreviewBanner } from '@/components/opensessions/HeldPage';
 import { holdState, heldMetadata } from '@/lib/holdgate';
@@ -47,7 +47,7 @@ export default async function DyingBeforeDeath({ searchParams }) {
       ['Practitioners', 'Moving through endings, grief or intense passages in practice.'],
       ['Chaplains & carers', 'Who sit close to death and want the tradition’s view of it.'],
     ],
-    bio: JACOB_BIO,
+    bio: bioFor(s.teacher),
     includes: [past ? 'The full 2.5-hour recording in Circle' : `2.5 hours live with ${s.teacher} on Zoom`, 'Teaching, guided practice and Q&A', ...(past ? [] : ['The full recording, posted on the session page in Circle'])],
     faq: standardFaq(s, past, [['Is this safe if I’m grieving?', 'The session is teaching and gentle practice, not therapy, and you can step back or rest at any point. If you’re in acute distress, please reach out to a professional or someone you trust first.']]),
     closeTitle: 'Learn to die a little, and to stay.',

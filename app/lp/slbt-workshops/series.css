@@ -52,10 +52,12 @@
 }
 /* Hero kept tight on desktop so the art banner (the leaf) sits wholly above the fold on a laptop screen */
 .sr-hero .os-lede{margin:22px 0 0}
+/* the headline is a full sentence (Jacob's final copy): smaller than the other workshop pages' titles */
+.sr-hero h1{font-size:clamp(32px,8.4vw,46px);line-height:1.08}
 @media (min-width:901px){
   .sr-hero{padding-top:clamp(24px,3vw,36px)}
   .sr-hero .os-hero-top{grid-template-columns:1.6fr 1fr;align-items:center}
-  .sr-hero h1{font-size:clamp(48px,5.4vw,80px);margin-top:10px}
+  .sr-hero h1{font-size:clamp(40px,4.1vw,60px);line-height:1.06;margin-top:10px}
   .sr-hero .os-lede{margin-top:14px}
   .sr-hero .sr-price{padding:22px 26px;gap:10px}
   .sr-hero .sr-price>.amt{font-size:52px}
@@ -78,3 +80,5 @@
 .sr-tiers .sr-su>p{color:var(--ink-soft)}
 .sr-tiers .sr-su>.btn{background:var(--terra);color:#fff;border-color:var(--terra)}
 .sr-tiers .sr-su>.more{color:var(--terra-deep)}
+.sr-found{max-width:760px;margin:-8px 0 44px}
+.sr-found p{margin:0 0 22px;font-size:17px;line-height:1.7;color:var(--ink-soft)}

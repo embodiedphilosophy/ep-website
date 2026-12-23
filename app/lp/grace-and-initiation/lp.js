@@ -4,7 +4,7 @@
 // Dates are New York days.
 const lp = {
   title: 'Grace & Initiation: An Open Session',
-  teacher: 'Jacob Kyle',
+  teacher: 'Nataraj Chaitanya',
   startsAt: '2027-04-10',
   endsAt: '2027-04-10',
   checkoutKey: 'graceAndInitiationCheckout',

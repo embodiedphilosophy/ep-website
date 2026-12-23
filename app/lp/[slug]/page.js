@@ -4,6 +4,7 @@ import { landingRow, previewToken, underLp } from '@/lib/lp/content';
 import { getSite } from '@/lib/content';
 import SeasonPage from '../_kit/SeasonPage';
 import SymposiumPage, { withSessions } from '../_kit/SymposiumPage';
+import { drawLanding } from '@/lib/programcourse';
 
 // A landing page made in Ops (Programs → a program → Build a landing page): one row of the "Site Landing Pages" tab, drawn with
 // its layout (the season design, or Meditation Resolution's for a pay-what-you-can page). Live pages show to everyone; a draft only with its preview link from Ops.
@@ -22,7 +23,7 @@ export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params, sp = (await searchParams) || {};
   const got = await load(slug, sp.preview);
   if (!got) return {};
-  const m = got.row.content.meta || {};
+  const m = (await drawLanding(got.row.content, got.row.series, slug)).meta || {};
   return { title: m.title || `${got.row.content.hero?.title || slug} — Embodied Philosophy`, description: m.description || '',
     openGraph: { images: m.image ? [m.image] : [] }, ...(got.live ? {} : { robots: { index: false, follow: false } }) };
 }
@@ -31,7 +32,7 @@ export default async function LandingPage({ params, searchParams }) {
   const { slug } = await params, sp = (await searchParams) || {};
   const got = await load(slug, sp.preview);
   if (!got) notFound();
-  const c = got.row.content;
+  const c = await drawLanding(got.row.content, got.row.series, slug); // LANDING_FROM_COURSE: off, the row's own words
   const site = await getSite().catch(() => ({ links: {} }));
   const checkout = (c.checkout?.key && site.links?.[c.checkout.key]) || c.checkout?.url || '';
   const list = ((await programSessions(got.row.series)) || []).filter(s => !s.whole);

@@ -5,6 +5,7 @@ import { landingRow, merged } from '@/lib/lp/content';
 import { getSite } from '@/lib/content';
 import SeasonPage from '../_kit/SeasonPage';
 import { cardsFor } from './sessions';
+import { drawLanding } from '@/lib/programcourse';
 
 // The words, pictures, prices and links are edited in Ops (Programs → The Many Faces of Kālī → Landing page), saved to the
 // "Site Landing Pages" tab; until then (or when the tab can't be read) the page shows content.js. The session list is read from
@@ -14,7 +15,9 @@ const SLUG = 'many-faces-of-kali';
 
 async function content() {
   const row = await landingRow(SLUG).catch(() => null);
-  return { c: merged(DEFAULTS, row?.content), series: row?.series || lp.series };
+  const series = row?.series || lp.series;
+  // LANDING_FROM_COURSE (lib/programcourse.js): off, the page's words are exactly as merged; on, the facts it states follow the program
+  return { c: await drawLanding(merged(DEFAULTS, row?.content), series, SLUG), series };
 }
 
 export async function generateMetadata() {

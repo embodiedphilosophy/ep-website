@@ -11,6 +11,10 @@ const startsLine = (date, time) => `Starts ${longDay(date)}${time ? ` at ${time}
 
 import { cardUrl } from '@/lib/wscards';
 import { unheld } from '@/lib/holds';
+import { drawHandCard } from '@/lib/programcourse';
+
+// The hand-made cards below open these pages; with CARDS_FROM_COURSE on, each is drawn from its program (lib/programcourse.js handCardFacts)
+export const HAND_HREFS = ['/lp/meditation-resolution', '/lp/many-faces-of-kali'];
 
 // Singular names and buttons by category (the button rule is the one Ops states under Upcoming Programs)
 const SINGULAR = { special_events: 'Special Event', seasonal: 'Seasonal Sādhana', sadhana_school: 'Sādhana School', wisdom_school: 'Wisdom School', meditation_pass: 'Meditation Pass', learning_pathways: 'Learning Pathway', specialization: 'Specialization', on_demand: 'Course' };
@@ -31,7 +35,7 @@ export const entryCard = o => ({
 // The term a date falls in: Jan–Mar Winter, Apr–Jun Spring, Jul–Sep Summer, Oct–Dec Fall
 const termOf = d => `${['winter', 'spring', 'summer', 'fall'][Math.floor((+d.slice(5, 7) - 1) / 3)]}-${d.slice(0, 4)}`;
 
-export function upcomingPrograms(today, wisdomEvents = [], items = []) {
+export function upcomingPrograms(today, wisdomEvents = [], items = [], handFacts = {}) {
   // The next Wisdom School lecture (the first of the year is the Attention Project's opening keynote)
   const lecture = wisdomEvents.filter(e => String(e.track).toUpperCase() === 'WSML' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   const ly = lecture ? Number(lecture.date.slice(0, 4)) : 0, lm = lecture ? Number(lecture.date.slice(5, 7)) : 0;
@@ -70,6 +74,6 @@ export function upcomingPrograms(today, wisdomEvents = [], items = []) {
   ];
   const fromOps = items.filter(o => o.upcoming && o.next && o.kind !== 'Workshop').map(entryCard); // workshops show below on their own
   const taken = new Set(fromOps.map(p => p.href));
-  return [...fromOps, ...list.filter(p => !taken.has(p.href))].filter(p => p.date >= today)
+  return [...fromOps, ...list.filter(p => !taken.has(p.href)).map(p => (handFacts[p.href] ? drawHandCard(p, handFacts[p.href], today) : p))].filter(p => p.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date)).map(p => ({ ...p, when: startsLine(p.date, p.time) }));
 }

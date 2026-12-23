@@ -3,7 +3,8 @@ import UpcomingPrograms, { upcomingWorkshops } from '@/components/UpcomingProgra
 import { getSite } from '@/lib/content';
 import { getEvents, withSessionTitles, todayET } from '@/lib/events';
 import { getCatalog, unlockLine } from '@/lib/catalog';
-import { upcomingPrograms } from '../courses/programs';
+import { upcomingPrograms, HAND_HREFS } from '../courses/programs';
+import { handCardFacts } from '@/lib/course';
 import '../courses/courses.css';
 export const revalidate = 300;
 export const metadata = { title: 'Upcoming events — Embodied Philosophy' };
@@ -18,7 +19,7 @@ export default async function EventsPage() {
   // The programme cards that used to head the Course Library: special events, the next Wisdom School lecture, Sādhana School terms, workshops
   const items = catalog.map(o => ({ ...o, unlockLine: unlockLine(o) }));
   const wisdom = raw.filter(e => e.program === 'wisdom' && e.series !== MM);
-  const programs = upcomingPrograms(today, wisdom, items);
+  const programs = upcomingPrograms(today, wisdom, items, await handCardFacts(HAND_HREFS));
   const workshops = upcomingWorkshops(items, today);
   return (
     <>

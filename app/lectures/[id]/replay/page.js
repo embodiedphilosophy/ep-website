@@ -39,7 +39,7 @@ export default async function LectureReplay({ params, searchParams }) {
       {state === 'closed' && <div className="ltp-note"><p>This recording was open for {CONFIG.replay_days} days and has now closed. Wisdom School members keep every recording of the year in Circle, this one included.</p></div>}
 
       <YearCard heading={state === 'closed' ? <>Watch it again, <em>and the whole year</em>.</> : <>Keep this lecture, <em>and the whole year</em>.</>}
-        body="This recording closes after a week. In Wisdom School it stays, with every lecture of The Attention Project, Meditation Mondays each week, and the quarterly seminars."
+        body={`This recording closes after ${CONFIG.replay_days} days. In Wisdom School it stays, with every lecture of The Attention Project, Meditation Mondays each week, and the quarterly seminars.`}
         items={['This recording, with no time limit', 'A live lecture every month', 'Every Meditation Monday', 'The year’s recordings on demand']}
         joinUrl={join} price={site.prices?.wisdomMonthly} />
     </LecturePage>

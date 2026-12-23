@@ -1,4 +1,4 @@
-// Audit steps 8 and 9 on the website (lib/coursefacts.js, lib/course.js and where pages and cards call them), on a synthetic sheet server on this machine.
+// Audit steps 8 and 9 on the website (lib/coursefacts.js, lib/programcourse.js and where pages and cards call them), on a synthetic sheet server on this machine.
 //   node --import ./scripts/ce-test/register.mjs scripts/lp-test/course-facts.mjs
 // Proves:
 //   1. the pure rules, on the fixture shared with ep-ops (scripts/ops-test/course-facts-fixture.json), and that the two copies of lib/coursefacts.js are one text
@@ -80,7 +80,7 @@ const lrow = (slug, series, content) => [slug, series, 'live', JSON.stringify(co
 tabs['Site Landing Pages'] = [LH, lrow('winter-2027', 'winter-2027', TYPED), lrow('blank-2027', 'blank-2027', { hero: { title: 'Blank' }, included: { items: ['Each session is 2.5 hours'] } })];
 
 const { forgetSheetReads } = await import('../../lib/google.js');
-const L = await import('../../lib/course.js');
+const L = await import('../../lib/programcourse.js');
 const sees = () => seen.length;
 const logs = []; const realLog = console.log;
 const quiet = async f => { const keep = console.log; console.log = (...a) => { logs.push(a.join(' ')); }; try { return await f(); } finally { console.log = keep; } };

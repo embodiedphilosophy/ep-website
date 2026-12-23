@@ -2,7 +2,7 @@ import CatalogBrowser from '@/components/CatalogBrowser';
 import { getCatalog, ACCESS, PROGRAMMES, KINDS, FORMATS, DEPTHS, TOPICS, unlockLine } from '@/lib/catalog';
 import { getEvents } from '@/lib/events';
 import { upcomingPrograms, HAND_HREFS } from './programs';
-import { handCardFacts } from '@/lib/course';
+import { handCardFacts } from '@/lib/programcourse';
 
 // Expires with the rest of the sheet reads, and on demand through POST /api/revalidate-courses.
 export const revalidate = 300;

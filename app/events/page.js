@@ -4,7 +4,7 @@ import { getSite } from '@/lib/content';
 import { getEvents, withSessionTitles, todayET } from '@/lib/events';
 import { getCatalog, unlockLine } from '@/lib/catalog';
 import { upcomingPrograms, HAND_HREFS } from '../courses/programs';
-import { handCardFacts } from '@/lib/course';
+import { handCardFacts } from '@/lib/programcourse';
 import '../courses/courses.css';
 export const revalidate = 300;
 export const metadata = { title: 'Upcoming events — Embodied Philosophy' };

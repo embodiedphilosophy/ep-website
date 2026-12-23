@@ -4,7 +4,7 @@ import { landingRow, previewToken, underLp } from '@/lib/lp/content';
 import { getSite } from '@/lib/content';
 import SeasonPage from '../_kit/SeasonPage';
 import SymposiumPage, { withSessions } from '../_kit/SymposiumPage';
-import { drawLanding } from '@/lib/course';
+import { drawLanding } from '@/lib/programcourse';
 
 // A landing page made in Ops (Programs → a program → Build a landing page): one row of the "Site Landing Pages" tab, drawn with
 // its layout (the season design, or Meditation Resolution's for a pay-what-you-can page). Live pages show to everyone; a draft only with its preview link from Ops.

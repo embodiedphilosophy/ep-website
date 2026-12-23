@@ -11,9 +11,9 @@ const startsLine = (date, time) => `Starts ${longDay(date)}${time ? ` at ${time}
 
 import { cardUrl } from '@/lib/wscards';
 import { unheld } from '@/lib/holds';
-import { drawHandCard } from '@/lib/course';
+import { drawHandCard } from '@/lib/programcourse';
 
-// The hand-made cards below open these pages; with CARDS_FROM_COURSE on, each is drawn from its program (lib/course.js handCardFacts)
+// The hand-made cards below open these pages; with CARDS_FROM_COURSE on, each is drawn from its program (lib/programcourse.js handCardFacts)
 export const HAND_HREFS = ['/lp/meditation-resolution', '/lp/many-faces-of-kali'];
 
 // Singular names and buttons by category (the button rule is the one Ops states under Upcoming Programs)

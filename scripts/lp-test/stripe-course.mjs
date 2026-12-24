@@ -77,6 +77,13 @@ const or = S.readSession({ id: 'cs_o', status: 'complete', payment_status: 'paid
 ck('read back: all eight + certificate', or.bumps.map(b => b.key).join() === 'all,yp');
 ck('Grace & Initiation cancels back to its landing page', S.itemFor('grace-and-initiation').cancel === '/lp/grace-and-initiation');
 
+// A part sold one by one: made in Ops, so the link's own details say what it opens
+const part = { id: 'cs_p', status: 'complete', payment_status: 'paid', amount_total: 7900, created: 1797400000, customer_details: { email: 'p@q.co' },
+  metadata: { kind: 'course', course: 'series-part-one', ops_part: '1', space: '123456', title: 'Part one', amount: '79.00' } };
+const pr = S.readSession(part);
+ck('a part from Ops: its space, its Purchased tag, no add-ons', pr.item.space === 123456 && pr.item.tagNames.join() === 'Purchased: Part one' && pr.cents === 7900 && !pr.bumps.length);
+ck('without the Ops mark or a space, an unknown item is left alone', S.readSession({ ...part, metadata: { ...part.metadata, ops_part: '' } }) === null && S.readSession({ ...part, metadata: { ...part.metadata, space: 'abc' } }) === null);
+
 console.log(bad ? `FAIL ${bad} of ${good + bad}` : `ok all ${good}`);
 // Dec 21 2026: Śiva Sūtras is switched on in the code (FUNNELS['shiva-sutras'].stripe), whatever the Vercel setting says
 {

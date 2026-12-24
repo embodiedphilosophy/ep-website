@@ -31,6 +31,10 @@
     {
       "path": "/api/products-shadow",
       "schedule": "20 11 * * *"
+    },
+    {
+      "path": "/api/course/parts-check",
+      "schedule": "40 13 * * *"
     }
   ]
 }

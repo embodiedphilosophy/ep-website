@@ -11,7 +11,10 @@ No part is written into the website's code, and Ops needs no new field.
 | Circle course or space | the part's Course Library entry, `circle_course_id` / `circle_space_id`; if empty, `circle_course_space_id` / `circle_home_space_id` on its **Circle Groups** row |
 | Circle live-sessions space | `circle_event_space_id` on the **Circle Groups** row |
 | Kit "Enrolled" tag (welcome email, one-hour Zoom reminders) | `tag_id` (or `enrolled_tag`) on its **Program Emails** row |
-| Kit "Purchased: <part title>" tag | the entry's title, made if missing |
+| Kit "Purchased: <part title>" tag | the name on the payment link (else the entry's title), made if missing |
+
+The link's metadata is `kind, course, ops_part, space, title, amount, ops_key, ops_program`. Its `space` is used when the entry and Circle Groups
+have no course or space. A part whose entry is gone still gets the link's space and tag, and is reported to staff.
 
 A tab row belongs to a part when its `offering` / `series` is the entry's series or ID.
 
@@ -28,6 +31,5 @@ What is known is still given. The sale is marked failed, `STAFF_ALERT_EMAIL` (de
 Stripe tries again, so fixing it in Ops is usually enough. The same happens for a paid course checkout the website doesn't know.
 
 ## Limits
-- Renaming a part after sales starts a new "Purchased:" tag. The "Enrolled" tag stays.
 - A Reminder Rule with its own audience sends to that audience instead of the "Enrolled" tag.
 - Refunds remove nothing, as with other purchases.

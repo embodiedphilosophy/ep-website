@@ -230,7 +230,13 @@ function LectureRow({ lectures, now, startDate, copy = {}, where }) {
                   <span>with {l.teacher}{l.role ? <span className="a-mute"> · {l.role}</span> : null}</span>
                 </p>
               )}
-              {l.summary.map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
+              {l.summary.slice(0, 1).map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
+              {l.summary.length > 1 && (
+                <details className="att-readon">
+                  <summary><span className="a-all">Read more</span><span className="a-less">Read less</span></summary>
+                  {l.summary.slice(1).map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
+                </details>
+              )}
               <p className="a-lbl a-mute">{[longDate(l.date), l.time, where].filter(Boolean).join(' · ')}</p>
             </div>
           </article>

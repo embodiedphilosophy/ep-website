@@ -56,7 +56,7 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
           <div>
             <span className="fn-eb">After you enroll</span>
             <span className="t">A new-student price on {o.shortCap}</span>
-            <span className="s">{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}. {stripe ? `Add it as you enroll, or within 72 hours after: ${o.price} instead of ${o.usual}.` : `For 72 hours after you enroll, ${o.price} instead of ${o.usual}.`}{o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : ''}</span>
+            <span className="s">{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}. {stripe ? `Add it as you enroll, or within 72 hours after: ${o.price} instead of ${o.usual}.` : `For 72 hours after you enroll, ${o.price} instead of ${o.usual}.`}{f.offerNote ? f.offerNote : o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : ''}</span>
           </div>
           <a className="fn-btn" href="#join">Enroll first</a>
         </div>

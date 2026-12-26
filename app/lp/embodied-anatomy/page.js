@@ -1,12 +1,8 @@
 import FunnelLanding from '@/components/FunnelLanding';
-import { getSite } from '@/lib/content';
 import { funnel, tiersOf } from '@/lib/learn/funnels';
-import { usesStripeCheckout } from '@/lib/purchases/stripecourse';
 import { pwycState } from '@/lib/learn/pwycwindows';
-import lp from './lp';
 
-// A course funnel's landing page (lib/learn/funnels.js, components/FunnelLanding.js). After paying, Kit sends buyers to /welcome/embodied-anatomy.
-// When STRIPE_COURSE_CHECKOUT names this course, it is paid on this page through our own Stripe checkout instead, with the Toolkit as a tick-box.
+// A course funnel's landing page (lib/learn/funnels.js, components/FunnelLanding.js), paid on this page. After paying, buyers go to /welcome/embodied-anatomy.
 export const revalidate = 300;
 const f = funnel('embodied-anatomy');
 // Pay what you can only inside the course's window (lib/learn/pwycwindows.js); otherwise its regular price and Circle checkout.
@@ -21,6 +17,8 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-  const [site, { fixed }] = await Promise.all([getSite(), pwycState(f.slug)]);
-  return <FunnelLanding f={f} checkout={site.links?.[lp.checkoutKey] || lp.checkout} tiers={tiersOf(f.suggested)} stripe={!fixed && usesStripeCheckout(f.slug)} fixed={fixed} />;
+  // Sold in two parts, only through our own Stripe checkout (Jacob, Dec 26 2026): the Kit checkout sells the whole course from $1, so this page
+  // never links to it, not even where Stripe isn't set up (a Vercel preview shows the form, and says so if someone tries to pay).
+  const { fixed } = await pwycState(f.slug);
+  return <FunnelLanding f={f} tiers={tiersOf(f.suggested)} stripe fixed={fixed} />;
 }

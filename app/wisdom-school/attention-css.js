@@ -100,7 +100,7 @@ export const ATT_CSS = `
 .att-arrows button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 .att-arrows button:disabled{opacity:.3;cursor:default}
 .att-arrows .a-lbl{margin-right:8px}
-.att-row{align-items:flex-start;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(-1 * max(24px, (100vw - 1180px) / 2));padding-right:max(24px, (100vw - 1180px) / 2)}
+.att-row{align-items:stretch;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(-1 * max(24px, (100vw - 1180px) / 2));padding-right:max(24px, (100vw - 1180px) / 2)}
 .att-row::-webkit-scrollbar{display:none}
 .att-slide{flex:0 0 min(1000px, 86%);scroll-snap-align:start;display:grid;grid-template-columns:.75fr 1.25fr;gap:56px;align-items:center;padding:40px;background:var(--paper);border-top:3px solid var(--ink)}
 .att-slide:first-child{border-color:var(--red)}
@@ -334,7 +334,13 @@ export const ATT_CSS = `
 /* The year's rhythm: cream cards on the navy band keep dark text */
 .att .att-rhythm .a-card .a-p{color:var(--mute)}
 .att .att-rhythm .a-card .a-red{color:var(--red)}
-/* Lecture carousel: the teacher line in plain text */
+/* Lecture carousel: every card the same height; a long description folds behind "Read more" so one card can't stretch the row */
+.att .att-more summary{list-style:none;cursor:pointer;width:fit-content;font-family:var(--body);font-weight:600;font-size:15px;color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.att .att-more summary::-webkit-details-marker{display:none}
+.att .att-more[open] summary{margin-bottom:14px}
+.att .att-more summary .a-less,.att .att-more[open] summary .a-all{display:none}
+.att .att-more[open] summary .a-less{display:inline}
+.att .att-more .a-p+.a-p{margin-top:14px}
 .att .att-feat-pic .a-plate{border-radius:50%;padding:0}
 .att .att-slide .att-who{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink)}
 .att .att-slide .att-who .a-mute{color:var(--mute)}

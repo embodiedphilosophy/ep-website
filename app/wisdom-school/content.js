@@ -4,6 +4,7 @@
 // the sheets: in any text, {wisdomYear}, {wisdomMonthly}, {wisdomPlusYear}, {wisdomPlusMonthly}, {meditationMonthly},
 // {meditationYearly}, {dropin} become today's price and {hours} the library's hours.
 // 22 Dec 2026: the words are back to the modest wording the page had before 19 Dec (commit 9fcc30d), in the Attention Project design.
+// 26 Dec 2026: the header is back to "Take back your attention" with its own words, in the torn-paper collage design (Jacob).
 // Sections that had no such wording are hidden, not rewritten. The longer 2027 texts (the "famine of attention" passage, the movement
 // notes, the student quotes, the feature lecture with its summary) are in git history (commit b6f69a9) if they are wanted again.
 const DEFAULTS = {
@@ -21,22 +22,24 @@ const DEFAULTS = {
   },
   lead: {
     // The header (components/AttentionLead.js). It shows the next lecture or seminar from the Master Schedule, or the one a monthly
-    // ad names (?event=the-scattered-mind). {kind} {title} {date} {month} are filled per session; the ticket button and the "two
+    // ad names (?event=the-scattered-mind). {kind} {title} {date} {day} {month} are filled per session; the ticket button and the "two
     // ways" cards appear only when the session has a ticket (our Stripe popup, or its Registration URL).
     // {n} = lectures already on demand, {lectures}/{are} agree with it, {theme} = the year's title, {year} = its year.
-    top_label: 'Wisdom School · {year} · {theme}',
-    headline: 'Wisdom School',
-    tagline: 'Ancient Wisdom for Modern Life. Weekly meditations, monthly lectures on the traditions and practices of attention, and two new learning pathways on Astrology and Perennial Mysticism.',
+    top_label: 'Wisdom School · {theme} {year}',
+    headline: 'Take back<br>your <em>attention.</em>',
+    tagline: 'A year of live lectures and weekly guided meditation on the faculty everything else depends on, drawn from yoga, Buddhism, Stoicism, mystical Christianity, Sufism and neuroscience.',
     // Under the countdown: before the first lecture of the year, then once the year is under way
-    count_first: 'until the year begins',
+    count_first: 'until we go live',
     count_next: 'until we go live',
-    member_cta: 'Join Wisdom School',
-    ticket_cta: 'Reserve a spot',
+    member_cta: 'Join for the year →',
+    ticket_cta: 'Reserve one seat for {day}',
     see_year: 'See the year',
-    // Under the buttons. Empty hides a line. The first month has none.
-    catch_first: '',
+    // Under the buttons. Empty hides a line.
+    catch_first: 'You’re right on time: the year begins with this lecture. Join now and you’re in from the very first session.',
     catch_mid: 'Join in any month: every session you’ve missed is waiting on demand:',
     catch_last: 'Join in any month: every session you’ve missed is waiting on demand:',
+    // The small ticks under the header's buttons
+    ticks: ['Join in any month', 'Every session recorded', 'Cancel any time'],
     kicker_lecture: 'Live lecture · Wisdom School · {month}',
     kicker_seminar: 'Weekend seminar · Wisdom School',
     dek: 'A live lecture every month, Meditation Mondays every week and seasonal seminars, all recorded.',

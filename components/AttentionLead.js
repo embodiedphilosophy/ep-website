@@ -5,12 +5,10 @@ import { matchEvent, countdown } from '@/lib/upnext';
 import { useNow, useParam } from './LeadParts';
 import { TicketButton, TicketDialog } from './LectureTicket';
 
-// The top of /wisdom-school in The Attention Project design (2027 on). The year's theme stays at the centre; underneath
-// it, the month block always shows the next live lecture or seminar from the Master Schedule and moves on by itself the
-// moment a session starts: its month and number in the year, the month's title and question (from the lecture's Public
-// Title and Public Note, or the Annual Themes tab), a dial of the twelve months and a "joining now?" line that names
-// what's already on demand, so joining late never feels late. ?event=<slug | E### | date> from a monthly ad shows that
-// session instead, as before. Words come from content.js → lead (editable in Ops).
+// The top of /wisdom-school (2027 on): the year's headline beside a torn-paper collage. The collage card always shows the next
+// live lecture or seminar from the Master Schedule and moves on by itself the moment a session starts, with the countdown and
+// that quarter's artwork; six months of the year run underneath. ?event=<slug | E### | date> from a monthly ad shows that
+// session instead. Words come from content.js → lead (editable in Ops); titles and questions from the lectures or Annual Themes.
 const isSeminar = e => e.track === 'WSQ' || /workshop|seminar|quarterly|book club/i.test(e.title);
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -24,26 +22,6 @@ export function Ring({ color = '#E0573A', sw = 1.5, op = 1 }) {
       <circle cx="110" cy="110" r="62" fill="none" stroke={color} strokeWidth={sw} />
       <path d={`M110 0v34M110 186v34M0 110h34M186 110h34`} stroke={color} strokeWidth={sw} />
       <circle cx="110" cy="110" r="8" fill={color} />
-    </svg>
-  );
-}
-
-function Dial({ cur }) {
-  const S = 560, c = S / 2, r = c - 18, pt = (i, rr) => { const a = -Math.PI / 2 + i * Math.PI / 6; return [Math.round((c + rr * Math.cos(a)) * 10) / 10, Math.round((c + rr * Math.sin(a)) * 10) / 10]; };
-  const [x0, y0] = pt(0, r), [x1, y1] = pt(cur, r);
-  return (
-    <svg className="a-d" viewBox={`0 0 ${S} ${S}`} aria-hidden="true">
-      <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(28,30,44,.14)" />
-      {cur > 0 && <path d={`M${x0} ${y0}A${r} ${r} 0 ${cur > 6 ? 1 : 0} 1 ${x1} ${y1}`} fill="none" stroke="#2D4DB0" strokeWidth="2" />}
-      {MON.map((m, i) => {
-        const [x, y] = pt(i, r), [lx, ly] = pt(i, r - 34), now = i === cur;
-        return (
-          <g key={m}>
-            <circle cx={x} cy={y} r={now ? 11 : 7} fill={now ? '#E0573A' : i < cur ? '#2D4DB0' : '#ECE5F7'} stroke={now ? '#E0573A' : '#1C1E2C'} strokeWidth="1.5" />
-            <text x={lx} y={ly + 4} textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="11" letterSpacing="1" fill={now ? '#E0573A' : '#555A6E'}>{m.toUpperCase()}</text>
-          </g>
-        );
-      })}
     </svg>
   );
 }
@@ -64,8 +42,8 @@ export default function AttentionLead({ events, past, year, movements = [], copy
   const month = inYear ? year.months.find(m => monthIndex(m.month) === cur) : null;
   const done = inYear ? year.months.filter(m => monthIndex(m.month) < cur) : [];
   const mv = movements[Math.floor(cur / 3)] || {};
-  const fill = s => String(s || '').replace(/\{(kind|title|date|month|n|theme|lectures|are)\}/g, (_, k) => ({
-    kind, title: e.title, date: longDate(e.date), month: MONTHS[cur], n: done.length, theme: year?.title || '',
+  const fill = s => String(s || '').replace(/\{(kind|title|date|day|month|n|theme|lectures|are)\}/g, (_, k) => ({
+    kind, title: e.title, date: longDate(e.date), day: longDate(e.date).split(', ').pop(), month: MONTHS[cur], n: done.length, theme: year?.title || '',
     lectures: done.length === 1 ? 'lecture' : 'lectures', are: done.length === 1 ? 'is' : 'are',
   })[k]);
   const left = countdown(e.at - now);
@@ -76,6 +54,11 @@ export default function AttentionLead({ events, past, year, movements = [], copy
   const showTitle = month ? month.title : e.title;
   const question = month?.question || e.note;
   const last = cur === 11;
+  // The teacher as the lecture's own card names them (with a title, "Dr."), else as the schedule does
+  const teacher = lectures.find(l => l.date === e.date)?.teacher || e.teachers;
+  // Six months of the year under the header, from this month on (the last six once the autumn begins)
+  const from = Math.min(cur, 6);
+  const strip = inYear ? year.months.filter(m => { const n = monthIndex(m.month); return n >= from && n < from + 6; }) : [];
 
   return (
     <>
@@ -92,23 +75,10 @@ export default function AttentionLead({ events, past, year, movements = [], copy
       )}
 
       <section className="att-hero"><div className="wrap">
-        <div className="a-stack">
-          <p className="a-lbl"><span className="a-red">●</span>&nbsp; {year ? (copy.top_label || 'Wisdom School · {year} · {theme}').replace('{year}', year.year).replace('{theme}', year.title) : 'Wisdom School'}</p>
+        <div className="a-main">
+          <p className="a-pill"><span aria-hidden="true">◉</span>{year ? (copy.top_label || 'Wisdom School · {theme} {year}').replace('{year}', year.year).replace('{theme}', year.title) : 'Wisdom School'}</p>
           <h1 dangerouslySetInnerHTML={{ __html: copy.headline || 'Wisdom School' }} />
-          {copy.tagline && <p className="a-lede" style={{ maxWidth: 560 }}>{copy.tagline}</p>}
-          <div className="att-month">
-            <div className="a-stack" style={{ gap: 4 }}>
-              <p className="a-lbl a-red">{kind === 'seminar' ? 'Seminar' : 'This month'}</p>
-              <p className="a-no">{month ? two(cur + 1) : MONTHS[cur].slice(0, 3)}</p>
-              {month && <p className="a-lbl a-mute">of 12</p>}
-            </div>
-            <div className="a-stack" style={{ gap: 10 }}>
-              <p className="a-t">{showTitle}</p>
-              {question && <p className="a-q">“{String(question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
-              {month && e.title !== month.title && <p className="a-lbl">{kind === 'seminar' ? 'Weekend seminar' : 'Next live'}: {e.title}</p>}
-              <p className="a-lbl a-mute">{[longDate(e.date), e.time, copy.where].filter(Boolean).join(' · ')}{e.teachers ? ` · with ${e.teachers}` : ''}</p>
-            </div>
-          </div>
+          {copy.tagline && <p className="a-lede">{copy.tagline}</p>}
           <div className="a-btns">
             <a className="a-b" href={links?.wisdomJoin || '#join'}>{copy.member_cta || 'Join for the year'}</a>
             <a className="a-b a-ghost" href={ticket ? '#two-ways' : '#year'}>{ticket ? fill(copy.ticket_cta || 'Reserve this {kind} only') : copy.see_year || 'See the year'}</a>
@@ -120,16 +90,34 @@ export default function AttentionLead({ events, past, year, movements = [], copy
                 : <>{fill(copy.catch_mid)} <b>{done.map(m => m.title).join(' · ')}</b>.</>}
             </p>
           )}
+          {copy.ticks?.length > 0 && <ul className="a-hticks">{copy.ticks.map(t => <li key={t}>{t}</li>)}</ul>}
         </div>
-        <div className="att-dial">
-          {inYear && <Dial cur={cur} />}
-          <div className={`a-img${mv.dark ? ' a-dark' : ''}`}>{mv.img && <img src={mv.img} alt={mv.alt || ''} />}</div>
-          <div className="a-ringwrap"><Ring op={0.9} /></div>
-          <div className="att-count">
-            <p className="a-n">{big[0]}</p>
-            <div><p className="a-lbl" style={{ color: '#B9B2A4' }}>{big[1]}</p><p className="a-lbl">{done.length === 0 && inYear ? (copy.count_first || 'until the year begins') : (copy.count_next || 'until we go live')}</p></div>
+        <div className="att-art">
+          <div className="a-rings" aria-hidden="true"><i /><i /><i /></div>
+          <div className={`a-torn${mv.dark ? ' a-dark' : ''}`}><div>{mv.img && <img src={mv.img} alt={mv.alt || ''} />}</div></div>
+          <div className="a-focus" aria-hidden="true" />
+          <div className="a-foot">
+            <div className="att-count">
+              <p className="a-n">{big[0]}</p>
+              <p className="a-lbl">{big[1]}<br />{done.length === 0 && inYear ? (copy.count_first || 'until the year begins') : (copy.count_next || 'until we go live')}</p>
+            </div>
+            <div className="a-next">
+              <p className="a-eye">{MONTHS[cur]} · {month && kind === 'lecture' ? `Lecture ${two(cur + 1)} of 12` : kind === 'seminar' ? 'Weekend seminar' : 'Live lecture'}</p>
+              <p className="a-t">{kind === 'seminar' ? e.title : showTitle}</p>
+              {question && kind !== 'seminar' && <p className="a-q">{String(question).replace(/^["“”]+|["“”]+$/g, '')}</p>}
+              <p className="a-meta">{[teacher && `With ${teacher}`, longDate(e.date), e.time, copy.where].filter(Boolean).join(' · ')}</p>
+              <a href={ticket ? '#two-ways' : links?.wisdomJoin || '#join'}>{ticket ? copy.ticket_label : copy.join_label} →</a>
+            </div>
           </div>
         </div>
+        {strip.length > 0 && (
+          <ol className="att-six">
+            {strip.map(m => {
+              const n = monthIndex(m.month);
+              return <li key={m.month} className={n === cur ? 'a-now' : ''}><p className="a-lbl">{two(n + 1)} · {MON[n]}</p><p className="a-t">{m.title}</p></li>;
+            })}
+          </ol>
+        )}
       </div></section>
 
       {middle}

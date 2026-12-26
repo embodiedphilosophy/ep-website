@@ -46,24 +46,62 @@ export const ATT_CSS = `
 .att-passed{background:var(--paper2);font-size:17px;border-bottom:1px solid var(--rule)}
 .att-passed .wrap{padding-top:14px;padding-bottom:14px}
 .att-passed a{color:var(--red)}
-.att-hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:72px}
-.att-hero h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(60px,8vw,104px);line-height:.9;letter-spacing:-1.5px}
-.att-hero h1 em{color:var(--red)}
-.att-month{margin-top:6px;border-top:1px solid var(--ink);padding-top:22px;display:grid;grid-template-columns:96px 1fr;gap:22px}
-.att-month .a-no{margin:0;font-family:var(--disp);font-size:64px;line-height:.9}
-.att-month .a-t{margin:0;font-family:var(--disp);font-size:clamp(36px,4vw,50px);line-height:.98}
-.att-month .a-q{margin:0;font-style:italic;font-size:22px}
-.att-catch{margin:0;font-size:17px;line-height:1.55;color:var(--mute);max-width:600px}
-.att-catch b{font-weight:400;color:var(--ink)}
-.att-dial{position:relative;width:min(560px,100%);aspect-ratio:1;justify-self:end}
-.att-dial svg.a-d{position:absolute;inset:0;width:100%;height:100%}
-.att-dial .a-img{position:absolute;left:14.3%;top:14.3%;width:71.4%;height:71.4%;border-radius:50%;overflow:hidden;background:var(--paper2)}
-.att-dial .a-img.a-dark{background:var(--night)}
-.att-dial .a-img img{width:100%;height:100%;object-fit:cover}
-.att-dial .a-img:not(.a-dark) img{mix-blend-mode:multiply}
-.att-dial .a-ringwrap{left:32%;top:32%;width:36%;height:36%}
-.att-count{position:absolute;right:-6px;bottom:5%;background:var(--ink);color:var(--paper);padding:16px 20px;display:flex;gap:14px;align-items:baseline}
-.att-count .a-n{margin:0;font-family:var(--disp);font-size:54px;line-height:.85}
+
+/* The header: headline beside the torn-paper collage, six months underneath */
+.att-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 56px;align-items:center;padding-top:64px;padding-bottom:64px}
+.att-hero .a-pill{display:inline-flex;align-items:center;gap:10px;margin:0;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:#F1ECF9;font-family:var(--mono);font-size:12px;letter-spacing:1.4px;line-height:1.5;text-transform:uppercase}
+.att-hero .a-pill span{color:var(--warm)}
+.att-hero h1{margin:26px 0 22px;font-family:var(--disp);font-weight:600;font-size:clamp(54px,7.2vw,92px);line-height:.98;letter-spacing:-1px}
+.att-hero h1 em{font-weight:600;color:var(--red)}
+.att-hero .a-lede{max-width:540px;margin:0 0 30px;font-size:20px;line-height:1.6;color:var(--mute)}
+.att-hero .att-catch{margin:22px 0 0;max-width:600px;font-family:var(--disp);font-style:italic;font-weight:500;font-size:21px;line-height:1.3;color:var(--red)}
+.att-hero .att-catch b{font-weight:600}
+.att-hero .a-hticks{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:16px 0 0;padding:0;font-size:14px;color:var(--mute)}
+.att-hero .a-hticks li:before{content:'✓ '}
+.att-art{position:relative;height:540px;background:var(--peach);border-radius:16px;overflow:hidden}
+.att-art .a-rings i{position:absolute;left:min(370px,64%);top:260px;border:1.5px solid #FCE3D6;border-radius:50%;transform:translate(-50%,-50%);width:440px;height:440px}
+.att-art .a-rings i:nth-child(2){width:340px;height:340px}
+.att-art .a-rings i:nth-child(3){width:240px;height:240px}
+.att-art .a-torn{position:absolute;left:32px;top:34px;width:320px;height:290px;transform:rotate(-3deg);filter:drop-shadow(0 8px 14px rgba(30,26,40,.18))}
+.att-art .a-torn div{width:100%;height:100%;padding:18px;box-sizing:border-box;background:var(--paper);clip-path:polygon(0 2%,6% 0,13% 1.5%,21% 0,30% 1%,38% 0,47% 1.8%,55% 0,64% 1.2%,72% 0,81% 1.6%,90% 0,100% 1%,99% 10%,100% 22%,98.6% 35%,100% 48%,99% 61%,100% 74%,98.8% 87%,100% 99%,91% 100%,82% 98.6%,73% 100%,63% 98.8%,54% 100%,45% 98.5%,35% 100%,26% 98.8%,16% 100%,7% 98.6%,0 100%,1% 88%,0 76%,1.4% 63%,0 50%,1% 37%,0 24%,1.2% 12%)}
+.att-art .a-torn img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.16) contrast(1.08)}
+.att-art .a-torn.a-dark img{object-fit:cover;mix-blend-mode:normal;filter:none}
+.att-art .a-focus{position:absolute;left:186px;top:128px;width:104px;height:104px;border:2px solid var(--warm);border-radius:50%}
+.att-art .a-focus:before{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--warm)}
+.att-art .a-focus:after{content:'';position:absolute;left:50%;top:50%;width:180px;height:2px;background:var(--warm);transform:rotate(18deg);transform-origin:left center}
+.att-art .a-foot{position:absolute;left:24px;right:24px;bottom:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.att-count{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;background:var(--navy);color:var(--paper)}
+.att-count .a-n{margin:0;font-family:var(--disp);font-weight:600;font-size:46px;line-height:1}
+.att .att-count .a-lbl{font-size:11px;color:var(--peach)}
+.att-art .a-next{flex:0 0 280px;box-sizing:border-box;padding:24px;border-radius:12px;background:var(--paper);box-shadow:0 8px 24px rgba(30,26,40,.14)}
+.att-art .a-next p{margin:0}
+.att-art .a-eye{font-weight:600;font-size:11px;line-height:1.5;letter-spacing:2.4px;text-transform:uppercase;color:var(--red)}
+.att-art .a-next .a-t{margin:10px 0 6px;font-family:var(--disp);font-weight:600;font-size:28px;line-height:1.05}
+.att-art .a-next .a-q{font-family:var(--disp);font-style:italic;font-weight:500;font-size:19px;line-height:1.25;color:var(--mute)}
+.att-art .a-next .a-meta{margin:12px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+.att-art .a-next a{font-weight:600;font-size:15px;color:var(--red);text-decoration:none}
+.att-six{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px;list-style:none;margin:12px 0 0;padding:0}
+.att-six li{border-top:3px solid var(--line);padding-top:14px}
+.att-six li.a-now{border-color:var(--red)}
+.att .att-six .a-lbl{font-size:11px;color:var(--mute)}
+.att-six .a-t{margin:6px 0 0;font-family:var(--disp);font-weight:600;font-size:21px;line-height:1.15}
+.att-six .a-now .a-t{color:var(--red)}
+@media(max-width:960px){
+  .att-hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:44px;padding-bottom:52px}
+  .att-six{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .att-hero .a-pill{font-size:10.5px;letter-spacing:.8px;padding:8px 13px}
+  .att-hero .a-lede{font-size:18px}
+  .att-art{height:auto;padding:264px 16px 16px}
+  .att-art .a-torn{left:20px;top:24px;width:250px;height:226px}
+  .att-art .a-focus{left:140px;top:92px;width:84px;height:84px}
+  .att-art .a-focus:after{width:130px}
+  .att-art .a-rings i{top:200px}
+  .att-art .a-foot{position:relative;inset:auto;flex-direction:column;align-items:flex-start}
+  .att-art .a-next{flex:none;width:100%}
+  .att-six{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 
 /* Two ways to be there */
 .att-ways .a-grid{display:grid;grid-template-columns:5fr 7fr;gap:22px;margin-top:38px}
@@ -234,8 +272,7 @@ export const ATT_CSS = `
 
 @media(max-width:960px){
   .att .a-sec{padding:72px 0}
-  .att .a-split,.att .a-head,.att-hero .wrap,.att-mv-body,.att-ways .a-grid,.att-plans,.att-final .wrap{grid-template-columns:1fr;display:grid;gap:36px}
-  .att-dial{justify-self:center;max-width:440px}
+  .att .a-split,.att .a-head,.att-mv-body,.att-ways .a-grid,.att-plans,.att-final .wrap{grid-template-columns:1fr;display:grid;gap:36px}
   .att-quotes .wrap{grid-template-columns:1fr;gap:16px}
   .att-rhythm .a-cards{grid-template-columns:1fr 1fr}
   .att-streams,.att-streams.att-points{grid-template-columns:1fr 1fr}
@@ -267,13 +304,9 @@ export const ATT_CSS = `
   .att-guar>div:first-child{width:80px!important;height:80px!important}
 }
 @media(max-width:560px){
-  .att-month{grid-template-columns:64px 1fr;gap:14px}
-  .att-month .a-no{font-size:48px}
-  .att-month .a-q{font-size:19px}
   .att-rhythm .a-cards,.att-streams,.att-streams.att-points{grid-template-columns:1fr}
   .att-mo{grid-template-columns:1fr;gap:8px}
   .att .a-b{width:100%}
-  .att-count{right:0}
 }
 
 /* ── Soft Spectrum (Dec 2026): the 2027 page brought closer to the main site. Peach and lilac grounds, one cobalt
@@ -281,30 +314,24 @@ export const ATT_CSS = `
    like the homepage, IBM Plex Mono kept only for labels and numbers. This block overrides the colours and type above. */
 .att{--paper:#FCF7F1;--paper2:#ECE5F7;--peach:#F6C3A8;--ink:#1C1E2C;--navy:#22336E;--red:#2D4DB0;--warm:#E0573A;--mute:#555A6E;--night:#22336E;--line:#DDD6EA;--rule:rgba(28,30,44,.14);
   --disp:'Cormorant Garamond',Georgia,serif;--body:'Inter',system-ui,sans-serif}
-.att .a-h2,.att-hero h1,.att-month .a-no,.att-month .a-t,.att-count .a-n,.att-ways .a-t,.att-ways .a-pr,.att-slide .a-st,.att .a-bigq,.att-rhythm .a-card .a-t,
+.att .a-h2,.att-ways .a-t,.att-ways .a-pr,.att-slide .a-st,.att .a-bigq,.att-rhythm .a-card .a-t,
 .att-mv .a-num,.att-mv .a-name,.att-mo .a-t,.att .a-whys .a-t,.att-soon .a-day,.att-soon .a-ttl,.att-streams .a-t,.att-fac .a-n,.att-plus-stats .a-n,.att-certs li,
 .att-paths .a-t,.att-voices p,.att-plan .a-amt,.att-faq summary,.att-final .a-t,.att-quiet .a-h3{font-weight:600;letter-spacing:-.3px}
-.att-hero h1{letter-spacing:-1px;line-height:.95}
-.att .a-h2 em,.att-hero h1 em{font-weight:600}
+.att .a-h2 em{font-weight:600}
 .att .a-lede{font-size:19px;line-height:1.6}
 .att .a-p{font-size:17px;line-height:1.65}
-.att-month .a-q{font-family:var(--disp);font-size:23px}
 /* Buttons: the site's own — Inter, sentence case, slightly rounded */
 .att .a-b{font-family:var(--body);font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;border-radius:4px;padding:16px 28px}
 .att .a-b.a-ghost{color:var(--red);border-color:var(--red)}
 .att .a-b.a-inkb{background:var(--navy);border-color:var(--navy)}
 .att-quiet .a-b{font-size:15px}
 /* Dark bands: deep navy, peach highlights */
-.att .a-sec.a-ink,.att .a-sec.a-night,.att-strip,.att-count{background:var(--navy)}
+.att .a-sec.a-ink,.att .a-sec.a-night,.att-strip{background:var(--navy)}
 .att .a-sec.a-ink .a-p,.att .a-sec.a-night .a-p{color:#C9CEE6}
 .att .a-sec.a-ink .a-fig,.att .a-sec.a-night .a-fig,.att-quotes span{color:#A9B0D3}
 .att .a-sec.a-ink .a-red,.att .a-sec.a-night .a-red,.att .a-sec.a-ink .a-h2 em,.att .a-sec.a-night .a-h2 em{color:var(--peach)}
 .att-strip .a-live,.att-strip .a-dot{color:var(--warm)}.att-strip .a-dot{background:var(--warm)}
 .att-strip a{color:var(--peach)}
-.att-count{border-radius:12px}
-.att-count .a-lbl{color:var(--peach)}
-/* The hero dial sits on a peach disc */
-.att-dial .a-img{background:var(--peach)}
 /* Rounded cards with soft lilac rules, like the site */
 .att-ways .a-card,.att-plan{border:1px solid var(--line);border-radius:16px;background:#fff}
 .att-ways .a-card.a-deep,.att-plan.a-deep{background:var(--navy);border-color:var(--navy)}

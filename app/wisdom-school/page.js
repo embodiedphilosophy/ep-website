@@ -4,7 +4,6 @@ import AttentionLead, { Ring, AttentionPlans, AttentionFinal } from '@/component
 import { getThemes, withLectures } from '@/lib/themes';
 import { getEvents, getPastWithReplays, loadRows, todayET, withSessionTitles } from '@/lib/events';
 import { getSite, getPathways, getTeachers, photoKey } from '@/lib/content';
-import { cardUrl } from '@/lib/wscards';
 import { heroEvent, withNames, matchEvent } from '@/lib/upnext';
 import { landingRow, merged } from '@/lib/lp/content';
 import { ATT_CSS, ATT_FONTS } from './attention-css';
@@ -129,8 +128,6 @@ export default async function WisdomSchool() {
       title: own ? feat.title : (m?.title || e.title), question: m?.question || e.note || '',
       teacher: who || '', role: (own && feat.role) || t?.role || '',
       photo: t?.photo_url || (own ? feat.image : '') || '', img: mv.img || '', dark: !!mv.dark, summary,
-      // A monthly lecture of a themed year gets its Attention Project card (drawn from the same Ops words)
-      card: !sem && inY && yearNum >= 2027 ? cardUrl(yearNum, n, String(m?.title || e.title).replace(/<[^>]+>/g, '')) : '',
     };
   });
 

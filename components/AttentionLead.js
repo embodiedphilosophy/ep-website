@@ -214,28 +214,23 @@ function LectureRow({ lectures, now, startDate, copy = {}, where }) {
       </div>
       <div className="att-row" ref={track} onScroll={onScroll}>
         {list.map(l => (
-          <article key={l.key} className={`att-slide${l.card ? ' has-card' : ''}`}>
-            {l.card ? (
-              <div className="att-card"><img src={l.card} alt={`${l.title.replace(/<[^>]+>/g, '')}${l.question ? `: ${l.question}` : ''}`} width="1200" height="600" loading="lazy" /></div>
-            ) : (
+          <article key={l.key} className="att-slide">
             <div className="att-feat-pic">
               <div className={`a-face${l.photo ? '' : ' a-plate'}${l.dark ? ' a-dark' : ''}`}>
                 {l.photo ? <img src={l.photo} alt={l.teacher || ''} loading="lazy" /> : l.img ? <img src={l.img} alt="" loading="lazy" /> : null}
               </div>
               <div className="a-ringwrap"><Ring op={0.9} /></div>
             </div>
-            )}
             <div className="a-stack" style={{ gap: 16 }}>
               <p className="a-lbl a-red">{l.eyebrow}</p>
-              {!l.card && <h3 className="a-st" dangerouslySetInnerHTML={{ __html: l.title }} />}
-              {!l.card && l.question && <p className="a-q">“{String(l.question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
+              <h3 className="a-st" dangerouslySetInnerHTML={{ __html: l.title }} />
+              {l.question && <p className="a-q">“{String(l.question).replace(/^["“”]+|["“”]+$/g, '')}”</p>}
               {l.teacher && (
                 <p className="a-lbl att-who">
-                  {l.card && l.photo && <img src={l.photo} alt="" width="52" height="52" loading="lazy" />}
                   <span>with {l.teacher}{l.role ? <span className="a-mute"> · {l.role}</span> : null}</span>
                 </p>
               )}
-              {l.summary.map(t => <p key={t} className="a-p" style={{ fontSize: 18, color: 'var(--ink)' }}>{t}</p>)}
+              {l.summary.map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
               <p className="a-lbl a-mute">{[longDate(l.date), l.time, where].filter(Boolean).join(' · ')}</p>
             </div>
           </article>

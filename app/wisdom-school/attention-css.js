@@ -107,11 +107,6 @@ export const ATT_CSS = `
 .att-slide .a-st{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(34px,3.8vw,52px);line-height:1}
 .att-slide .a-st em{color:var(--red)}
 .att-slide .a-q{margin:0;font-style:italic;font-size:20px;line-height:1.4;color:var(--mute)}
-.att-slide.has-card{grid-template-columns:1.25fr .75fr;gap:44px}
-.att-card{border:1px solid var(--ink);background:#EEE9DE;line-height:0}
-.att-card img{width:100%;height:auto;display:block}
-.att-who{display:flex;align-items:center;gap:14px}
-.att-who img{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(1);flex:none;border:1px solid var(--ink)}
 .att-feat-pic{position:relative;aspect-ratio:1;width:100%}
 .att-feat-pic .a-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--paper2);border:1px solid var(--ink)}
 .att-feat-pic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
@@ -259,7 +254,7 @@ export const ATT_CSS = `
   .att-medres .a-art{justify-self:start;max-width:360px}
   .att .a-whys div{grid-template-columns:1fr;gap:8px}
   .att-ways .a-deep ul{grid-template-columns:1fr}
-  .att-slide,.att-slide.has-card{flex-basis:88%;grid-template-columns:1fr;gap:26px;padding:26px}
+  .att-slide{flex-basis:88%;grid-template-columns:1fr;gap:26px;padding:26px}
   .att-feat-pic{max-width:220px}
   .att-row-head{flex-direction:column;align-items:flex-start}
   .att-mv summary{grid-template-columns:56px 1fr 40px;gap:16px;padding:24px 0}
@@ -318,15 +313,14 @@ export const ATT_CSS = `
 .att-rhythm .a-card.a-hi{box-shadow:inset 0 3px 0 var(--peach)}
 .att-slide{border-radius:16px;border-top:0;box-shadow:inset 0 3px 0 var(--line)}
 .att-slide:first-child{box-shadow:inset 0 3px 0 var(--red)}
-.att .a-plate,.att-card,.att-certs,.att-mv .a-pic{border-radius:16px;border-color:var(--line);overflow:hidden}
-.att-feat-pic .a-face,.att-who img{border-color:var(--line)}
+.att .a-plate,.att-certs,.att-mv .a-pic{border-radius:16px;border-color:var(--line);overflow:hidden}
+.att-feat-pic .a-face{border-color:var(--line)}
 .att-arrows button,.att-mv .a-tog{border-color:var(--line);border-radius:50%}
 .att-toggle{border-color:var(--line);border-radius:999px;overflow:hidden}
 .att-toggle button[aria-pressed="true"]{background:var(--red);color:#fff}
 .att-mo.a-now,.att-soon .a-r.a-hi{background:var(--paper2);border-radius:10px}
 .att-fac .a-ph{border-color:var(--warm)}
 .att-final{background:var(--navy)}
-.att-card{background:var(--paper2)}
 .att-final .a-t em{color:var(--peach)}
 
 /* ── Soft Spectrum, part 2 (Dec 20 2026): places where the first pass didn't carry through ── */
@@ -340,8 +334,8 @@ export const ATT_CSS = `
 /* The year's rhythm: cream cards on the navy band keep dark text */
 .att .att-rhythm .a-card .a-p{color:var(--mute)}
 .att .att-rhythm .a-card .a-red{color:var(--red)}
-/* Lecture carousel: art and text side by side from the top, no floating gap; the teacher line in plain text */
-.att .att-slide.has-card{grid-template-columns:1fr 1fr;align-items:start;gap:40px}
+/* Lecture carousel: the teacher line in plain text */
+.att .att-feat-pic .a-plate{border-radius:50%;padding:0}
 .att .att-slide .att-who{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink)}
 .att .att-slide .att-who .a-mute{color:var(--mute)}
 /* Plus pricing card and the closing band: labels and buttons visible on navy */
@@ -352,5 +346,4 @@ export const ATT_CSS = `
 .att .att-final .a-lbl{color:#C9CEE6}
 /* Symposium band: the ground matches its artwork, so the picture doesn't sit in a clashing box */
 .att .a-sec.a-night.att-medres{background:#2A234E}
-@media(max-width:960px){.att .att-slide.has-card{grid-template-columns:1fr;gap:26px}}
 `;

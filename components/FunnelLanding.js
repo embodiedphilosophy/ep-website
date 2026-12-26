@@ -14,30 +14,32 @@ const usd = n => `$${n}`;
 // checkout, and no new-student offer (that offer follows a pay-what-you-can enrolment).
 export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixed = null }) {
   if (fixed) return <FixedPrice f={f} fixed={fixed} />;
-  const o = f.o, [community, suggested, supporter] = tiers, from = `$${f.min || 1}`;
+  const o = f.o, [community, suggested, supporter] = tiers, from = `$${f.min || 1}`, p2 = f.part2;
   const enroll = label => stripe ? <a className="fn-btn fn-btn-p" href="#join">{label}</a> : <EmailFirstCheckout href={checkout} className="fn-btn fn-btn-p">{label}</EmailFirstCheckout>;
   return (
     <div className="fn">
       <section className="fn-wrap fn-hero">
         <div className="fn-text">
-          <span className="fn-eb">On demand · Pay what you can</span>
+          <span className="fn-eb">{p2 ? 'On demand · Part 1 is pay what you can' : 'On demand · Pay what you can'}</span>
           <h1 className="fn-h1">{f.title}</h1>
           <p className="by">With {f.teacher}</p>
           <p className="lede">{f.lede}</p>
           {f.points && <ul className="fn-list fn-points">{f.points.map(x => <li key={x}>{x}</li>)}</ul>}
-          <div className="fn-btns"><a className="fn-btn fn-btn-p" href="#join">Enroll, from {from}</a><a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
+          <div className="fn-btns"><a className="fn-btn fn-btn-p" href="#join">{p2 ? 'Start with Part 1, from ' : 'Enroll, from '}{from}</a><a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
         </div>
         <HeroArt f={f} />
       </section>
 
       <Inside f={f} />
+      {p2 && <TwoParts f={f} from={from} />}
 
       <section id="join" className="fn-join">
         <div className="fn-wrap">
           <div className="head">
             <span className="fn-eb">Pay what you can</span>
             <h2 className="fn-h2">Choose the offering that fits your life</h2>
-            <p>We offer this course by donation so anyone who wants to study it can. Offerings start from {from}; everyone receives the same course.</p>
+            <p>{p2 ? <>Part 1 is by donation, from {from}, so anyone who wants to study it can. Part 2 completes the course for ${p2.price}: add it now, or after you’ve watched Part 1.</>
+              : <>We offer this course by donation so anyone who wants to study it can. Offerings start from {from}; everyone receives the same course.</>}</p>
           </div>
           {stripe ? <StripePay f={f} tiers={tiers} /> : <>
           <div className="fn-tiers">
@@ -54,7 +56,7 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
       <section className="fn-wrap" style={{ paddingTop: 72 }}>
         <div className="fn-after">
           <div>
-            <span className="fn-eb">After you enroll</span>
+            <span className="fn-eb">{p2 ? 'Go further · Optional' : 'After you enroll'}</span>
             <span className="t">A new-student price on {o.shortCap}</span>
             <span className="s">{o.turn.charAt(0).toUpperCase() + o.turn.slice(1)}. {stripe ? `Add it as you enroll, or within 72 hours after: ${o.price} instead of ${o.usual}.` : `For 72 hours after you enroll, ${o.price} instead of ${o.usual}.`}{f.offerNote ? f.offerNote : o.key === 'toolkit' ? ' It includes this course, plus seven more workshops from our teacher training.' : ''}</span>
           </div>
@@ -64,7 +66,9 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
 
       <section className="fn-faq">
         <h2 className="fn-h2" style={{ fontSize: 40 }}>Questions</h2>
-        <details open><summary>How does “pay what you can” work?</summary><p>Choose the amount that fits your situation at checkout, from {from}. Everyone receives the same course.</p></details>
+        <details open><summary>How does “pay what you can” work?</summary><p>{p2 ? <>Choose the amount that fits your situation for Part 1, from {from}. Everyone receives the same Part 1. Part 2 is a set price of ${p2.price}.</> : <>Choose the amount that fits your situation at checkout, from {from}. Everyone receives the same course.</>}</p></details>
+        {p2 && <details><summary>Do I need Part 2?</summary><p>Part 1 is yours to keep on its own. Part 2 continues from where it ends and completes the course. You can add it as you enroll or come back for it later, at the same price.</p></details>}
+        {p2 && o.partTwoInside?.includes(f.slug) && <details><summary>How is the Toolkit different from Part 2?</summary><p>Part 2 is the second half of this course. {o.shortCap} is a larger collection: both parts of this course, plus seven more workshops. If you choose the Toolkit, you don’t need to buy Part 2 as well.</p></details>}
         <details><summary>How does the on-demand format work?</summary><p>The course lives in your Embodied Philosophy dashboard on Circle, and your invitation arrives by email right after purchase. Watch at your own pace; access does not expire.</p></details>
         <details><summary>What if it isn’t right for me?</summary><p>Refund requests made within 30 days of purchase are fully honored.</p></details>
       </section>
@@ -72,7 +76,7 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
       {f.guarantee && <Guarantee f={f} />}
 
       <section className="fn-close">
-        <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(`Enroll, from ${from}`)}</div>
+        <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(p2 ? `Start with Part 1, from ${from}` : `Enroll, from ${from}`)}</div>
       </section>
     </div>
   );
@@ -150,7 +154,7 @@ function Inside({ f }) {
       <section className="fn-wrap fn-two fn-learn">
         <div className="fn-photo fn-stick"><img src={f.art.learn} alt="" width="755" height="755" loading="lazy" /></div>
         <div>
-          <h2 className="fn-h2">In this half-day workshop, you’ll learn</h2>
+          <h2 className="fn-h2">In this workshop, you’ll learn</h2>
           <ul className="fn-list">{f.learn.map(x => <li key={x}>{x}</li>)}</ul>
           <h3>What you receive</h3>
           <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
@@ -182,6 +186,20 @@ function Inside({ f }) {
           <h2 className="fn-h2" style={{ fontSize: 38 }}>{f.teacher}</h2>
           <p>{f.bio}</p>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// A course sold in two parts: what each is and what it costs
+function TwoParts({ f, from }) {
+  const p = f.part2;
+  return (
+    <section className="fn-wrap fn-parts">
+      <div className="head"><span className="fn-eb">One course, two parts</span><h2 className="fn-h2">Begin with Part 1. Complete it with Part 2.</h2></div>
+      <div className="fn-parts-row">
+        <div className="fn-tier"><h3>Part 1</h3><div className="amt">Pay what you can</div><p>{p.partOneLength} of recorded teaching with {f.teacher}, from {from}.</p></div>
+        <div className="fn-tier"><h3>Part 2</h3><div className="amt">${p.price}</div><p>A further {p.length}, continuing from Part 1 and completing the course.</p></div>
       </div>
     </section>
   );

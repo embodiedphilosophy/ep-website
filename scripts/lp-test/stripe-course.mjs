@@ -8,7 +8,7 @@ const ck = (n, c, extra = '') => { if (c) { good++; console.log('ok  ', n); } el
 const f = F.funnel('embodied-anatomy');
 
 // The switch: only with a Stripe key AND the course named, and only for courses that know their Circle space and Kit name
-ck('off without the setting', !S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x' }));
+ck('on from the code (Dec 26 2026)', S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x' }));
 ck('off without a Stripe key', !S.usesStripeCheckout('embodied-anatomy', { STRIPE_COURSE_CHECKOUT: 'embodied-anatomy' }));
 ck('on when named', S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'dream-yoga, embodied-anatomy' }));
 ck('a course without its Circle space stays on Kit even if named', !S.usesStripeCheckout('dream-yoga', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'dream-yoga' }));
@@ -23,7 +23,7 @@ ck('over $2000 is refused', !!S.checkAmount(f, 2500).error);
 
 // The session
 const b = S.sessionBody({ f, cents: 7900, bump: true, email: 'a@b.co', utm: { utm_campaign: 'EA-Ads', utm_source: 'facebook', utm_content: 'has spaces <x>' }, origin: 'https://www.embodiedphilosophy.com' });
-ck('two lines: the course at the chosen amount, the Toolkit at $147', b.line_items.length === 2 && b.line_items[0].price_data.unit_amount === 7900 && b.line_items[1].price_data.unit_amount === 14700);
+ck('older callers (bump: true): Part 1 at the chosen amount and the Toolkit at $147, Part 2 not charged beside it', b.line_items.length === 2 && b.line_items[0].price_data.unit_amount === 7900 && b.line_items[1].price_data.unit_amount === 14700);
 ck('one payment, the buyer’s email', b.mode === 'payment' && b.customer_email === 'a@b.co');
 ck('metadata says what was bought', b.metadata.kind === 'course' && b.metadata.course === 'embodied-anatomy' && b.metadata.amount === '79.00' && b.metadata.bump === '1' && b.metadata.bump_cents === '14700');
 ck('campaign tags kept only when tag-shaped (lower case)', b.metadata.utm_campaign === 'ea-ads' && b.metadata.utm_source === 'facebook' && !('utm_content' in b.metadata));
@@ -41,6 +41,23 @@ ck('fulfil skips what isn’t a paid course checkout, before touching anything',
 const k1 = S.numericKey('cs_test_1'), k2 = S.numericKey('cs_test_2');
 ck('purchase key: stable, distinct, a safe whole number above Kit’s ids', k1 === S.numericKey('cs_test_1') && k1 !== k2 && Number.isSafeInteger(k1) && k1 > 1e15);
 ck('the thank-you back-up ignores anything that isn’t a session id', (await S.sessionForThanks('embodied-anatomy', 'not-a-session')) === null);
+
+// Embodied Anatomy in two parts (Dec 26 2026): Part 1 pay what you can, Part 2 $79, the Toolkit a separate extra that already holds both
+{
+  const it = S.itemFor('embodied-anatomy'), sum = x => x.line_items.reduce((t, l) => t + l.price_data.unit_amount, 0);
+  const mk = bumps => S.sessionBody({ item: it, cents: 500, bumps, email: 'a@b.co' });
+  const back = (s, total) => S.readSession({ id: 'cs_p', status: 'complete', payment_status: 'paid', amount_total: total, created: 1797400000, customer_details: { email: 'x@y.co' }, metadata: s.metadata });
+  const spacesOf = r => [...new Set([r.item.space, ...r.bumps.flatMap(b => [b.space, ...(b.spaces || [])])])].sort().join();
+  ck('Part 1 alone: $5, its own Circle course and not the full one', sum(mk([])) === 500 && spacesOf(back(mk([]), 500)) === '2999052');
+  ck('Part 1 + Part 2: $84, and the full course opens', sum(mk(['part2'])) === 8400 && spacesOf(back(mk(['part2']), 8400)) === '2956179,2999052');
+  ck('Part 1 + the Toolkit: $152, and the full course opens too', sum(mk(['offer'])) === 15200 && spacesOf(back(mk(['offer']), 15200)) === '2956179,2988101,2999052');
+  ck('both ticked: Part 2 is never charged beside the Toolkit', sum(mk(['part2', 'offer'])) === 15200 && mk(['part2', 'offer']).metadata.bumps === 'offer');
+  const p = S.itemFor('embodied-anatomy-part-2');
+  ck('Part 2 on its own: $79 exactly, the full course, back to the same thank-you page', p.min === 79 && p.max === 79 && p.space === 2956179 && p.partOf === 'embodied-anatomy' && p.success.startsWith('/welcome/embodied-anatomy?s='));
+  ck('no other course has a Part 2', S.itemFor('dream-yoga-part-2') === null && !S.itemFor('subtle-alignment').bumps.some(b => b.key === 'part2'));
+  const W = await import('../../lib/learn/pwycwindows.js');
+  ck('pay what you can all year: its window rows are not used, the others are', W.withoutAlways([{ slug: 'embodied-anatomy' }, { slug: 'dream-yoga' }]).map(w => w.slug).join() === 'dream-yoga');
+}
 
 // Meditation Resolution (an event): free allowed, several bumps, its own pages
 const mr = S.itemFor('meditation-resolution');
@@ -64,7 +81,7 @@ ck('a course keeps its own tick-box (no optional items)', !('optional_items' in 
 // Dec 20 2026: earlier sessions are no longer sold one by one (their recordings come with all eight). The library's own tests: lp-test/library.mjs
 const ot = S.itemFor('two-tongues');
 ck('Two Tongues is an Open Session item, with no Circle space for the seat', ot && ot.kind === 'event' && ot.title === 'Two Tongues · Open Session (Sat Feb 6)' && !ot.space && ot.credit === false);
-ck('the Open Sessions switch turns it on, and only for Open Sessions', S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'two-tongues' }) && !S.usesStripeCheckout('embodied-anatomy', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'embodied-anatomy' }));
+ck('the Open Sessions switch turns it on, and only for Open Sessions', S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'two-tongues' }) && !S.usesStripeCheckout('dream-yoga', { STRIPE_SECRET_KEY: 'x', STRIPE_OPEN_SESSIONS: 'embodied-anatomy' }));
 ck('on only when named', !S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x' }) && S.usesStripeCheckout('two-tongues', { STRIPE_SECRET_KEY: 'x', STRIPE_COURSE_CHECKOUT: 'two-tongues' }));
 ck('the seat is $79, no more and no less', S.checkAmount(ot, 79).cents === 7900 && !!S.checkAmount(ot, 5).error && !!S.checkAmount(ot, 80).error);
 ck('no single earlier recordings', !ot.bumps.some(b => b.inAll));

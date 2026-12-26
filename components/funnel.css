@@ -100,3 +100,23 @@
 @media (max-width:860px){.fn-paybtn{align-self:stretch}}
 .fn-fixed{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 20px;background:#FAF5EB;border:1px solid #D8C9AE;border-radius:4px}
 .fn-fixed b{font-size:17px}.fn-fixed span{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:600}
+/* A landing page with its own art and full story (f.art, f.story in lib/learn/funnels.js) */
+.fn-photo img{display:block;width:100%;height:auto;border-radius:2px}
+.fn-points{font-size:17px;color:#1E1A14;max-width:560px}
+.fn-story,.fn-learn{align-items:start}
+.fn-story{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.fn-story>div:first-child{gap:18px}
+.fn-learn{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);padding-top:80px;padding-bottom:80px}
+.fn-learn .fn-list{gap:14px}.fn-learn h3{margin:18px 0 0;font-size:18px}
+.fn-stick{position:sticky;top:110px}
+.fn-teacher{display:grid;grid-template-columns:280px minmax(0,1fr);gap:56px;align-items:start}
+.fn-teacher>img{width:100%;height:auto;border-radius:50%}
+.fn-teacher>div{display:flex;flex-direction:column;gap:14px}.fn-teacher p{margin:0;color:#5A5346}
+.fn-guar{background:#EADDC6;padding:64px 0;text-align:center}
+.fn-guar .fn-wrap{max-width:820px;display:flex;flex-direction:column;gap:14px}.fn-guar p{margin:0;color:#5A5346}
+@media (max-width:860px){
+  .fn-story,.fn-learn,.fn-teacher{grid-template-columns:1fr;gap:32px}
+  .fn-stick{position:static}
+  .fn-learn{padding-top:56px;padding-bottom:56px}
+  .fn-teacher>img{max-width:200px}
+}

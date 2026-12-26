@@ -24,26 +24,13 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
           <h1 className="fn-h1">{f.title}</h1>
           <p className="by">With {f.teacher}</p>
           <p className="lede">{f.lede}</p>
+          {f.points && <ul className="fn-list fn-points">{f.points.map(x => <li key={x}>{x}</li>)}</ul>}
           <div className="fn-btns"><a className="fn-btn fn-btn-p" href="#join">Enroll, from {from}</a><a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
         </div>
-        <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>
+        <HeroArt f={f} />
       </section>
 
-      <section id="inside" className="fn-inside">
-        <div className="fn-wrap fn-two">
-          <div>
-            <span className="fn-eb">What’s inside</span>
-            <h2 className="fn-h2">Yours to keep, at your own pace</h2>
-            {f.about.map((p, i) => <p key={i}>{p}</p>)}
-            <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
-          </div>
-          <div>
-            <span className="fn-eb">Your teacher</span>
-            <h2 className="fn-h2" style={{ fontSize: 38 }}>{f.teacher}</h2>
-            <p>{f.bio}</p>
-          </div>
-        </div>
-      </section>
+      <Inside f={f} />
 
       <section id="join" className="fn-join">
         <div className="fn-wrap">
@@ -82,6 +69,8 @@ export default function FunnelLanding({ f, checkout, tiers, stripe = false, fixe
         <details><summary>What if it isn’t right for me?</summary><p>Refund requests made within 30 days of purchase are fully honored.</p></details>
       </section>
 
+      {f.guarantee && <Guarantee f={f} />}
+
       <section className="fn-close">
         <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(`Enroll, from ${from}`)}</div>
       </section>
@@ -101,26 +90,13 @@ function FixedPrice({ f, fixed }) {
           <h1 className="fn-h1">{f.title}</h1>
           <p className="by">With {f.teacher}</p>
           <p className="lede">{f.lede}</p>
+          {f.points && <ul className="fn-list fn-points">{f.points.map(x => <li key={x}>{x}</li>)}</ul>}
           <div className="fn-btns">{enroll(price ? `Enroll, ${price}` : 'Enroll')}<a className="fn-btn fn-btn-g" href="#inside">What’s inside</a></div>
         </div>
-        <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>
+        <HeroArt f={f} />
       </section>
 
-      <section id="inside" className="fn-inside">
-        <div className="fn-wrap fn-two">
-          <div>
-            <span className="fn-eb">What’s inside</span>
-            <h2 className="fn-h2">Yours to keep, at your own pace</h2>
-            {f.about.map((p, i) => <p key={i}>{p}</p>)}
-            <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
-          </div>
-          <div>
-            <span className="fn-eb">Your teacher</span>
-            <h2 className="fn-h2" style={{ fontSize: 38 }}>{f.teacher}</h2>
-            <p>{f.bio}</p>
-          </div>
-        </div>
-      </section>
+      <Inside f={f} />
 
       <section id="join" className="fn-join">
         <div className="fn-wrap">
@@ -143,9 +119,81 @@ function FixedPrice({ f, fixed }) {
         <details><summary>What if it isn’t right for me?</summary><p>Refund requests made within 30 days of purchase are fully honored.</p></details>
       </section>
 
+      {f.guarantee && <Guarantee f={f} />}
+
       <section className="fn-close">
         <div className="fn-wrap"><h2 className="fn-h2">{f.title}</h2>{enroll(price ? `Enroll, ${price}` : 'Enroll')}</div>
       </section>
     </div>
+  );
+}
+
+// The hero picture: the course's own art when it has some (f.art), else a Kalighat cut-out on its ground
+function HeroArt({ f }) {
+  if (f.art?.hero) return <div className="fn-photo"><img src={f.art.hero} alt="" width="751" height="751" /></div>;
+  return <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>;
+}
+
+// What the course is. With f.story: its full story, what you'll learn and the teacher, each with a picture. Otherwise the short version.
+function Inside({ f }) {
+  if (f.story) return (
+    <>
+      <section id="inside" className="fn-inside">
+        <div className="fn-wrap fn-two fn-story">
+          <div>
+            <h2 className="fn-h2">{f.story}</h2>
+            {f.about.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+          <div className="fn-photo fn-stick"><img src={f.art.story} alt="" width="755" height="755" loading="lazy" /></div>
+        </div>
+      </section>
+      <section className="fn-wrap fn-two fn-learn">
+        <div className="fn-photo fn-stick"><img src={f.art.learn} alt="" width="755" height="755" loading="lazy" /></div>
+        <div>
+          <h2 className="fn-h2">In this half-day workshop, you’ll learn</h2>
+          <ul className="fn-list">{f.learn.map(x => <li key={x}>{x}</li>)}</ul>
+          <h3>What you receive</h3>
+          <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
+        </div>
+      </section>
+      <section className="fn-inside">
+        <div className="fn-wrap fn-teacher">
+          <img src={f.art.teacher} alt={f.teacher} width="755" height="755" loading="lazy" />
+          <div>
+            <span className="fn-eb">Your teacher</span>
+            <h2 className="fn-h2">{f.teacher}</h2>
+            {f.bio.map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+  return (
+    <section id="inside" className="fn-inside">
+      <div className="fn-wrap fn-two">
+        <div>
+          <span className="fn-eb">What’s inside</span>
+          <h2 className="fn-h2">Yours to keep, at your own pace</h2>
+          {f.about.map((p, i) => <p key={i}>{p}</p>)}
+          <ul className="fn-list">{f.included.map(x => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div>
+          <span className="fn-eb">Your teacher</span>
+          <h2 className="fn-h2" style={{ fontSize: 38 }}>{f.teacher}</h2>
+          <p>{f.bio}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Guarantee({ f }) {
+  return (
+    <section className="fn-guar">
+      <div className="fn-wrap">
+        <h2 className="fn-h2">100% satisfaction guarantee</h2>
+        <p>{f.guarantee} <a href="mailto:hello@embodiedphilosophy.com">hello@embodiedphilosophy.com</a>.</p>
+      </div>
+    </section>
   );
 }

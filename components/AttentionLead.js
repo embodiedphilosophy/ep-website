@@ -232,7 +232,7 @@ function LectureRow({ lectures, now, startDate, copy = {}, where }) {
               )}
               {l.summary.slice(0, 1).map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
               {l.summary.length > 1 && (
-                <details className="att-more">
+                <details className="att-readon">
                   <summary><span className="a-all">Read more</span><span className="a-less">Read less</span></summary>
                   {l.summary.slice(1).map(t => <p key={t} className="a-p" style={{ color: 'var(--ink)' }}>{t}</p>)}
                 </details>

@@ -254,7 +254,7 @@ export const ATT_CSS = `
   .att-medres .a-art{justify-self:start;max-width:360px}
   .att .a-whys div{grid-template-columns:1fr;gap:8px}
   .att-ways .a-deep ul{grid-template-columns:1fr}
-  .att-slide{flex-basis:88%;grid-template-columns:1fr;gap:26px;padding:26px}
+  .att-slide{flex-basis:88%;grid-template-columns:1fr;align-content:start;align-items:start;gap:26px;padding:26px}
   .att-feat-pic{max-width:220px}
   .att-row-head{flex-direction:column;align-items:flex-start}
   .att-mv summary{grid-template-columns:56px 1fr 40px;gap:16px;padding:24px 0}
@@ -335,12 +335,13 @@ export const ATT_CSS = `
 .att .att-rhythm .a-card .a-p{color:var(--mute)}
 .att .att-rhythm .a-card .a-red{color:var(--red)}
 /* Lecture carousel: every card the same height; a long description folds behind "Read more" so one card can't stretch the row */
-.att .att-more summary{list-style:none;cursor:pointer;width:fit-content;font-family:var(--body);font-weight:600;font-size:15px;color:var(--red);text-decoration:underline;text-underline-offset:4px}
-.att .att-more summary::-webkit-details-marker{display:none}
-.att .att-more[open] summary{margin-bottom:14px}
-.att .att-more summary .a-less,.att .att-more[open] summary .a-all{display:none}
-.att .att-more[open] summary .a-less{display:inline}
-.att .att-more .a-p+.a-p{margin-top:14px}
+.att .att-readon{margin:0;padding:0;border:0}
+.att .att-readon summary{padding:0;margin:0;list-style:none;cursor:pointer;width:fit-content;font-family:var(--body);font-weight:600;font-size:15px;color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.att .att-readon summary::-webkit-details-marker{display:none}
+.att .att-readon[open] summary{margin-bottom:14px}
+.att .att-readon summary .a-less,.att .att-readon[open] summary .a-all{display:none}
+.att .att-readon[open] summary .a-less{display:inline}
+.att .att-readon .a-p+.a-p{margin-top:14px}
 .att .att-feat-pic .a-plate{border-radius:50%;padding:0}
 .att .att-slide .att-who{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink)}
 .att .att-slide .att-who .a-mute{color:var(--mute)}

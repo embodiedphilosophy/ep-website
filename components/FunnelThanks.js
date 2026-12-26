@@ -23,7 +23,11 @@ export default function FunnelThanks({ f, circle, plusLink }) {
     return () => clearInterval(t);
   }, [f.slug]);
   const bought = !!clock?.bump;
+  // A course in two parts: someone with Part 1 alone is offered Part 2 first (its one price, no clock); the 72-hour offer comes after it
+  const p2 = f.part2, needsTwo = !!p2 && !!clock && !clock.whole && !bought;
   const open = !bought && (!clock || (clock.open && now < clock.deadline)), cd = clock ? left(clock.deadline - now) : { d: 3, h: '00', m: '00' };
+  // A course in two parts opens straight at the one they have
+  const home = p2 ? `${circle}/c/${f.slug}${clock && !clock.whole && !bought ? '-part-1' : ''}` : circle;
   const go = `/offer/${f.slug}${clock?.token ? `?t=${encodeURIComponent(clock.token)}` : ''}`;
   return (
     <div className="fn">
@@ -32,12 +36,26 @@ export default function FunnelThanks({ f, circle, plusLink }) {
           <span className="fn-eb">You’re enrolled</span>
           <h1 className="fn-h1">Welcome to {f.pre ? `${f.pre} ` : ''}<em>{f.course}</em></h1>
           <p>Your course is waiting in Circle, our course home. Your invitation is on its way to your inbox now; it usually arrives within a few minutes. Not there? Check Promotions or Spam, or write to <a href="mailto:hello@embodiedphilosophy.com">hello@embodiedphilosophy.com</a>.</p>
-          <div className="fn-row"><a className="fn-btn fn-btn-p" href={circle}>Go to your course</a><span>Circle works best in a web browser for now.</span></div>
+          <div className="fn-row"><a className="fn-btn fn-btn-p" href={home}>Go to your course</a><span>Circle works best in a web browser for now.</span></div>
         </div>
         <div className={`fn-art ${f.ground}`} aria-hidden="true"><img src={f.img} alt="" /></div>
       </section>
 
       <div className="fn-wrap fn-break" aria-hidden="true"><span /><i /><span /></div>
+
+      {p2 && clock?.whole && !bought && <section className="fn-wrap fn-offer-sec"><div className="fn-ended"><div><span className="fn-eb">The whole course</span><h2 className="fn-h2">Both parts are yours</h2><p>Parts 1 and 2 are together in Circle, under the same invitation.</p></div><a className="fn-btn fn-btn-g" href={home}>Open the course</a></div></section>}
+      {needsTwo && (
+        <section className="fn-wrap fn-offer-sec" data-offer="part2">
+          <div className="fn-ended">
+            <div>
+              <span className="fn-eb">Complete the course</span>
+              <h2 className="fn-h2">Part 2 of {f.title}</h2>
+              <p>Part 1 is on its way to you. Part 2 continues from where it ends: {p2.length} more with {f.teacher}. It’s ${p2.price}, now or whenever you’re ready.</p>
+            </div>
+            <a className="fn-btn fn-btn-p" href={`/offer/${f.slug}?part=2`}>Add Part 2 for ${p2.price}</a>
+          </div>
+        </section>
+      )}
 
       {bought ? (
         <section className="fn-wrap fn-offer-sec" data-offer="bought">
@@ -55,10 +73,10 @@ export default function FunnelThanks({ f, circle, plusLink }) {
           <div className="fn-offer">
             <div className={`fn-art ${o.ground}`} aria-hidden="true"><img src={o.img} alt="" /></div>
             <div className="fn-offer-body">
-              <span className="fn-eb">For new students · Open for 72 hours</span>
+              <span className="fn-eb">{p2 ? 'Go further · For new students · Open for 72 hours' : 'For new students · Open for 72 hours'}</span>
               <h2 className="fn-h2">{o.title} <em>{o.turn}</em></h2>
-              <p>{f.why}</p>
-              <ul className="fn-list">{o.included.map(x => <li key={x}>{x}</li>)}</ul>
+              <p>{f.why}{needsTwo && o.partTwoInside?.includes(f.slug) ? ' It already holds Part 2, so choose one or the other.' : ''}</p>
+              <ul className="fn-list">{o.included.map(x => <li key={x}>{p2 ? x.replace(' from our yoga teacher training', '') : x}</li>)}</ul>
               <div className="fn-price"><s>{o.usual}</s><b>{o.price}</b></div>
               <div className="fn-clock">
                 <div>This price is yours until <strong>{clock ? longTime(clock.deadline) : '72 hours from now'}</strong></div>
@@ -68,7 +86,7 @@ export default function FunnelThanks({ f, circle, plusLink }) {
               </div>
               <div className="fn-actions">
                 <a className="fn-btn fn-btn-p" href={go} data-offer-go>Add {o.short} for {o.price}</a>
-                <a className="fn-skip" href={circle}>No thanks, take me to my course</a>
+                <a className="fn-skip" href={home}>No thanks, take me to my course</a>
               </div>
             </div>
           </div>

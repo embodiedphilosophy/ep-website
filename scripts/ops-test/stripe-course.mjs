@@ -21,7 +21,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/circle/community_members/search') return json({}, 404);
   if (u.pathname.startsWith('/circle/')) return json({ ok: true });
   if (u.pathname.startsWith('/meta/')) return json({ events_received: 1 });
-  { const m = /^\/stripe\/v1\/checkout\/sessions\/(cs_test_os1)$/.exec(u.pathname); if (m && stripeSessions[m[1]]) return json({ ...stripeSessions[m[1]], line_items: { data: [] } }); }
+  { const m = /^\/stripe\/v1\/checkout\/sessions\/(cs_test_os1|cs_test_late)$/.exec(u.pathname); if (m && stripeSessions[m[1]]) return json({ ...stripeSessions[m[1]], line_items: { data: [] } }); }
   if (u.pathname === '/stripe/v1/checkout/sessions' && req.method === 'POST') return json({ id: 'cs_new', url: 'https://checkout.stripe.test/cs_new' });
   // Stripe: the paid MedRes session read back with its line items (what was added on Stripe's page)
   if (u.pathname === '/stripe/v1/checkout/sessions/cs_test_mr') return json({ ...stripeSessions.cs_test_mr, line_items: { data: [{ price: { lookup_key: null } }, { price: { lookup_key: 'ep_meditation_resolution_hamsa_4700' } }, { price: { lookup_key: 'ep_meditation_resolution_chakra_4700' } }] } });
@@ -81,8 +81,36 @@ log.length = 0;
 const s2 = { ...session, id: 'cs_test_def', amount_total: 2700, metadata: S.sessionBody({ f, cents: 2700, bump: false, email: 'x@example.com' }).metadata, customer_details: { email: 'x@example.com' } };
 r = await send({ type: 'checkout.session.completed', data: { object: s2 } });
 assert.deepEqual(r.json.failed, []);
-assert.ok(log.some(l => l.includes('"space_id":2956179')) && !log.some(l => l.includes('"space_id":2988101')), 'no Toolkit without the tick');
+// (Dec 26 2026: sold in two parts. Part 1 alone opens the Part 1 course, never the full one, and the emails link to it)
+assert.ok(log.some(l => l.includes('"space_id":2999052')) && !log.some(l => l.includes('"space_id":2956179')) && !log.some(l => l.includes('"space_id":2988101')), 'Part 1 only: no full course, no Toolkit without the tick');
+assert.ok(log.some(l => l.includes('/c/embodied-anatomy-part-1')), 'the emails link to Part 1');
 assert.ok(log.some(l => l.startsWith('POST /kit/sequences/2938981/subscribers')), 'Practice sequence under $79');
+// Part 1 + Part 2, asked for through the real checkout route (which sets the prices), then paid
+{
+  const { POST: BUY } = await import('../../app/api/course/checkout/route.js');
+  log.length = 0;
+  let c = await BUY(new Request('http://x/api/course/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course: 'embodied-anatomy', amount: 5, bumps: ['part2'], email: 'two@example.com' }) }));
+  assert.equal(c.status, 200, await c.clone().text());
+  let sent = decodeURIComponent(log.find(l => l.startsWith('POST /stripe/v1/checkout/sessions')) || '');
+  assert.ok(sent.includes('[unit_amount]=500&') && sent.includes('[unit_amount]=7900') && !sent.includes('[unit_amount]=14700'), '$5 for Part 1 (whatever the window says) + $79 for Part 2');
+  c = await BUY(new Request('http://x/api/course/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course: 'embodied-anatomy-part-2', amount: 1, email: 'two@example.com' }) }));
+  assert.equal(c.status, 404, 'Part 2 alone is only sold through /offer, at its own price');
+  log.length = 0;
+  r = await send({ type: 'checkout.session.completed', data: { object: { ...session, id: 'cs_test_p2', amount_total: 8400, metadata: S.sessionBody({ f, cents: 500, bumps: ['part2'], email: 'two@example.com' }).metadata, customer_details: { email: 'two@example.com' } } } });
+  assert.deepEqual(r.json.failed, []);
+  assert.ok(log.some(l => l.includes('"space_id":2956179')) && !log.some(l => l.includes('"space_id":2988101')), 'Part 2 opens the full course, no Toolkit');
+  assert.ok(log.some(l => l.includes('/c/embodied-anatomy') && !l.includes('part-1')), 'the emails link to the full course');
+  // Later, Part 2 on its own: the full course, no second round of course emails
+  log.length = 0;
+  const it2 = S.itemFor('embodied-anatomy-part-2'), late = { ...session, id: 'cs_test_late', amount_total: 7900, metadata: S.sessionBody({ item: it2, cents: 7900, bumps: [], email: 'x@example.com', fixed: true }).metadata, customer_details: { email: 'x@example.com' } };
+  stripeSessions.cs_test_late = late;
+  r = await send({ type: 'checkout.session.completed', data: { object: late } });
+  assert.deepEqual(r.json.failed, [], JSON.stringify(r.json));
+  assert.ok(log.some(l => l.includes('"space_id":2956179')) && !log.some(l => l.includes('/sequences/')), 'Part 2 later: the full course');
+  const mine = (await S.courseCheckoutRows({ from: '2020-01-01', to: '2099-01-01' })).filter(x => x.course === 'embodied-anatomy');
+  assert.ok(mine.some(x => x.course_cents === 8400 && !x.bump) && mine.some(x => x.course_cents === 7900 && !x.bump), 'Ops counts Part 2 as the course, not as the Toolkit offer taken');
+  console.log('ok Embodied Anatomy in two parts');
+}
 r = await send({ type: 'checkout.session.completed', data: { object: { ...session, id: 'cs_r', metadata: { booking: 'B9' }, payment_status: 'unpaid' } } });
 assert.equal(r.json.skipped, 'not paid');
 

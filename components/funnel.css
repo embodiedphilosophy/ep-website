@@ -120,3 +120,13 @@
   .fn-learn{padding-top:56px;padding-bottom:56px}
   .fn-teacher>img{max-width:200px}
 }
+/* A course sold in two parts (f.part2): its own tick-box, solid and first; the optional extra keeps the dashed one */
+.fn-parts{padding-top:80px;padding-bottom:80px;display:flex;flex-direction:column;gap:28px}
+.fn-parts .head{display:flex;flex-direction:column;gap:12px}
+.fn-parts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fn-parts .fn-tier p{font-size:16px;margin-top:6px}
+.fn-part2{display:flex;gap:14px;align-items:flex-start;background:#EEF2EA;border:2px solid #20302A;padding:18px 20px;border-radius:4px;cursor:pointer}
+.fn-part2.on{background:#E1EADB;box-shadow:0 0 0 3px rgba(32,48,42,.12)}
+.fn-part2 input{width:22px;height:22px;margin-top:2px;accent-color:#20302A;flex:none}
+.fn-part2-tag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#20302A!important}
+.fn-extra-h{margin:10px 0 -6px;font-weight:600}.fn-extra-h span{font-weight:400;color:#5A5346;margin-left:6px;font-size:14px}
+@media (max-width:860px){.fn-parts-row{grid-template-columns:1fr}.fn-parts{padding-top:56px;padding-bottom:56px}}
